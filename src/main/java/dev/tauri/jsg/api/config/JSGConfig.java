@@ -416,6 +416,17 @@ public class JSGConfig {
                 "SIDE: SERVER"
         ));
 
+        // --------------------------------------
+        //      SABLE
+        // --------------------------------------
+
+        public static final JSGConfigValue.IntValue sableRelativeAddressPosRange = C_SG.add(new JSGConfigValue.IntValue(BUILDER, "Sable.Relative address position range", 64, -1, Integer.MAX_VALUE,
+                "When gate is moved outside this range it's address will change.",
+                "The static address will remain same",
+                "Set to -1 to disable this feature",
+                "SIDE: SERVER"
+        ));
+
 
         // --------------------------------------
     }

@@ -521,7 +521,7 @@ public abstract class StargateAbstractBaseBE<S extends StargateAbstractRendererS
                 StargateComputerEvents.PING.get().sendVia(this);
 
             // check if gate traveled > 16 blocks away -> regenerate addresses
-            if (getTime() % 5 == 0 && lastAddressGenBlockPos != null && (lastAddressGenBlockPos.level() != getStargateLevel() || lastAddressGenBlockPos.pos().distSqr(blockPositionSable().pos()) > (Stargate.RELATIVE_ADDRESS_POS_RANGE * Stargate.RELATIVE_ADDRESS_POS_RANGE))) {
+            if (getTime() % 5 == 0 && JSGConfig.Stargate.sableRelativeAddressPosRange.get() != -1 && lastAddressGenBlockPos != null && (lastAddressGenBlockPos.level() != getStargateLevel() || lastAddressGenBlockPos.pos().distSqr(blockPositionSable().pos()) > (JSGConfig.Stargate.sableRelativeAddressPosRange.get() * JSGConfig.Stargate.sableRelativeAddressPosRange.get()))) {
                 generateAddresses(true);
                 refreshStaticAddresses();
                 updateAddressesOnClient();

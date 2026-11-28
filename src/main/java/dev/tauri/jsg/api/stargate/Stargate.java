@@ -53,6 +53,10 @@ import java.util.function.Predicate;
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITickable, PointOfOriginProvider, ScheduledTaskExecutorInterface, IStateProvider, ComputerDeviceProvider {
+    /**
+     * @deprecated Use value from config: JSGConfig.Stargate.sableRelativeAddressPosRange
+     */
+    @Deprecated(forRemoval = true, since = "7.0.0.7")
     int RELATIVE_ADDRESS_POS_RANGE = 16;
 
     static int[] getRandomSymbolsToDisplay(int maxSymbols, Predicate<Integer> shouldDisplaySymbol) {
