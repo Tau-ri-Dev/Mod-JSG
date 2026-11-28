@@ -187,9 +187,9 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
             getNetwork().removeStargate(stargatePos);
         var seed = blockPositionSable().pos().hashCode() * 31L + level.dimension().location().hashCode();
         JSGApi.logger.debug("Seed for stargate {} address gen is {}", stargatePos.toString(), seed);
-        Random random = new Random(seed);
 
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
+            var random = new Random(seed);
             var address = getStargateAddress(symbolType);
             if (address != null && !reset) continue;
             address = new StargateAddress(symbolType);
@@ -221,9 +221,9 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
         sgn.removeStaticStargate(stargatePos);
         var seed = getId().getLeastSignificantBits();
         JSGApi.logger.debug("Seed for static stargate {} address gen is {}", stargatePos.toString(), seed);
-        var random = new Random(seed);
 
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
+            var random = new Random(seed);
             var address = getStargateAddressStatic(symbolType);
             if (address != null) {
                 setStaticGateAddress(symbolType, address);
