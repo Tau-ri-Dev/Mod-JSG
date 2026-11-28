@@ -613,6 +613,11 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         }
     }
 
+    @Override
+    public void updateAddressesOnClient() {
+        getAndSendState(CoreStateTypes.GUI_STATE.get());
+    }
+
     // Server
     @Nullable
     private BiomeOverlayInstance determineBiomeOverride() {

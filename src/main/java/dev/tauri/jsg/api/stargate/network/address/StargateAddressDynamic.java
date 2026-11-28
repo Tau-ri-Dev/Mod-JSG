@@ -59,7 +59,7 @@ public class StargateAddressDynamic extends StargateAddress implements Iterable<
 
     public void addSymbol(SymbolInterface symbol) {
         if (address.size() == 9) {
-            JSGApi.logger.error("Tried to add symbol to already full address");
+            JSGApi.logger.error("Tried to add symbol to already full address", new IllegalStateException());
             return;
         }
 
@@ -69,7 +69,7 @@ public class StargateAddressDynamic extends StargateAddress implements Iterable<
 
     public void addAll(StargateAddress stargateAddress) {
         if (address.size() + stargateAddress.address.size() > 9) {
-            JSGApi.logger.error("Tried to add symbols to already populated address");
+            JSGApi.logger.error("Tried to add symbols to already populated address", new IllegalStateException());
             return;
         }
 
@@ -79,7 +79,7 @@ public class StargateAddressDynamic extends StargateAddress implements Iterable<
 
     public void addAll(List<SymbolInterface> stargateAddress) {
         if (address.size() + stargateAddress.size() > 9) {
-            JSGApi.logger.error("Tried to add symbols to already populated address");
+            JSGApi.logger.error("Tried to add symbols to already populated address", new IllegalStateException());
             return;
         }
 
@@ -89,6 +89,8 @@ public class StargateAddressDynamic extends StargateAddress implements Iterable<
 
     public void addOrigin() {
         if (symbolType.hasOrigin()) {
+            if (getSize() >= 9)
+                return;
             addSymbol(symbolType.getOrigin());
         }
     }

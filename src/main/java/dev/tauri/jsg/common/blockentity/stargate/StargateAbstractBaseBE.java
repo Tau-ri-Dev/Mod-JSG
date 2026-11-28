@@ -9,6 +9,7 @@ import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.registry.JSGSymbolUsages;
 import dev.tauri.jsg.api.registry.JSGUniverseDialerModes;
 import dev.tauri.jsg.api.stargate.Stargate;
+import dev.tauri.jsg.api.stargate.StargateClosedReasonEnum;
 import dev.tauri.jsg.api.stargate.listener.IStargateListenerHandler;
 import dev.tauri.jsg.api.stargate.network.StargatePos;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddress;
@@ -199,7 +200,8 @@ public abstract class StargateAbstractBaseBE<S extends StargateAbstractRendererS
     @Override
     public void generateAddresses(boolean reset) {
         Stargate.super.generateAddresses(reset);
-        lastAddressGenBlockPos = new ResolvedLevelPos(getStargateLevel(), blockPosition());
+        lastAddressGenBlockPos = blockPositionSable();
+        setChanged();
     }
 
     @Override
@@ -521,6 +523,12 @@ public abstract class StargateAbstractBaseBE<S extends StargateAbstractRendererS
             // check if gate traveled > 16 blocks away -> regenerate addresses
             if (getTime() % 5 == 0 && lastAddressGenBlockPos != null && (lastAddressGenBlockPos.level() != getStargateLevel() || lastAddressGenBlockPos.pos().distSqr(blockPositionSable().pos()) > (Stargate.RELATIVE_ADDRESS_POS_RANGE * Stargate.RELATIVE_ADDRESS_POS_RANGE))) {
                 generateAddresses(true);
+                refreshStaticAddresses();
+                updateAddressesOnClient();
+                var dm = getDialingManager();
+                if (!dm.getConnection().getStatus().none() && !dm.getConnection().getStatus().closing()) {
+                    dm.disconnectSafe(StargateClosedReasonEnum.CONNECTION_LOST);
+                }
             }
         }
     }

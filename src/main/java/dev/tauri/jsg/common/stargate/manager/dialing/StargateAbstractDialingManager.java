@@ -390,6 +390,7 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
         return StargateManualDialingAttemptResult.FAILED;
     }
 
+    @Override
     public StargateCloseResult disconnectSafe(StargateClosedReasonEnum reason) {
         var connState = getConnection().getStatus();
         if (connState.full()) return attemptClose(reason);
@@ -404,6 +405,7 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
         return StargateCloseResult.NOT_OPEN;
     }
 
+    @Override
     public boolean abortDialingSequence() {
         if (!canAbortDialing()) return false;
         getSpinHelper().stopSpinning(true);
@@ -413,6 +415,7 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
         return true;
     }
 
+    @Override
     public boolean canAbortDialing() {
         return !getStargateState().notInitiating() && (addressDialSequence != null || getStargateState().dialing() || dialedAddress.size() > 0 || getSpinHelper().isSpinning());
     }
@@ -425,6 +428,7 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
      * @param reason why the gate should close
      * @return result of this attempt
      */
+    @Override
     public StargateCloseResult attemptClose(StargateClosedReasonEnum reason) {
         if (activeConnection.getStatus() != StargateConnectionStatus.FULLY) {
             StargateComputerEvents.ATTEMPT_CLOSE_FAILED.apply(StargateCloseResult.NOT_OPEN, getDialedAddress(), false).sendVia(stargate);

@@ -90,25 +90,26 @@ public class StargateNetwork extends SavedData implements IStargateNetwork {
     public StargatePos getStargate(StargateAddress address) {
         if (address == null)
             return null;
-        if (address.getSize() < 7)
+        var addressDynamic = address.addOriginIfMissingAndImmutable();
+        if (addressDynamic.getSize() < 7)
             return null;
 
         StargatePos pos = null;
         boolean usedStatic = false;
-        if (address.getSize() >= 8) {
-            pos = GATES_MAP_BY_ADDRESS_STATIC.get(address);
+        if (addressDynamic.getSize() == 9) {
+            pos = GATES_MAP_BY_ADDRESS_STATIC.get(addressDynamic);
             if (pos != null)
                 usedStatic = true;
         }
         if (!usedStatic)
-            pos = GATES_MAP_BY_ADDRESS.get(address);
+            pos = GATES_MAP_BY_ADDRESS.get(addressDynamic);
 
         if (pos == null) return null;
         if (pos.getWorld() == null) return null;
 
         // check 7th and 8th symbol
         var gateAddress = (usedStatic ? GATES_MAP_BY_POS_STATIC.get(pos) : GATES_MAP_BY_POS.get(pos));
-        if (gateAddress == null || !Objects.equals(gateAddress.get(address.getSymbolType()), address))
+        if (gateAddress == null || !Objects.equals(gateAddress.get(addressDynamic.getSymbolType()), addressDynamic))
             return null;
 
         return pos;

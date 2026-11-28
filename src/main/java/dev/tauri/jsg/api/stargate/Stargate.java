@@ -183,11 +183,9 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
         initStargatePos();
         var sgn = getNetwork();
         var stargatePos = getStargatePos();
-        if (reset)
-            getNetwork().removeStargate(stargatePos);
         var seed = blockPositionSable().pos().hashCode() * 31L + level.dimension().location().hashCode();
         JSGApi.logger.debug("Seed for stargate {} address gen is {}", stargatePos.toString(), seed);
-
+        boolean removeFromNetwork = true;
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
             var random = new Random(seed);
             var address = getStargateAddress(symbolType);
@@ -207,6 +205,11 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
             // gate 1 and 2 have same 6 symbols, but nether and the end are not in the same group ->
             // Nether groups: [OW_NETHER], The End groups: [OW_END], Overworld groups: [OW_END, OW_NETHER]
             // in this case you need 7 symbols to go from end to nether, but ONLY 6 to go from overworld to nether or the end!!!
+
+            if (removeFromNetwork) {
+                getNetwork().removeStargate(stargatePos);
+                removeFromNetwork = false;
+            }
 
             setGateAddress(symbolType, address);
         }
@@ -242,6 +245,9 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
         var state = getState(CoreStateTypes.GUI_STATE.get());
         if (state != null)
             sendState(CoreStateTypes.GUI_STATE.get(), state);
+    }
+
+    default void updateAddressesOnClient() {
     }
 
     void renameStargatePos(String newName);
