@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -97,8 +98,8 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
             if (compound.contains("notebook_page")) {
                 var page = (CompoundTag) compound.get("notebook_page");
                 if (page != null) {
-                    var name = PageNotebookItemFilled.getNameFromCompound(page);
-                    components.add(Component.literal(ChatFormatting.AQUA + name));
+                    var name = PageNotebookItemFilled.getComponentNameFromCompound(page);
+                    components.add(name.copy().setStyle(Style.EMPTY.applyFormat(ChatFormatting.AQUA)));
                 }
             }
         }
@@ -122,7 +123,6 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     @ParametersAreNonnullByDefault
     public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
         super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
@@ -142,14 +142,12 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     @ParametersAreNonnullByDefault
     public boolean isSignalSource(BlockState pState) {
         return true;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     @ParametersAreNonnullByDefault
     public boolean hasAnalogOutputSignal(BlockState pState) {
         return true;

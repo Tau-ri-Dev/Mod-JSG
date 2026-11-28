@@ -17,6 +17,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -26,7 +27,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Objects;
 
 public class PageAndUniverseDialerRecipe extends ShapelessRecipe {
-    public static final net.minecraft.resources.ResourceLocation ID = JSGMapping.rl(JSG.MOD_ID, "dialer_page_combination");
+    public static final ResourceLocation ID = JSGMapping.rl(JSG.MOD_ID, "dialer_page_combination");
 
     public PageAndUniverseDialerRecipe() {
         super("JSG", CraftingBookCategory.MISC,
@@ -54,7 +55,7 @@ public class PageAndUniverseDialerRecipe extends ShapelessRecipe {
             else if (item == CoreItems.NOTEBOOK_PAGE_FILLED.get()) {
                 var tag = ItemNBT.getOrCreateTag(stack);
                 var type = NotebookPageType.pageTypeFromCompound(tag);
-                if (Objects.equals(type, JSGNotebookPageTypes.STARGATE_ADDRESS.get()) && type.deserializeNBT(tag) instanceof StargateAddressData stargateAddressData) {
+                if (type != null && Objects.equals(type, JSGNotebookPageTypes.STARGATE_ADDRESS.get()) && type.deserializeNBT(tag) instanceof StargateAddressData stargateAddressData) {
                     if (stargateAddressData.getAddress().getSymbolType() == JSGSymbolTypes.UNIVERSE.get()) {
                         pagesCount++;
                         continue;

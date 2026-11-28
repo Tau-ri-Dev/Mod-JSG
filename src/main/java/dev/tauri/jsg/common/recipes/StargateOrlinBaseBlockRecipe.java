@@ -7,6 +7,7 @@ import dev.tauri.jsg.common.registry.JSGBlocks;
 import dev.tauri.jsgcore.common.definition.material.MaterialItemType;
 import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.entity.NotebookPageType;
+import dev.tauri.jsgcore.common.item.notebook.PageNotebookItemFilled;
 import dev.tauri.jsgcore.common.recipe.notebook.NotebookRecipeUtils;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.common.util.ItemNBT;
@@ -27,7 +28,9 @@ public class StargateOrlinBaseBlockRecipe extends ShapedRecipe {
     public static ItemStack getOrlinGate(ItemStack page) {
         var stack = new ItemStack(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get());
         var tag = ItemNBT.getOrCreateTag(stack);
-        tag.put("notebook_page", ItemNBT.getOrCreateTag(page).copy());
+        var pageTag = ItemNBT.getOrCreateTag(page).copy();
+        PageNotebookItemFilled.transferNameToNotebook(pageTag, page);
+        tag.put("notebook_page", pageTag);
         ItemNBT.setTag(stack, tag);
         return stack;
     }
