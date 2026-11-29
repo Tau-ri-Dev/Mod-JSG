@@ -1,15 +1,15 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -19,7 +19,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class ACResponseBar extends AbstractWidget {
     public static final int ANIMATION_LENGTH = 10;
 
-    protected final ResourceLocation backgroundTexture;
+    protected final Identifier backgroundTexture;
     protected final int u;
     protected final int v;
     protected final int texWidth;
@@ -37,7 +37,7 @@ public class ACResponseBar extends AbstractWidget {
 
     protected Component title;
 
-    public ACResponseBar(int visibleX, int y, int maxWidth, int height, ResourceLocation backgroundTexture, int u, int v, int texWidth, int texHeight, int startPadding, int endPadding) {
+    public ACResponseBar(int visibleX, int y, int maxWidth, int height, Identifier backgroundTexture, int u, int v, int texWidth, int texHeight, int startPadding, int endPadding) {
         super(visibleX, y, maxWidth, height, Component.empty());
         this.maxWidth = maxWidth;
         this.visibleX = visibleX;
@@ -72,7 +72,7 @@ public class ACResponseBar extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         var tick = (JSGMinecraftHelper.getGUITicks() + partialTick) - animationStart;
         float coef = (float) Math.min(1, Math.max(0, (tick / (double) ANIMATION_LENGTH)));
         if (hide)

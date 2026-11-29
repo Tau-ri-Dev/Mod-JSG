@@ -10,6 +10,7 @@ import dev.tauri.jsg.common.block.dialhomedevice.DHDAbstractBlock;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
+import dev.tauri.jsg.common.helpers.ItemEnergyHelper;
 import dev.tauri.jsg.common.helpers.StargateLinkingHelper;
 import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsgcore.common.blockentity.CamouflageBE;
@@ -24,7 +25,7 @@ import dev.tauri.jsgcore.common.registry.CoreItems;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
@@ -151,7 +152,7 @@ public class StargateGenerator implements IStargateGenerator {
                 } else {
                     if (e.first() < 0) continue;
                     capacitor = new ItemStack(CoreItems.CRYSTAL_ENERGY_BASIC.get());
-                    var storage = java.util.Optional.ofNullable(capacitor.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM)).orElseThrow();
+                    var storage = java.util.Optional.ofNullable(ItemEnergyHelper.getStorage(capacitor)).orElseThrow();
                     if (storage instanceof JSGEnergyStorage jsgEnergyStorage)
                         jsgEnergyStorage.receiveLongEnergy(e.first(), false);
                     else
@@ -203,7 +204,7 @@ public class StargateGenerator implements IStargateGenerator {
         }
 
 
-        ResourceLocation biomePath = conf.world.getBiome(conf.gateBasePos).unwrapKey().orElse(Biomes.FOREST).location();
+        Identifier biomePath = conf.world.getBiome(conf.gateBasePos).unwrapKey().orElse(Biomes.FOREST).identifier();
         StargateAddress gateAddress = gateTile.getStargateAddress(conf.addressSymbolTypeToReturn);
         return new GeneratedStargate(gateAddress, biomePath.getPath(), true, gateTile.getPointOfOrigin());
     }

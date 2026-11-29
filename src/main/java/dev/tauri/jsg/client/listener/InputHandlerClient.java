@@ -1,6 +1,7 @@
 package dev.tauri.jsg.client.listener;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.client.screen.gui.DialerVirtualGui;
 import dev.tauri.jsg.client.screen.gui.GDOVirtualGui;
 import dev.tauri.jsg.common.item.linkable.dialer.UniverseDialerClientActionEnum;
@@ -26,15 +27,17 @@ import static com.mojang.blaze3d.platform.InputConstants.*;
 
 @EventBusSubscriber(value = Dist.CLIENT)
 public class InputHandlerClient {
-    // Common bindings
-    private static final KeyMapping MODE_SCROLL = new KeyMapping("config.jsg.mode_scroll", KEY_LCONTROL, "key.categories.jsg");
-    private static final KeyMapping ADDRESS_SCROLL = new KeyMapping("config.jsg.address_scroll", KEY_LSHIFT, "key.categories.jsg");
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(JSG.rl(JSG.MOD_ID));
 
-    private static final KeyMapping MODE_UP = new KeyMapping("config.jsg.mode_up", KEY_NUMPAD6, "key.categories.jsg");
-    private static final KeyMapping MODE_DOWN = new KeyMapping("config.jsg.mode_down", KEY_NUMPAD4, "key.categories.jsg");
-    private static final KeyMapping ADDRESS_UP = new KeyMapping("config.jsg.address_up", KEY_NUMPAD8, "key.categories.jsg");
-    private static final KeyMapping ADDRESS_DOWN = new KeyMapping("config.jsg.address_down", KEY_NUMPAD2, "key.categories.jsg");
-    private static final KeyMapping RENAME_ENTRY = new KeyMapping("config.jsg.rename_entry", KEY_INSERT, "key.categories.jsg");
+    // Common bindings
+    private static final KeyMapping MODE_SCROLL = new KeyMapping("config.jsg.mode_scroll", KEY_LCONTROL, CATEGORY);
+    private static final KeyMapping ADDRESS_SCROLL = new KeyMapping("config.jsg.address_scroll", KEY_LSHIFT, CATEGORY);
+
+    private static final KeyMapping MODE_UP = new KeyMapping("config.jsg.mode_up", KEY_NUMPAD6, CATEGORY);
+    private static final KeyMapping MODE_DOWN = new KeyMapping("config.jsg.mode_down", KEY_NUMPAD4, CATEGORY);
+    private static final KeyMapping ADDRESS_UP = new KeyMapping("config.jsg.address_up", KEY_NUMPAD8, CATEGORY);
+    private static final KeyMapping ADDRESS_DOWN = new KeyMapping("config.jsg.address_down", KEY_NUMPAD2, CATEGORY);
+    private static final KeyMapping RENAME_ENTRY = new KeyMapping("config.jsg.rename_entry", KEY_INSERT, CATEGORY);
 
     public static final KeyMapping[] KEY_BINDINGS = {
             MODE_SCROLL,
@@ -111,7 +114,7 @@ public class InputHandlerClient {
             }
         } else if (checkForItem(JSGItems.GDO.get()) && Minecraft.getInstance().screen instanceof GDOVirtualGui) {
             var hand = getHand(JSGItems.GDO.get());
-            var key = InputConstants.getKey(event.getKey(), event.getScanCode());
+            var key = InputConstants.getKey(event.getKeyEvent());
             var numeric = key.getNumericKeyValue();
             if (numeric.isPresent()) {
                 var number = numeric.getAsInt();

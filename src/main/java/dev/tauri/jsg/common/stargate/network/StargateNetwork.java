@@ -14,28 +14,36 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class StargateNetwork extends SavedData implements IStargateNetwork {
 
     public static StargateNetwork INSTANCE = new StargateNetwork();
 
-    public static final String DATA_NAME = JSG.MOD_ID + "_stargates";
+    public static final Identifier DATA_NAME = JSG.rl("stargates");
+
+    public static SavedDataType<StargateNetwork> createType(Supplier<StargateNetwork> constructor, Function<CompoundTag, StargateNetwork> loader) {
+        return new SavedDataType<>(DATA_NAME, constructor, CompoundTag.CODEC.xmap(loader, sgn -> sgn.save(new CompoundTag())));
+    }
 
 
-    public void register(@Nonnull DimensionDataStorage storage) {
+    public void register(@Nonnull SavedDataStorage storage) {
         INSTANCE = this;
-        storage.computeIfAbsent(new Factory<>(() -> INSTANCE, (tag, registries) -> INSTANCE.load(tag), null), DATA_NAME);
+        storage.computeIfAbsent(createType(() -> INSTANCE, INSTANCE::load));
     }
 
     public StargateNetwork() {
@@ -255,7 +263,7 @@ public class StargateNetwork extends SavedData implements IStargateNetwork {
         var map = new HashMap<>(GATES_MAP_BY_POS);
         for (var e : map.entrySet()) {
             var pos = e.getKey();
-            if (pos.dimension.location().equals(dimension.location())) {
+            if (pos.dimension.identifier().equals(dimension.identifier())) {
                 JSG.logger.warn("Removing stargate at {} from the network - dimension has been removed!", pos);
                 removeStargate(pos);
             }
@@ -302,24 +310,24 @@ public class StargateNetwork extends SavedData implements IStargateNetwork {
         GATES_MAP_BY_ADDRESS.clear();
         GATES_MAP_BY_POS_STATIC.clear();
         GATES_MAP_BY_ADDRESS_STATIC.clear();
-        ListTag stargateTagList = compound.getList("stargates", Tag.TAG_COMPOUND);
-        ListTag stargateStaticTagList = compound.getList("stargates_static", Tag.TAG_COMPOUND);
+        ListTag stargateTagList = compound.getListOrEmpty("stargates");
+        ListTag stargateStaticTagList = compound.getListOrEmpty("stargates_static");
         for (Tag stargateTag : stargateStaticTagList) {
             CompoundTag stargateCompound = (CompoundTag) stargateTag;
 
-            StargatePos stargatePos = new StargatePos(stargateCompound.getCompound("pos"));
-            var tagMap = stargateCompound.getList("addressMap", Tag.TAG_COMPOUND);
+            StargatePos stargatePos = new StargatePos(stargateCompound.getCompoundOrEmpty("pos"));
+            var tagMap = stargateCompound.getListOrEmpty("addressMap");
             for (var addressTag : tagMap) {
                 putStaticStargate(new StargateAddress((CompoundTag) addressTag), stargatePos);
             }
         }
 
-        if (compound.contains("version") && compound.getString("version").equalsIgnoreCase("2.0")) {
+        if (compound.contains("version") && compound.getStringOr("version", "").equalsIgnoreCase("2.0")) {
             for (Tag stargateTag : stargateTagList) {
                 CompoundTag stargateCompound = (CompoundTag) stargateTag;
 
-                StargatePos stargatePos = new StargatePos(stargateCompound.getCompound("pos"));
-                var tagMap = stargateCompound.getList("addressMap", Tag.TAG_COMPOUND);
+                StargatePos stargatePos = new StargatePos(stargateCompound.getCompoundOrEmpty("pos"));
+                var tagMap = stargateCompound.getListOrEmpty("addressMap");
                 for (var addressTag : tagMap) {
                     putStargate(new StargateAddress((CompoundTag) addressTag), stargatePos);
                 }
@@ -330,9 +338,9 @@ public class StargateNetwork extends SavedData implements IStargateNetwork {
             for (Tag baseTag : stargateTagList) {
                 CompoundTag stargateCompound = (CompoundTag) baseTag;
 
-                StargateAddress stargateAddress = new StargateAddress(stargateCompound.getCompound("address"));
+                StargateAddress stargateAddress = new StargateAddress(stargateCompound.getCompoundOrEmpty("address"));
                 if (stargatePos == null)
-                    stargatePos = new StargatePos(stargateCompound.getCompound("pos"));
+                    stargatePos = new StargatePos(stargateCompound.getCompoundOrEmpty("pos"));
 
                 putStargate(stargateAddress, stargatePos);
             }
@@ -340,8 +348,7 @@ public class StargateNetwork extends SavedData implements IStargateNetwork {
     }
 
     @Nonnull
-    @Override
-    public CompoundTag save(@Nonnull CompoundTag compound, @Nonnull net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag save(@Nonnull CompoundTag compound) {
         JSG.logger.info("Saving SGN: Started");
         compound.putString("version", "2.0");
 

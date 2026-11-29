@@ -5,6 +5,6 @@ import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 
 public class JSGDimensionEffects {
     public static void register(RegisterDimensionSpecialEffectsEvent event) {
-        event.register(JSGDimensions.ABYDOS.location(), new AbydosSkyEffects());
+        event.register(JSGDimensions.ABYDOS.identifier(), new AbydosSkyEffects());
     }
 }

@@ -56,7 +56,7 @@ public class ACEntryActionPacketToServer extends ACPacketToServer {
         } else buf.writeBoolean(false);
         buf.writeInt(addresses.size());
         for (Map.Entry<SymbolType<?>, StargateAddress> entry : addresses.entrySet()) {
-            buf.writeResourceLocation(entry.getKey().getId());
+            buf.writeIdentifier(entry.getKey().getId());
             entry.getValue().toBytes(buf);
         }
     }
@@ -70,7 +70,7 @@ public class ACEntryActionPacketToServer extends ACPacketToServer {
         addresses = new HashMap<>();
         var size = buf.readInt();
         for (int i = 0; i < size; i++) {
-            var type = SymbolType.byId(buf.readResourceLocation());
+            var type = SymbolType.byId(buf.readIdentifier());
             var address = new StargateAddress(buf);
             addresses.put(type, address);
         }
@@ -126,7 +126,7 @@ public class ACEntryActionPacketToServer extends ACPacketToServer {
                     ListTag pages = new ListTag();
                     for (SymbolType<?> s : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
                         var a = addresses.get(s);
-                        var pageCompound = JSGNotebookPageTypes.STARGATE_ADDRESS.get().createCompoundTag(new StargateAddressData(new StargateAddressDynamic(a)), PageNotebookItemFilled.getBiomeKeyFromWorld(Objects.requireNonNull(sender.getServer()).getLevel(gatePos.dimension), gatePos.gatePos));
+                        var pageCompound = JSGNotebookPageTypes.STARGATE_ADDRESS.get().createCompoundTag(new StargateAddressData(new StargateAddressDynamic(a)), PageNotebookItemFilled.getBiomeKeyFromWorld(Objects.requireNonNull(sender.level().getServer()).getLevel(gatePos.dimension), gatePos.gatePos));
                         PageNotebookItemFilled.setName(pageCompound, s.getId().getPath());
                         pages.add(pageCompound);
                     }

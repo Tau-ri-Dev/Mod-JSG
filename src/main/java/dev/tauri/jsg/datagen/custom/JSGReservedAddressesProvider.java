@@ -1,5 +1,6 @@
 package dev.tauri.jsg.datagen.custom;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import com.mojang.serialization.JsonOps;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.registry.JSGRegistries;
@@ -10,7 +11,6 @@ import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolPegasusEnum
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolUniverseEnum;
 import dev.tauri.jsg.common.registry.JSGDimensions;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -28,7 +28,7 @@ public class JSGReservedAddressesProvider implements DataProvider {
     protected final PackOutput.PathProvider pathProvider;
 
     public JSGReservedAddressesProvider(PackOutput pOutput) {
-        this.pathProvider = pOutput.createPathProvider(PackOutput.Target.DATA_PACK, CommonHooks.prefixNamespace(JSGRegistries.RESERVED_ADDRESSES.location()));
+        this.pathProvider = pOutput.createPathProvider(PackOutput.Target.DATA_PACK, CommonHooks.prefixNamespace(JSGRegistries.RESERVED_ADDRESSES.identifier()));
     }
 
     @Override

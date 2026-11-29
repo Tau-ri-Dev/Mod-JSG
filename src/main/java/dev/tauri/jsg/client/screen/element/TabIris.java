@@ -11,10 +11,10 @@ import dev.tauri.jsgcore.common.integration.Integrations;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.Optional;
  * @author matousss
  */
 public class TabIris extends Tab {
-    protected static final ResourceLocation MODES_ICONS = JSGMapping.rl(JSG.MOD_ID, "textures/gui/iris_mode.png");
+    protected static final Identifier MODES_ICONS = JSGMapping.rl(JSG.MOD_ID, "textures/gui/iris_mode.png");
 
 
     protected NumberOnlyTextField inputField = new NumberOnlyTextField(
@@ -61,7 +61,7 @@ public class TabIris extends Tab {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!isVisible()) return;
         super.render(graphics, mouseX, mouseY);
         buttonChangeMode.setX(guiLeft + currentOffsetX + 64 + 11);
@@ -71,7 +71,7 @@ public class TabIris extends Tab {
     }
 
     @Override
-    public void renderFg(GuiGraphics graphics, int mouseX, int mouseY) {
+    public void renderFg(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.renderFg(graphics, mouseX, mouseY);
         if (isVisible() && isOpen()) {
             if (GuiHelper.isPointInRegion(buttonChangeMode.getX(), buttonChangeMode.getY(), buttonChangeMode.getWidth(), buttonChangeMode.getHeight(), mouseX, mouseY)) {

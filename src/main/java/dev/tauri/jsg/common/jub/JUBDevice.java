@@ -123,7 +123,7 @@ public abstract class JUBDevice {
         var level = be.getLevel();
         if (level == null) return map;
         for (var dir : Direction.values()) {
-            var newPos = source.getBlockPos().offset(dir.getNormal());
+            var newPos = source.getBlockPos().offset(dir.getUnitVec3i());
             if (map.containsKey(newPos)) continue;
             var newBE = level.getBlockEntity(newPos);
             if (newBE == null) continue;

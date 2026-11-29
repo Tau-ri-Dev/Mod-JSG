@@ -13,9 +13,9 @@ import dev.tauri.jsg.common.stargate.animation.chevron.StargateUniverseChevronsS
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
@@ -65,8 +65,8 @@ public class StargateUniverseRenderer extends StargateClassicRenderer<StargateUn
             if (symbol == SymbolUniverseEnum.TOP_CHEVRON) continue;
             stack.pushPose();
             int symbolLight = (int) (((StargateUniverseChevronsState) tileEntity.getStateManager().getChevronsState()).getSymbol(symbol).getLightStage() * 15D);
-            float maxLight = Math.max((LightTexture.FULL_BRIGHT * 0.15f), Math.max(combinedLight / 2, LightTexture.pack(symbolLight, symbolLight)));
-            var symbolLightCoef = maxLight / LightTexture.FULL_BRIGHT;
+            float maxLight = Math.max((LightCoordsUtil.FULL_BRIGHT * 0.15f), Math.max(combinedLight / 2, LightCoordsUtil.pack(symbolLight, symbolLight)));
+            var symbolLightCoef = maxLight / LightCoordsUtil.FULL_BRIGHT;
             symbol.getModel(StargateTypes.UNIVERSE.get(), tileEntity.getPointOfOrigin(), StargatePointOfOriginsDefaults.VARIANT_GATE).render(stack, source, combinedLight, OverlayTexture.NO_OVERLAY,
                     symbolLight > 2,
                     symbolLightCoef * ((rgb >> 8 & 0xff) / 255f),

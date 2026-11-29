@@ -2,8 +2,8 @@ package dev.tauri.jsg.datagen.loot;
 
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -39,7 +39,7 @@ public class JSGEntityLootTableProvider implements LootTableSubProvider {
 
         LootTable.Builder builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.ENTITY)
-                .setRandomSequence(mastadgeLoot.location())
+                .setRandomSequence(mastadgeLoot.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))

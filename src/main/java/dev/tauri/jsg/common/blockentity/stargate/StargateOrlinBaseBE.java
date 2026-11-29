@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.entity.StargateAddressData;
@@ -38,11 +39,12 @@ import dev.tauri.jsgcore.common.sound.SoundEvent;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -201,10 +203,10 @@ public class StargateOrlinBaseBE extends StargateAbstractBaseBE<StargateOrlinRen
             CompoundTag compound = ItemNBT.getOrCreateTag(stack);
 
             if (compound.contains("openCount")) {
-                openCount = compound.getInt("openCount");
+                openCount = compound.getIntOr("openCount", 0);
             }
             if (compound.contains("notebook_page")) {
-                notebookPageTag = compound.getCompound("notebook_page");
+                notebookPageTag = compound.getCompoundOrEmpty("notebook_page");
             }
         }
     }
@@ -252,31 +254,30 @@ public class StargateOrlinBaseBE extends StargateAbstractBaseBE<StargateOrlinRen
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+    public void saveAdditional(ValueOutput compound) {
         compound.putBoolean("isPowered", isPowered);
         compound.putInt("openCount", openCount);
         compound.putBoolean("canNotGenerate", canNotGenerate);
         if (notebookPageTag != null)
-            compound.put("notebook_page", notebookPageTag);
+            compound.store("notebook_page", CompoundTag.CODEC, notebookPageTag);
 
-        super.saveAdditional(compound, registries);
+        super.saveAdditional(compound);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        isPowered = compound.getBoolean("isPowered");
-        openCount = compound.getInt("openCount");
-        canNotGenerate = compound.getBoolean("canNotGenerate");
-        if (compound.contains("notebook_page"))
-            notebookPageTag = compound.getCompound("notebook_page");
-        super.loadAdditional(compound, registries);
+    protected void loadAdditional(ValueInput compound) {
+        isPowered = compound.getBooleanOr("isPowered", false);
+        openCount = compound.getIntOr("openCount", 0);
+        canNotGenerate = compound.getBooleanOr("canNotGenerate", false);
+        compound.read("notebook_page", CompoundTag.CODEC).ifPresent(value -> notebookPageTag = value);
+        super.loadAdditional(compound);
     }
 
     @Override
     public void regenerateStargate(IStargateGenerator.PlacementConfig pConfig) {
         if (level == null) return;
-        if (level.isClientSide) return;
-        JSG.logger.info("Regenerating Orlin's stargate at {} in {}", getBlockPos(), level.dimension().location());
+        if (level.isClientSide()) return;
+        JSG.logger.info("Regenerating Orlin's stargate at {} in {}", getBlockPos(), level.dimension().identifier());
 
         pConfig.world = this.level;
         pConfig.gateBasePos = this.getBlockPos();
@@ -285,18 +286,18 @@ public class StargateOrlinBaseBE extends StargateAbstractBaseBE<StargateOrlinRen
         pConfig.gateType = getStargateType();
         pConfig.overlay = getBiomeOverlayWithOverride();
 
-        if (level.random.nextFloat() < 0.3f)
+        if (level.getRandom().nextFloat() < 0.3f)
             pConfig.upgrades.add(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_TYPE);
 
         if (this instanceof ILinkable<?> linkable && linkable.isLinked()) {
             pConfig.dhdPos = linkable.getLinkedPos();
-            if (level.random.nextFloat() < 0.3f)
+            if (level.getRandom().nextFloat() < 0.3f)
                 pConfig.upgrades.add(IStargateGenerator.StargateUpgradesEnum.DHD_DIALING_EXTENDED);
-            pConfig.dhdFluid = (int) (((JSGConfig.DialHomeDevice.fluidCapacity.get() - (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f)) * level.random.nextFloat()) + (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f));
+            pConfig.dhdFluid = (int) (((JSGConfig.DialHomeDevice.fluidCapacity.get() - (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f)) * level.getRandom().nextFloat()) + (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f));
         }
 
         var generator = new StargateGenerator();
-        generator.setStargateEnergyInternalSmart(pConfig, (int) (JSGConfig.Stargate.stargateEnergyStorage.get() * level.random.nextFloat()));
+        generator.setStargateEnergyInternalSmart(pConfig, (int) (JSGConfig.Stargate.stargateEnergyStorage.get() * level.getRandom().nextFloat()));
         generator.generateStargate(pConfig, false);
         generateAddresses(true);
         refreshStaticAddresses();

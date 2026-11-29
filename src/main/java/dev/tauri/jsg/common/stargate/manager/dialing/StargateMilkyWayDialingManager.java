@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
@@ -18,8 +20,6 @@ import dev.tauri.jsg.common.stargate.animation.incoming.MilkyWayIncomingAnimatio
 import dev.tauri.jsgcore.common.advancement.JSGCriterion;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -257,8 +257,8 @@ public class StargateMilkyWayDialingManager extends StargateClassicDialingManage
     @Override
     public void deserializeNBT(CompoundTag compound) {
         super.deserializeNBT(compound);
-        manualDialingLastUpdated = compound.getLong("manualDialingLastUpdated");
-        manualDialingState = ManualDialingState.values()[compound.getInt("manualDialingState")];
+        manualDialingLastUpdated = compound.getLongOr("manualDialingLastUpdated", 0);
+        manualDialingState = ManualDialingState.values()[compound.getIntOr("manualDialingState", 0)];
     }
 
     public enum ManualDialingState {

@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -61,7 +62,7 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
 
     @Override
     protected boolean showGateInfo(Player player, InteractionHand hand, Level world, BlockPos pos) {
-        if (world.isClientSide) return false;
+        if (world.isClientSide()) return false;
         if (!(world.getBlockEntity(pos) instanceof StargateOrlinBaseBE baseTile)) return false;
 
         var heldStack = player.getItemInHand(hand);
@@ -71,7 +72,7 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
             return true;
         }
 
-        var energyStorage = Optional.ofNullable(world.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null));
+        var energyStorage = Optional.ofNullable(world.getCapability(Capabilities.Energy.BLOCK, pos, null));
         if (energyStorage.isEmpty()) return false;
         long energyStored = baseTile.getEnergyManager().getStorage().getTrueEnergyStored();
         var energyString = String.format("%,d", energyStored);
@@ -93,7 +94,7 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
             CompoundTag compound = ItemNBT.getOrCreateTag(itemStack);
 
             if (compound.contains("openCount")) {
-                components.add(Component.translatable("block.jsg.stargate_orlin_base_block.open_count", compound.getInt("openCount"), JSGConfig.Stargate.stargateOrlinMaxOpenCount.get()));
+                components.add(Component.translatable("block.jsg.stargate_orlin_base_block.open_count", compound.getIntOr("openCount", 0), JSGConfig.Stargate.stargateOrlinMaxOpenCount.get()));
             }
             if (compound.contains("notebook_page")) {
                 var page = (CompoundTag) compound.get("notebook_page");
@@ -124,8 +125,8 @@ public class StargateOrlinBaseBlock extends StargateAbstractBaseBlock {
 
     @Override
     @ParametersAreNonnullByDefault
-    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
-        super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, @Nullable Orientation pOrientation, boolean pIsMoving) {
+        super.neighborChanged(pState, pLevel, pPos, pBlock, pOrientation, pIsMoving);
         if (pLevel.getBlockEntity(pPos) instanceof StargateOrlinBaseBE baseTile) {
             baseTile.redstonePowerUpdate(pLevel.hasNeighborSignal(pPos));
         }

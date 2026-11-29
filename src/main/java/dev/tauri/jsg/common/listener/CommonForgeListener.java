@@ -17,21 +17,22 @@ import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.util.CreativeItemsChecker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Unit;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -40,18 +41,15 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 import java.util.concurrent.Executor;
 
 
@@ -62,32 +60,32 @@ public class CommonForgeListener {
         var p = e.getPlayer();
         var i = e.getItemEntity().getItem();
         if (CreativeItemsChecker.canInteractWith(i, p.isCreative())) return;
-        e.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
+        e.setCanPickup(net.minecraft.util.TriState.FALSE);
     }
 
     @SubscribeEvent
     public static void onVillagerSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
         if (!(event.getEntity() instanceof Villager villager)) return;
-        if (JSGVillagers.isPriest(villager.getVillagerData().getProfession())) {
-            villager.getBrain().addActivity(Activity.IDLE, ImmutableList.of(Pair.of(0, new DialGateBehaviour())));
+        if (JSGVillagers.isPriest(villager.getVillagerData().profession().value())) {
+            villager.getBrain().addActivity(Activity.IDLE, ImmutableList.of(Pair.of(0, new DialGateBehaviour())), Set.of(), Set.of());
         }
 
         // todo: fix activity not being set after profession change
-        if (villager.getVillagerData().getProfession() == JSGVillagers.SLAVE_MINER.get()) {
-            villager.getBrain().addActivityWithConditions(Activity.WORK, VillagerUtil.getWorkPackageForSlave((blockState) ->
+        if (villager.getVillagerData().profession().value() == JSGVillagers.SLAVE_MINER.get()) {
+            villager.getBrain().addActivity(Activity.WORK, VillagerUtil.getWorkPackageForSlave((blockState) ->
                     Arrays.stream(MaterialOreVariant.values()).map(v -> MaterialType.NAQUADAH.getOre(v).get())
-                            .anyMatch(block -> block == blockState.getBlock()), 0.5F), ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)));
+                            .anyMatch(block -> block == blockState.getBlock()), 0.5F), ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)), Set.of());
             villager.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
         }
-        JSGVillagers.checkAndGetCustomType(villager).ifPresent(villagerType -> villager.setVillagerData(villager.getVillagerData().setType(villagerType)));
+        JSGVillagers.checkAndGetCustomType(villager).ifPresent(villagerType -> villager.setVillagerData(villager.getVillagerData().withType(BuiltInRegistries.VILLAGER_TYPE.wrapAsHolder(villagerType))));
     }
 
     @SubscribeEvent
     public static void onVillagerTick(EntityTickEvent.Post event) {
-        if (event.getEntity() instanceof Villager villager && !villager.level().isClientSide) {
+        if (event.getEntity() instanceof Villager villager && !villager.level().isClientSide()) {
 
             if ((villager.tickCount + villager.getId()) % 24000 == 0) {
-                VillagerProfession profession = villager.getVillagerData().getProfession();
+                VillagerProfession profession = villager.getVillagerData().profession().value();
 
                 if (JSGVillagers.isPriest(profession)) {
                     restockVillagerTrades(villager);
@@ -114,16 +112,11 @@ public class CommonForgeListener {
     }
 
     @SubscribeEvent
-    public static void addCustomTrades(VillagerTradesEvent event) {
-        JSGVillagers.registerTrades(event);
-    }
-
-    @SubscribeEvent
     public static void onArrowHit(ProjectileImpactEvent event) {
         boolean isSnowball = event.getProjectile() instanceof Snowball;
         var result = event.getRayTraceResult();
         if (result.getType() != HitResult.Type.BLOCK) return;
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         var be = event.getProjectile().level().getBlockEntity(BlockPos.containing(event.getRayTraceResult().getLocation()));
         var be2 = event.getProjectile().level().getBlockEntity(BlockPos.containing(event.getRayTraceResult().getLocation().add(0, -1, 0)));
         DHDAbstractBE dhdTile;
@@ -151,13 +144,11 @@ public class CommonForgeListener {
     }
 
     @SubscribeEvent
-    public static void onServerResourceReload(AddReloadListenerEvent event) {
-        event.addListener((PreparableReloadListener.PreparationBarrier pPreparationBarrier,
-                           ResourceManager pResourceManager,
-                           ProfilerFiller pPreparationsProfiler,
-                           ProfilerFiller pReloadProfiler,
+    public static void onServerResourceReload(AddServerReloadListenersEvent event) {
+        event.addListener(JSG.rl("recipes"), (PreparableReloadListener.SharedState pSharedState,
                            Executor pBackgroundExecutor,
-                           Executor pGameExecutor) -> pPreparationBarrier.wait(Unit.INSTANCE).thenRun(() -> {
+                           PreparableReloadListener.PreparationBarrier pPreparationBarrier,
+                           Executor pGameExecutor) -> pPreparationBarrier.wait(Unit.INSTANCE).thenRunAsync(() -> {
             var recipesManager = event.getServerResources().getRecipeManager();
             // getRecipes() is an immutable view on 1.21 - copy before adding
             var recipes = new java.util.ArrayList<net.minecraft.world.item.crafting.RecipeHolder<?>>(recipesManager.getRecipes());
@@ -166,9 +157,9 @@ public class CommonForgeListener {
             recipes.add(new RecipeHolder<>(PageAndUniverseDialerRecipe.ID, new PageAndUniverseDialerRecipe()));
             recipes.add(new RecipeHolder<>(StargateOrlinBaseBlockRecipe.ID, new StargateOrlinBaseBlockRecipe()));
 
-            recipesManager.replaceRecipes(recipes);
+            ObfuscationReflectionHelper.setPrivateValue(RecipeManager.class, recipesManager, RecipeMap.create(recipes), "recipes");
             JSG.logger.info("Recipes successfully reloaded!");
-        }));
+        }, pGameExecutor));
     }
 
     private static final List<ResourceKey<LevelStem>> REMOVED_LEVELS = new ArrayList<>();
@@ -176,12 +167,12 @@ public class CommonForgeListener {
     @SubscribeEvent
     public static void checkSGNIntegrity(ServerAboutToStartEvent event) {
         var server = event.getServer();
-        var registry = server.registryAccess().registry(Registries.LEVEL_STEM);
+        var registry = server.registryAccess().lookup(Registries.LEVEL_STEM);
         REMOVED_LEVELS.clear();
         if (registry.isEmpty()) return;
         if (!(registry.get() instanceof MappedRegistry<LevelStem> mappedRegistry)) return;
         mappedRegistry.registryKeySet().stream()
-                .filter(registryEntry -> !DimensionType.getStorageFolder(ResourceKey.create(Registries.DIMENSION, registryEntry.location()), server.getWorldPath(LevelResource.ROOT)).toFile().exists())
+                .filter(registryEntry -> !DimensionType.getStorageFolder(ResourceKey.create(Registries.DIMENSION, registryEntry.identifier()), server.getWorldPath(LevelResource.ROOT)).toFile().exists())
                 .forEach(REMOVED_LEVELS::add);
     }
 

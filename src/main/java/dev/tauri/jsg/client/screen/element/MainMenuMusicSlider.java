@@ -4,16 +4,16 @@ import dev.tauri.jsg.JSG;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.screen.widget.IconButton;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class MainMenuMusicSlider extends AbstractSliderButton {
-    public static final ResourceLocation BUTTON_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/volume_on.png");
-    public static final ResourceLocation BUTTON_TEX_MUTED = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/volume_off.png");
+    public static final Identifier BUTTON_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/volume_on.png");
+    public static final Identifier BUTTON_TEX_MUTED = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/volume_off.png");
 
     public final IconButton button;
     public final Runnable valueChanged;
@@ -33,7 +33,7 @@ public class MainMenuMusicSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void renderWidget(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         this.active = false;
         if (dragged || (this.visible && GuiHelper.isPointInRegion(this.getX(), this.getY(), (this.button.getX() + this.button.getWidth()) - this.getX(), this.getHeight(), pMouseX, pMouseY)) ||
                 (GuiHelper.isPointInRegion(this.button.getX(), this.button.getY(), this.button.getWidth(), this.button.getHeight(), pMouseX, pMouseY))

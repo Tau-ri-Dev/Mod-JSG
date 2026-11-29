@@ -10,7 +10,7 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,11 +62,11 @@ public enum SymbolPegasusEnum implements SymbolInterface {
     public final int textureSlot;
     public final String englishName;
     public final String translationKey;
-    private final ResourceLocation iconResource;
-    private final ResourceLocation gateSymbolResource;
-    private final ResourceLocation gateSymbolOffResource;
-    private final ResourceLocation modelResource;
-    private final ResourceLocation modelResourceLight;
+    private final Identifier iconResource;
+    private final Identifier gateSymbolResource;
+    private final Identifier gateSymbolOffResource;
+    private final Identifier modelResource;
+    private final Identifier modelResourceLight;
 
     SymbolPegasusEnum(int id, String englishName, String model, int textureSlot) {
         this.id = id;
@@ -117,11 +117,11 @@ public enum SymbolPegasusEnum implements SymbolInterface {
     }
 
     @Override
-    public ResourceLocation getIconResource(@Nullable PointOfOrigin origin) {
+    public Identifier getIconResource(@Nullable PointOfOrigin origin) {
         return getIconResource(origin, StargatePointOfOriginsDefaults.VARIANT_ICON);
     }
 
-    public ResourceLocation getIconResource(@Nullable PointOfOrigin origin, @NotNull String variant) {
+    public Identifier getIconResource(@Nullable PointOfOrigin origin, @NotNull String variant) {
         if (origin()) {
             return Objects.requireNonNullElseGet(origin, () -> Objects.requireNonNull(StargateTypes.PEGASUS.get().getDefaultPoO())).getPath(variant, false);
         }
@@ -141,7 +141,7 @@ public enum SymbolPegasusEnum implements SymbolInterface {
     }
 
     @Override
-    public ResourceLocation getModelResource(IPointOfOriginType type, @Nullable PointOfOrigin origin, String variant) {
+    public Identifier getModelResource(IPointOfOriginType type, @Nullable PointOfOrigin origin, String variant) {
         if (origin()) {
             return Objects.requireNonNullElseGet(origin, () -> Objects.requireNonNull(type.getDefaultPoO())).getPath(variant, true);
         }

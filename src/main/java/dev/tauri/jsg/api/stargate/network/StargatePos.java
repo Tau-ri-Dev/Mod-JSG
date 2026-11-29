@@ -5,7 +5,7 @@ import dev.tauri.jsg.api.stargate.Stargate;
 import dev.tauri.jsg.api.stargate.type.StargateType;
 import dev.tauri.jsgcore.common.chunkloader.ChunkManager;
 import dev.tauri.jsgcore.common.helper.DimensionsHelper;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import io.netty.buffer.ByteBuf;
@@ -19,15 +19,13 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class StargatePos implements LegacyNBTSerializable {
+public class StargatePos implements INBTSerializable {
     public boolean blacklisted = false;
     public ResourceKey<Level> dimension;
     public ResourceKey<Level> fakeGateDimension;
@@ -70,7 +68,7 @@ public class StargatePos implements LegacyNBTSerializable {
     @Nullable
     public SymbolType<?> getGateSymbolType() {
         if (gateSymbolType != null) return gateSymbolType;
-        if (FMLEnvironment.dist.isClient()) return null;
+        if (FMLEnvironment.getDist().isClient()) return null;
         gateSymbolType = getStargate().getSymbolType();
         return gateSymbolType;
     }
@@ -89,11 +87,11 @@ public class StargatePos implements LegacyNBTSerializable {
     }
 
     protected void forceChunk() {
-        ChunkManager.forceChunk((ServerLevel) getWorld(), new ChunkPos(gatePos));
+        ChunkManager.forceChunk((ServerLevel) getWorld(), ChunkPos.containing(gatePos));
     }
 
     protected void unforceChunk() {
-        ChunkManager.unforceChunk((ServerLevel) getWorld(), new ChunkPos(gatePos));
+        ChunkManager.unforceChunk((ServerLevel) getWorld(), ChunkPos.containing(gatePos));
     }
 
     public void forceChunkAndRun(Runnable runnable) {
@@ -124,7 +122,6 @@ public class StargatePos implements LegacyNBTSerializable {
         }
     }
 
-    @OnlyIn(Dist.DEDICATED_SERVER)
     public BlockState getBlockState() {
         return getWorld().getBlockState(gatePos);
     }
@@ -133,8 +130,8 @@ public class StargatePos implements LegacyNBTSerializable {
     public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
 
-        compound.putString("dim", dimension.location().toString());
-        compound.putString("fakeDim", fakeGateDimension.location().toString());
+        compound.putString("dim", dimension.identifier().toString());
+        compound.putString("fakeDim", fakeGateDimension.identifier().toString());
         compound.putLong("pos", gatePos.asLong());
         compound.putLong("fakePos", fakeGatePos.asLong());
         compound.putString("stargatePosName", (name == null ? "" : name));
@@ -149,26 +146,26 @@ public class StargatePos implements LegacyNBTSerializable {
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        dimension = ResourceKey.create(Registries.DIMENSION, JSGMapping.rl(compound.getString("dim")));
+        dimension = ResourceKey.create(Registries.DIMENSION, JSGMapping.rl(compound.getStringOr("dim", "")));
         if (compound.contains("fakeDim"))
-            fakeGateDimension = ResourceKey.create(Registries.DIMENSION, JSGMapping.rl(compound.getString("fakeDim")));
+            fakeGateDimension = ResourceKey.create(Registries.DIMENSION, JSGMapping.rl(compound.getStringOr("fakeDim", "")));
         else
             fakeGateDimension = dimension;
 
-        gatePos = BlockPos.of(compound.getLong("pos"));
+        gatePos = BlockPos.of(compound.getLongOr("pos", 0));
         if (compound.contains("fakePos"))
-            fakeGatePos = BlockPos.of(compound.getLong("fakePos"));
+            fakeGatePos = BlockPos.of(compound.getLongOr("fakePos", 0));
         else
             fakeGatePos = gatePos;
 
-        name = compound.getString("stargatePosName");
+        name = compound.getStringOr("stargatePosName", "");
         if (compound.contains("gateSymbolType")) {
-            gateSymbolType = SymbolType.byId(JSGMapping.fixRL(compound.getString("gateSymbolType")));
+            gateSymbolType = SymbolType.byId(JSGMapping.fixRL(compound.getStringOr("gateSymbolType", "")));
         }
         if (compound.contains("stargateTypeSaved")) {
-            stargateType = StargateType.valueOf(JSGMapping.fixRL(compound.getString("stargateTypeSaved")));
+            stargateType = StargateType.valueOf(JSGMapping.fixRL(compound.getStringOr("stargateTypeSaved", "")));
         }
-        blacklisted = compound.getBoolean("blacklisted");
+        blacklisted = compound.getBooleanOr("blacklisted", false);
     }
 
     public void toBytes(FriendlyByteBuf buf) {
@@ -183,12 +180,12 @@ public class StargatePos implements LegacyNBTSerializable {
             buf.writeBoolean(false);
         if (gateSymbolType != null) {
             buf.writeBoolean(true);
-            buf.writeResourceLocation(gateSymbolType.getId());
+            buf.writeIdentifier(gateSymbolType.getId());
         } else
             buf.writeBoolean(false);
         if (stargateType != null) {
             buf.writeBoolean(true);
-            buf.writeResourceLocation(stargateType.getId());
+            buf.writeIdentifier(stargateType.getId());
         } else
             buf.writeBoolean(false);
         buf.writeBoolean(blacklisted);
@@ -203,10 +200,10 @@ public class StargatePos implements LegacyNBTSerializable {
             name = buf.readUtf();
         }
         if (buf.readBoolean()) {
-            gateSymbolType = SymbolType.byId(buf.readResourceLocation());
+            gateSymbolType = SymbolType.byId(buf.readIdentifier());
         }
         if (buf.readBoolean()) {
-            stargateType = StargateType.valueOf(buf.readResourceLocation());
+            stargateType = StargateType.valueOf(buf.readIdentifier());
         }
         blacklisted = buf.readBoolean();
     }
@@ -217,7 +214,7 @@ public class StargatePos implements LegacyNBTSerializable {
 
     @Override
     public String toString() {
-        return String.format("[dim=%s, pos=%s, name=%s]", dimension.location(), gatePos.toString(), getName());
+        return String.format("[dim=%s, pos=%s, name=%s]", dimension.identifier(), gatePos.toString(), getName());
     }
 
     @Override

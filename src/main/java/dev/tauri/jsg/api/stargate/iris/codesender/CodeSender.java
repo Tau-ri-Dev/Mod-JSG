@@ -1,6 +1,6 @@
 package dev.tauri.jsg.api.stargate.iris.codesender;
 
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 /**
  * @author matousss
  */
-public abstract class CodeSender implements LegacyNBTSerializable {
+public abstract class CodeSender implements INBTSerializable {
     public abstract void sendMessage(Component message);
 
     public abstract Level getWorld();
@@ -35,7 +35,7 @@ public abstract class CodeSender implements LegacyNBTSerializable {
     }
 
     public static CodeSender fromNBT(CompoundTag compound, Level world) {
-        var codeSender = CodeSenderType.fromId(compound.getInt("type")).constructor.get();
+        var codeSender = CodeSenderType.fromId(compound.getIntOr("type", 0)).constructor.get();
         switch (codeSender.getType()) {
             case PLAYER:
                 codeSender.prepareToLoad(new Object[]{world});

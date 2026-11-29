@@ -10,7 +10,7 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +29,7 @@ public class StargateRIGManager extends AbstractStargateManager<Stargate<?>> imp
     }
 
     public void onLoad(@NotNull Level level) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         waves.clear();
         var configWaves = JSGRegistries.R_RIG_WAVES.apply(level.registryAccess()).stream().filter(w -> w.isActive).toList();
         for (var wave : configWaves) {
@@ -69,7 +69,7 @@ public class StargateRIGManager extends AbstractStargateManager<Stargate<?>> imp
         var dim = level.dimension();
         var biome = level.getBiome(stargate.blockPosition());
         for (var wave : waves) {
-            if (wave.allowedInDims != null && !wave.allowedInDims.isEmpty() && !wave.allowedInDims.contains(dim.location().toString()))
+            if (wave.allowedInDims != null && !wave.allowedInDims.isEmpty() && !wave.allowedInDims.contains(dim.identifier().toString()))
                 continue;
             if (wave.allowedBiomes != null && !wave.allowedBiomes.isEmpty()) {
                 if (wave.allowedBiomes.stream().noneMatch(e -> {
@@ -153,11 +153,11 @@ public class StargateRIGManager extends AbstractStargateManager<Stargate<?>> imp
 
     }
 
-    public static Optional<RIGWave> getWave(RegistryAccess access, ResourceLocation id) {
-        return Optional.ofNullable(JSGRegistries.R_RIG_WAVES.apply(access).get(id));
+    public static Optional<RIGWave> getWave(RegistryAccess access, Identifier id) {
+        return Optional.ofNullable(JSGRegistries.R_RIG_WAVES.apply(access).getValue(id));
     }
 
     public static List<String> getWaves(RegistryAccess access) {
-        return JSGRegistries.R_RIG_WAVES.apply(access).holders().filter(w -> w.value().isActive).map(r -> r.key().location().toString()).toList();
+        return JSGRegistries.R_RIG_WAVES.apply(access).listElements().filter(w -> w.value().isActive).map(r -> r.key().identifier().toString()).toList();
     }
 }

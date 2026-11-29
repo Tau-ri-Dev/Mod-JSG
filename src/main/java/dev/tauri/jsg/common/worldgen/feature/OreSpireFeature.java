@@ -28,7 +28,7 @@ public class OreSpireFeature extends Feature<OreSpireConfig> {
         var randomsource = ctx.random();
 
         WorldGenLevel worldgenlevel = ctx.level();
-        while (!worldgenlevel.getBlockState(blockpos).is(config.canGrowFrom) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2) {
+        while (!worldgenlevel.getBlockState(blockpos).is(config.canGrowFrom) && blockpos.getY() > worldgenlevel.getMinY() + 2) {
             blockpos = blockpos.below();
         }
 
@@ -87,14 +87,14 @@ public class OreSpireFeature extends Feature<OreSpireConfig> {
     protected boolean putOre(Map<BlockPos, BlockState> blocksToPlace, WorldGenLevel level, BlockPos blockpos, int x, int y, int z, int totalHeight, OreSpireConfig config, RandomSource randomsource) {
         var pos = blockpos.offset(x, y + totalHeight, z);
         if (!level.ensureCanWrite(pos)) return false;
-        blocksToPlace.put(pos, config.oreProvider.getState(randomsource, blockpos));
+        blocksToPlace.put(pos, config.oreProvider.getState(level, randomsource, blockpos));
         return true;
     }
 
     protected boolean putFilling(Map<BlockPos, BlockState> blocksToPlace, WorldGenLevel level, BlockPos blockpos, int x, int y, int z, int totalHeight, OreSpireConfig config, RandomSource randomsource) {
         var pos = blockpos.offset(x, y + totalHeight, z);
         if (!level.ensureCanWrite(pos)) return false;
-        blocksToPlace.put(pos, config.fillingProvider.getState(randomsource, blockpos));
+        blocksToPlace.put(pos, config.fillingProvider.getState(level, randomsource, blockpos));
         return true;
     }
 

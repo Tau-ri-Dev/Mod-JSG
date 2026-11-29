@@ -58,7 +58,7 @@ public class StargateOrlinStateManager extends StargateAbstractStateManager<Star
             public void executeTask(ScheduledTaskType scheduledTask, CompoundTag customData) {
                 super.executeTask(scheduledTask, customData);
                 if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_LIGHT_UP.get()) {
-                    var chevrons = (customData.getBoolean("litAll") ? Arrays.stream(ChevronEnum.values()).toList() : List.of(ChevronEnum.valueOf(customData.getInt("chevron"))));
+                    var chevrons = (customData.getBooleanOr("litAll", false) ? Arrays.stream(ChevronEnum.values()).toList() : List.of(ChevronEnum.valueOf(customData.getIntOr("chevron", 0))));
                     sendState(JSGStateTypes.ORLIN_PARTICLE_STATE.get(), new StargateOrlinParticleState(chevrons));
                 }
             }

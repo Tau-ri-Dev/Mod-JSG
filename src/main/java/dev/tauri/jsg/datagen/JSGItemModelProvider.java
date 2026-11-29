@@ -10,13 +10,12 @@ import dev.tauri.jsgcore.datagen.CoreItemModelProvider;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.List;
 
 public class JSGItemModelProvider extends CoreItemModelProvider {
-    public JSGItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-        super(output, JSG.MOD_ID, existingFileHelper);
+    public JSGItemModelProvider(PackOutput output) {
+        super(output, JSG.MOD_ID);
     }
 
     @Override

@@ -1,13 +1,13 @@
 package dev.tauri.jsg.api;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.stargate.network.IStargateNetwork;
 import dev.tauri.jsgcore.LoggerWrapper;
 import dev.tauri.jsgcore.client.LoadersHolder;
 import dev.tauri.jsgcore.common.registry.helper.RegistryHelper;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -30,7 +30,7 @@ public class JSGApi {
      */
     public static BlockPos lastPlayerPosInWorld = new BlockPos(0, 0, 0);
 
-    public static ResourceLocation rl(String path) {
+    public static Identifier rl(String path) {
         return JSGMapping.rl(MOD_ID, path);
     }
 

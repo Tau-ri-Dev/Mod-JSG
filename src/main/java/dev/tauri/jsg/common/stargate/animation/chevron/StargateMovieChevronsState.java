@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.stargate.animation.chevron;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.sound.StargateSoundEventEnum;
@@ -15,7 +16,6 @@ import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.math.MathFunction;
 import dev.tauri.jsgcore.common.util.math.MathFunctionImpl;
 import dev.tauri.jsgcore.common.util.math.MathRange;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -107,36 +107,36 @@ public abstract class StargateMovieChevronsState extends StargateChevronsState {
                 if (result == StargateChevronEngageResult.FAILED_FAIL_GATE)
                     onChevronFailedToLock(true);
                 else
-                    onChevronFailedToLock(customData.getBoolean("checkConnection"));
+                    onChevronFailedToLock(customData.getBooleanOr("checkConnection", false));
             } else {
-                if (customData.getBoolean("setIdle"))
+                if (customData.getBooleanOr("setIdle", false))
                     dialingManager.setStargateState(EnumStargateState.IDLE);
-                if (customData.getBoolean("litAll")) {
+                if (customData.getBooleanOr("litAll", false)) {
                     openAll();
                     stargate.getDialingManager().allowDialNextFromBuffer();
                 } else {
-                    if (customData.getBoolean("isFinal")) {
+                    if (customData.getBooleanOr("isFinal", false)) {
                         openDialed();
                         stargate.getDialingManager().allowDialNextFromBuffer();
                     }
                     else
-                        get(customData.getInt("chevron"), customData.getBoolean("isFinal")).open();
+                        get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false)).open();
                 }
-                if (customData.getBoolean("animateTopChevronLock")) {
-                    if (!customData.getBoolean("isFinal"))
-                        scheduleChevronClose(A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY * 2, ChevronEnum.valueOf(customData.getInt("chevron")), true);
+                if (customData.getBooleanOr("animateTopChevronLock", false)) {
+                    if (!customData.getBooleanOr("isFinal", false))
+                        scheduleChevronClose(A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY * 2, ChevronEnum.valueOf(customData.getIntOr("chevron", 0)), true);
                 }
-                if (customData.getBoolean("tryOpenAfter"))
+                if (customData.getBooleanOr("tryOpenAfter", false))
                     dialingManager.attemptOpenDialed();
             }
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_CLOSE.get()) {
             stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_SHUT);
-            get(customData.getInt("chevron"), customData.getBoolean("isFinal")).close();
-            if (customData.getBoolean("setIdle"))
+            get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false)).close();
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
             stargate.getDialingManager().allowDialNextFromBuffer();
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_FAIL.get()) {
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.dialingFailed(StargateOpenResult.ADDRESS_MALFORMED);
             closeAll();
             stargate.getDialingManager().clearDialingBuffer();
@@ -144,21 +144,21 @@ public abstract class StargateMovieChevronsState extends StargateChevronsState {
             JSG.logger.error("", new StargateException("Tried to dim chevron on a movie gate!", stargate));
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CLEAR_CHEVRONS.get()) {
             closeAll();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
             stargate.getDialingManager().clearDialingBuffer();
         } else if (scheduledTask == JSGScheduledTaskTypes.LIGHT_UP_CHEVRONS.get()) {
             // We are in Movie gate which cannot light up it's chevrons - open them instead then
-            if (customData.getBoolean("playSound"))
+            if (customData.getBooleanOr("playSound", false))
                 stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_OPEN);
             if (customData.contains("chevrons")) {
                 var chevrons = new ArrayList<ChevronEnum>();
-                for (var i : customData.getIntArray("chevrons"))
+                for (var i : customData.getIntArray("chevrons").orElse(new int[0]))
                     chevrons.add(ChevronEnum.valueOf(i));
                 openMultiple(chevrons);
             } else
                 openAll();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
         } else
             super.executeTask(scheduledTask, customData);

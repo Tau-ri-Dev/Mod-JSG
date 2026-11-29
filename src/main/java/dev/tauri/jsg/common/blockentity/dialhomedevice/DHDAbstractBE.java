@@ -14,6 +14,7 @@ import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
 import dev.tauri.jsg.api.stargate.result.StargateCloseResult;
 import dev.tauri.jsg.api.stargate.result.StargateOpenResult;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
+import dev.tauri.jsg.common.capability.DHDFluidHandlerItemStack;
 import dev.tauri.jsg.common.dialhomedevice.animation.DHDButtonsState;
 import dev.tauri.jsg.common.dialhomedevice.manager.DHDReactorManager;
 import dev.tauri.jsg.common.dialhomedevice.manager.state.DHDAbstractStateManager;
@@ -31,7 +32,6 @@ import dev.tauri.jsgcore.common.registry.CoreStateTypes;
 import dev.tauri.jsgcore.common.sound.ISoundEvent;
 import dev.tauri.jsgcore.common.sound.JSGSoundHelper;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
-import dev.tauri.jsgcore.common.util.CurrentRegistries;
 import dev.tauri.jsgcore.common.util.JSGItemStackHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,14 +47,19 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -235,7 +240,7 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     @Override
     public Vec3 getBlockPosInFront() {
         Direction dhdFacing = Direction.from2DDataValue(Math.round(getBlockState().getValue(dev.tauri.jsgcore.common.blockstate.JSGProperties.ROTATION_PROPERTY) / 4.0f)).getOpposite();
-        return getBlockPos().getCenter().add(new Vec3(dhdFacing.getNormal().getX(), dhdFacing.getNormal().getY(), dhdFacing.getNormal().getZ()));
+        return getBlockPos().getCenter().add(new Vec3(dhdFacing.getUnitVec3i().getX(), dhdFacing.getUnitVec3i().getY(), dhdFacing.getUnitVec3i().getZ()));
     }
 
     private BlockPos linkedGate = null;
@@ -298,7 +303,7 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
         var hasPart = isAssembled(part);
         if (disassemble == !hasPart) return;
         if (disassemble) {
-            var eventCancel = NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, getBlockPos(), getBlockState(), player)).isCanceled();
+            var eventCancel = NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, getBlockPos(), getBlockState(), player)).isCanceled();
             if (eventCancel) return;
             var newStack = getStateManager().disassemblePart(part, true);
             var result = onPartAssembled(part, newStack, true);
@@ -366,7 +371,7 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     public void setLinkedDevice(BlockPos devicePos) {
         linkedGate = devicePos;
         setChanged();
-        if (getLevel() != null && !getLevel().isClientSide)
+        if (getLevel() != null && !getLevel().isClientSide())
             sendLinkedDeviceToClients(getBlockPos(), getTargetPoint());
     }
 
@@ -403,7 +408,7 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     public void tick(@NotNull Level level) {
         StargateDHD.super.tick(level);
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (!lastPos.equals(getBlockPos())) {
                 lastPos = getBlockPos();
                 this.updateLinkStatus(level, getBlockPos());
@@ -420,9 +425,9 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     // -----------------------------------------------------------------------------
     // Capabilities
     @Nullable
-    public net.neoforged.neoforge.fluids.capability.IFluidHandler getExposedFluidHandler() {
+    public ResourceHandler<FluidResource> getExposedFluidHandler() {
         if (isAssembled(getFluidTankItemPart()))
-            return getReactorManager().getTank();
+            return DHDFluidHandlerItemStack.createResourceHandler(ItemAccess.forStack(getReactorManager().getTank().getContainer()));
         return null;
     }
 
@@ -437,36 +442,34 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     // NBT
 
     @Override
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        compound.put("stateManager", stateManager.serializeNBT());
-        super.saveAdditional(compound, registries);
+    public void saveAdditional(ValueOutput compound) {
+        compound.store("stateManager", CompoundTag.CODEC, stateManager.serializeNBT());
+        super.saveAdditional(compound);
 
 
         if (linkedGate != null) {
             compound.putLong("linkedGate", linkedGate.asLong());
         }
 
-        compound.put("itemStackHandler", itemStackHandler.serializeNBT(CurrentRegistries.getOrThrow()));
+        itemStackHandler.serialize(compound.child("itemStackHandler"));
 
         var behaviorsCompound = new CompoundTag();
-        behaviors.forEach((slot, behavior) -> behaviorsCompound.put("behavior_" + slot, behavior.serializeNBT(registries)));
-        compound.put("behaviors", behaviorsCompound);
+        behaviors.forEach((slot, behavior) -> behaviorsCompound.put("behavior_" + slot, behavior.serializeNBT()));
+        compound.store("behaviors", CompoundTag.CODEC, behaviorsCompound);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
-        stateManager.deserializeNBT(compound.getCompound("stateManager"));
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        stateManager.deserializeNBT(compound.read("stateManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
 
-        if (compound.contains("linkedGate")) {
-            linkedGate = BlockPos.of(compound.getLong("linkedGate"));
-        }
+        compound.getLong("linkedGate").ifPresent(value -> linkedGate = BlockPos.of(value));
 
-        itemStackHandler.deserializeNBT(CurrentRegistries.getOrThrow(), compound.getCompound("itemStackHandler"));
+        itemStackHandler.deserialize(compound.childOrEmpty("itemStackHandler"));
 
-        var behaviorsCompound = compound.getCompound("behaviors");
+        var behaviorsCompound = compound.read("behaviors", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         behaviors.clear();
-        for (var key : behaviorsCompound.getAllKeys()) {
+        for (var key : behaviorsCompound.keySet()) {
             int slot = Integer.parseInt(key.replace("behavior_", ""));
             var stack = getItemStackHandler().getStackInSlot(slot);
             if (stack.getItem() instanceof IDHDUpgradeItem dhdUpgradeItem && dhdUpgradeItem.getUpgrade() instanceof IDHDUpgrade dhdUpgrade)

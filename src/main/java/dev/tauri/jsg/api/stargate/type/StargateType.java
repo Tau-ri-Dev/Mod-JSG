@@ -9,7 +9,7 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,9 +36,9 @@ public class StargateType<T extends SymbolType<?>> implements IPointOfOriginType
     public final boolean isClassic;
     public final List<String> pooModelsTypes;
     public final List<String> pooTexturesTypes;
-    public final List<ResourceLocation> defaultPointOfOrigins;
+    public final List<Identifier> defaultPointOfOrigins;
 
-    public StargateType(String name, Supplier<T> symbolType, Class<? extends BlockEntity> baseBlockEntityClass, Supplier<Block> baseBlockSupplier, @Nullable Supplier<Block> dhdBlockSupplier, @Nonnull Supplier<ConfigOptionsHolder> configOptionsHolder, boolean isClassic, List<String> pooModelsTypes, List<String> pooTexturesTypes, List<ResourceLocation> defaultPointOfOrigins) {
+    public StargateType(String name, Supplier<T> symbolType, Class<? extends BlockEntity> baseBlockEntityClass, Supplier<Block> baseBlockSupplier, @Nullable Supplier<Block> dhdBlockSupplier, @Nonnull Supplier<ConfigOptionsHolder> configOptionsHolder, boolean isClassic, List<String> pooModelsTypes, List<String> pooTexturesTypes, List<Identifier> defaultPointOfOrigins) {
         this.name = name;
         this.symbolType = symbolType;
         this.baseBlockEntityClass = baseBlockEntityClass;
@@ -51,12 +51,12 @@ public class StargateType<T extends SymbolType<?>> implements IPointOfOriginType
         this.pooTexturesTypes = pooTexturesTypes;
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return JSGRegistries.R_STARGATE_TYPE.get().getKey(this);
     }
 
     @NotNull
-    public ResourceLocation getAdminControllerIcon() {
+    public Identifier getAdminControllerIcon() {
         var id = getId();
         return JSGMapping.rl(id.getNamespace(), "textures/block/stargate/" + id.getPath() + "_stargate_base_front.png");
     }
@@ -79,8 +79,8 @@ public class StargateType<T extends SymbolType<?>> implements IPointOfOriginType
     // ------------------------------------------------------------
     // Static
 
-    public static StargateType<?> valueOf(ResourceLocation id) {
-        return JSGRegistries.R_STARGATE_TYPE.get().get(id);
+    public static StargateType<?> valueOf(Identifier id) {
+        return JSGRegistries.R_STARGATE_TYPE.get().getValue(id);
     }
 
     public static Collection<StargateType<?>> values() {
@@ -123,7 +123,7 @@ public class StargateType<T extends SymbolType<?>> implements IPointOfOriginType
     }
 
     @Override
-    public List<ResourceLocation> getPoODefaults() {
+    public List<Identifier> getPoODefaults() {
         return defaultPointOfOrigins;
     }
 

@@ -2,10 +2,10 @@ package dev.tauri.jsg.api.stargate.manager;
 
 import dev.tauri.jsg.api.stargate.rig.IRIGWave;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
 
-public interface IStargateRIGManager extends LegacyNBTSerializable, ITickable {
+public interface IStargateRIGManager extends INBTSerializable, ITickable {
     void generateNewIncoming(@Nullable Boolean shouldOpenIris);
 
     void spawnNewIncoming(IRIGWave wave, int chevronCount, Boolean shouldOpenIris);

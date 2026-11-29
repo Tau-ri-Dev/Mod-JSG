@@ -9,8 +9,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 
 import java.util.Objects;
 
@@ -40,7 +41,7 @@ public class RIGEntity {
     public RIGEntity(String name, int weight, String nbt) {
         this(name, weight);
         try {
-            this.nbt = TagParser.parseTag(nbt);
+            this.nbt = TagParser.parseCompoundFully(nbt);
         } catch (Exception e) {
             JSG.logger.error("Error while creating RIGEntity {}:", name, e);
         }
@@ -56,7 +57,7 @@ public class RIGEntity {
         try {
             CompoundTag compoundtag = nbt.copy();
             compoundtag.putString("id", replacer.apply(name));
-            entity = EntityType.loadEntityRecursive(compoundtag, level, e -> e);
+            entity = EntityType.loadEntityRecursive(compoundtag, level, EntitySpawnReason.EVENT, e -> e);
         } catch (Exception e) {
             JSG.logger.error("Error while parsing entity from RIG config! Entity in config: {}", replacer.apply(name));
             JSG.logger.error("Stacktrace:", e);

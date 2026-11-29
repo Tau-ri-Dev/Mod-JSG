@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
 import dev.tauri.jsg.api.sound.StargateSoundEventEnum;
 import dev.tauri.jsg.api.sound.StargateSoundPositionedEnum;
@@ -20,7 +21,6 @@ import dev.tauri.jsgcore.common.blockentity.ILinkable;
 import dev.tauri.jsgcore.common.sound.PositionedSound;
 import dev.tauri.jsgcore.common.sound.SoundEvent;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;

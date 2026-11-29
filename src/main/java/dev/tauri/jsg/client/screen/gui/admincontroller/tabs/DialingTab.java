@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.client.screen.gui.admincontroller.AdminControllerGUI;
@@ -14,14 +15,13 @@ import dev.tauri.jsgcore.client.screen.widget.SymbolFrame;
 import dev.tauri.jsgcore.common.blockentity.PointOfOriginProvider;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Vector2i;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -36,7 +36,7 @@ public class DialingTab extends AdminControllerTabAsWidget {
     @SuppressWarnings("all")
     protected final Optional<StargateAbstractBaseBE<?, ?>> stargate;
 
-    public static final ResourceLocation BTN_ICONS = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/dialing_tab_icons.png");
+    public static final Identifier BTN_ICONS = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/dialing_tab_icons.png");
     protected Button abortDialingButton;
     protected Button disEngageGateButton;
     protected Button toggleIrisButton;
@@ -212,7 +212,7 @@ public class DialingTab extends AdminControllerTabAsWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (stargate.isEmpty()) {
             symbolFrames.forEach(s -> s.offline = true);
             graphics.pose().pushPose();

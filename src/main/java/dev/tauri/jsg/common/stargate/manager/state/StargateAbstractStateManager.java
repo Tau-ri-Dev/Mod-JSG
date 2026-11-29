@@ -118,7 +118,7 @@ public abstract class StargateAbstractStateManager<SG extends StargateAbstractBa
                 .tryType(JSGStateTypes.STARGATE_VAPORIZE_BLOCK_PARTICLES, () -> {
                     if (stargate.getLevel() == null) return;
                     var level = stargate.getLevel();
-                    var random = level.random;
+                    var random = level.getRandom();
                     for (int i = 0; i < 20; ++i) {
                         var s = (StargateVaporizeBlockParticlesRequest) state;
                         if (s.waterParticles && !random.nextBoolean()) continue;
@@ -225,7 +225,7 @@ public abstract class StargateAbstractStateManager<SG extends StargateAbstractBa
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        blackHoleAnimationState.deserializeNBT(compound.getCompound("blackHoleAnimationManager"));
-        chevronsState.deserializeNBT(compound.getCompound("chevronsState"));
+        blackHoleAnimationState.deserializeNBT(compound.getCompoundOrEmpty("blackHoleAnimationManager"));
+        chevronsState.deserializeNBT(compound.getCompoundOrEmpty("chevronsState"));
     }
 }

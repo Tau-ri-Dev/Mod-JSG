@@ -3,12 +3,10 @@ package dev.tauri.jsg.common.helpers;
 import dev.tauri.jsg.JSG;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,7 +15,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,7 +54,7 @@ public class ExplosionHelper {
      * (<a href="https://www.curseforge.com/minecraft/mc-mods/create-lanterns">https://www.curseforge.com/minecraft/mc-mods/create-lanterns</a>).<br>
      * Right now it's just only as a proof of concept, but will be rewritten in future updates so minimal code from the original mod is present here!
      */
-    public static class Crater extends Explosion {
+    public static class Crater extends ServerExplosion {
         public final ServerLevel level;
         public final Vec3 centre;
         public final double radius;
@@ -67,7 +64,7 @@ public class ExplosionHelper {
         public int next;
 
         public Crater(ServerLevel level, Vec3 explosionCenter, Vec3 explosionDirection, double radius, long seed, BlockStateProvider scorchedBlocksProvider) {
-            super(level, null, explosionCenter.x, explosionCenter.y, explosionCenter.z, (float) radius, List.of(), BlockInteraction.DESTROY, new DustParticleOptions(new Vector3f(), 0), new DustParticleOptions(new Vector3f(), 0), SoundEvents.GENERIC_EXPLODE);
+            super(level, null, null, null, explosionCenter, (float) radius, false, BlockInteraction.DESTROY);
             this.level = level;
             this.centre = explosionCenter.add(explosionDirection.scale(radius * 0.3));
             this.radius = radius;
@@ -95,19 +92,11 @@ public class ExplosionHelper {
         }
 
         @Override
-        public void explode() {
+        public int explode() {
             synchronized (CRATERS) {
                 CRATERS.add(this);
             }
-        }
-
-        @Override
-        public void finalizeExplosion(boolean pSpawnParticles) {
-        }
-
-        @Override
-        public boolean interactsWithBlocks() {
-            return true;
+            return 0;
         }
 
         public double edge(double nx, double ny, double nz) {
@@ -120,8 +109,8 @@ public class ExplosionHelper {
             int looked = 0;
             RandomSource random = this.level.getRandom();
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            int top = this.level.getMaxBuildHeight() - 1;
-            int bottom = this.level.getMinBuildHeight();
+            int top = this.level.getMaxY();
+            int bottom = this.level.getMinY();
             int reachUp = (int) Math.ceil(this.radius * 1.1);
             int reachDown = (int) Math.ceil(this.radius * 0.55 * 1.1);
 
@@ -154,7 +143,7 @@ public class ExplosionHelper {
                     if (floor != Integer.MIN_VALUE && floor - 1 >= bottom) {
                         pos.set(x, floor - 1, z);
                         BlockState under = this.level.getBlockState(pos);
-                        if (!under.isAir() && under.getDestroySpeed(this.level, pos) >= 0.0F && under.isSolidRender(this.level, pos) && !under.hasBlockEntity() && random.nextFloat() < 0.5F) {
+                        if (!under.isAir() && under.getDestroySpeed(this.level, pos) >= 0.0F && under.isSolidRender() && !under.hasBlockEntity() && random.nextFloat() < 0.5F) {
                             this.level.setBlock(pos, this.scorch(random, pos), 3);
                         }
                     }
@@ -165,7 +154,7 @@ public class ExplosionHelper {
         }
 
         public BlockState scorch(RandomSource random, BlockPos pos) {
-            return scorchedBlocksProvider.getState(random, pos);
+            return scorchedBlocksProvider.getState(this.level, random, pos);
         }
 
         public boolean within(int x, int y, int z) {
@@ -185,8 +174,8 @@ public class ExplosionHelper {
                 if (this.level.isLoaded(beside)) {
                     BlockState was = this.level.getBlockState(beside);
                     if (!was.isAir() && (!this.within(beside.getX(), beside.getY(), beside.getZ()) || !(was.getDestroySpeed(this.level, beside) >= 0.0F))) {
-                        this.level.neighborChanged(beside, Blocks.AIR, at);
-                        BlockState shaped = was.updateShape(side.getOpposite(), air, this.level, beside, at);
+                        this.level.neighborChanged(beside, Blocks.AIR, null);
+                        BlockState shaped = was.updateShape(this.level, this.level, beside, side.getOpposite(), at, air, this.level.getRandom());
                         Block.updateOrDestroy(was, shaped, this.level, beside, 2, 511);
                     }
                 }

@@ -9,7 +9,7 @@ import dev.tauri.jsg.common.packet.packets.ProgressUpdateToClient;
 import dev.tauri.jsg.common.registry.JSGPositionedSounds;
 import dev.tauri.jsgcore.common.sound.PositionedSound;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public abstract class MainMenuTheme {
-    public static final Map<ResourceLocation, MainMenuTheme> THEMES = new HashMap<>();
+    public static final Map<Identifier, MainMenuTheme> THEMES = new HashMap<>();
 
     public static final MainMenuTheme ACT_1 = registerAct(JSG.MOD_ID, 0, StargateTypes.MILKYWAY.get(), 1, 9, JSGPositionedSounds.MAINMENU_ACT1);
     public static final MainMenuTheme ACT_2 = registerAct(JSG.MOD_ID, 1, StargateTypes.MILKYWAY.get(), 2, 10, JSGPositionedSounds.MAINMENU_ACT2);
@@ -33,7 +33,7 @@ public abstract class MainMenuTheme {
     }
 
     public static MainMenuTheme registerAct(String modId, int priority, @Nullable StargateType<?> gateType, int id, int backCount, PositionedSound sound, Supplier<Boolean> predicate) {
-        var backs = new ArrayList<ResourceLocation>();
+        var backs = new ArrayList<Identifier>();
         for (var i = 0; i < backCount; i++) {
             backs.add(JSGMapping.rl(modId, "textures/gui/mainmenu/act" + id + "/" + i + ".jpg"));
         }
@@ -44,7 +44,7 @@ public abstract class MainMenuTheme {
             }
 
             @Override
-            public List<ResourceLocation> getBackgrounds() {
+            public List<Identifier> getBackgrounds() {
                 return backs;
             }
 
@@ -61,12 +61,12 @@ public abstract class MainMenuTheme {
     }
 
 
-    public final ResourceLocation id;
+    public final Identifier id;
     public final int priority;
     @Nullable
     public final StargateType<?> gateType;
 
-    public MainMenuTheme(ResourceLocation id, int priority, @Nullable StargateType<?> gateType) {
+    public MainMenuTheme(Identifier id, int priority, @Nullable StargateType<?> gateType) {
         this.id = id;
         this.priority = priority;
         this.gateType = gateType;
@@ -79,11 +79,11 @@ public abstract class MainMenuTheme {
 
     public abstract boolean canBeChosen();
 
-    public abstract List<ResourceLocation> getBackgrounds();
+    public abstract List<Identifier> getBackgrounds();
 
     public abstract PositionedSound getSoundTheme();
 
-    public ResourceLocation getBackground(int id) {
+    public Identifier getBackground(int id) {
         return getBackgrounds().get(id);
     }
 

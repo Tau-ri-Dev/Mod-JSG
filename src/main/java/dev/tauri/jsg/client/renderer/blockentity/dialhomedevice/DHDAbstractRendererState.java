@@ -41,11 +41,11 @@ public abstract class DHDAbstractRendererState extends State {
         var buf = new FriendlyByteBuf(buff);
         if (biomeOverlay != null) {
             buf.writeBoolean(true);
-            buf.writeResourceLocation(biomeOverlay.getId());
+            buf.writeIdentifier(biomeOverlay.getId());
         } else
             buf.writeBoolean(false);
         buf.writeInt(assembledParts.size());
-        assembledParts.forEach(p -> buf.writeResourceLocation(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(p.self()))));
+        assembledParts.forEach(p -> buf.writeIdentifier(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(p.self()))));
         buf.writeInt(naquadahAmount);
         buf.writeInt(naquadahMaxAmount);
         buf.writeInt(reactorState.ordinal());
@@ -60,12 +60,12 @@ public abstract class DHDAbstractRendererState extends State {
     public void fromBytes(ByteBuf buff) {
         var buf = new FriendlyByteBuf(buff);
         if (buf.readBoolean()) {
-            biomeOverlay = BiomeOverlayInstance.byId(buf.readResourceLocation());
+            biomeOverlay = BiomeOverlayInstance.byId(buf.readIdentifier());
         }
         assembledParts.clear();
         var size = buf.readInt();
         for (int i = 0; i < size; i++)
-            assembledParts.add((IDHDPartItem) BuiltInRegistries.ITEM.get(buf.readResourceLocation()));
+            assembledParts.add((IDHDPartItem) BuiltInRegistries.ITEM.getValue(buf.readIdentifier()));
         naquadahAmount = buf.readInt();
         naquadahMaxAmount = buf.readInt();
         reactorState = DHDReactorState.values()[buf.readInt()];

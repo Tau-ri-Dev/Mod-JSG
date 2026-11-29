@@ -1,21 +1,33 @@
 package dev.tauri.jsg.common.entity;
 
+import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.common.registry.JSGVillagers;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.trading.MerchantOffer;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.trading.TradeCost;
+import net.minecraft.world.item.trading.TradeSet;
+import net.minecraft.world.item.trading.VillagerTrade;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class VillagerTradesBuilder {
-    private ItemStack input1;
+    private ItemStackTemplate input1;
     @Nullable
-    private ItemStack input2;
-    private ItemStack output;
+    private ItemStackTemplate input2;
+    private ItemStackTemplate output;
     private int maxUses = 10;
     private int xpPerTrade = 1;
     private float priceMultiplier = 0.2f;
@@ -23,23 +35,27 @@ public class VillagerTradesBuilder {
     private List<VillagerProfession> forProfessions = null;
     private boolean priestOnly = false;
     @NotNull
-    private final VillagerTradesEvent event;
+    private final BootstrapContext<VillagerTrade> context;
+    private final Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets;
+    private final int index;
 
-    private VillagerTradesBuilder(@NotNull VillagerTradesEvent event) {
-        this.event = event;
+    private VillagerTradesBuilder(@NotNull BootstrapContext<VillagerTrade> context, Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets, int index) {
+        this.context = context;
+        this.sets = sets;
+        this.index = index;
     }
 
-    public VillagerTradesBuilder setInput1(ItemStack stack) {
+    public VillagerTradesBuilder setInput1(ItemStackTemplate stack) {
         this.input1 = stack;
         return this;
     }
 
-    public VillagerTradesBuilder setInput2(ItemStack stack) {
+    public VillagerTradesBuilder setInput2(ItemStackTemplate stack) {
         this.input2 = stack;
         return this;
     }
 
-    public VillagerTradesBuilder setOutput(ItemStack stack) {
+    public VillagerTradesBuilder setOutput(ItemStackTemplate stack) {
         this.output = stack;
         return this;
     }
@@ -74,41 +90,42 @@ public class VillagerTradesBuilder {
         return this;
     }
 
-    public VillagerTradesBuilder register(VillagerTrades.ItemListing offer) {
-        if (priestOnly && !JSGVillagers.isPriest(event.getType())) return create(event);
-        if (forProfessions != null && !forProfessions.isEmpty() && !forProfessions.contains(event.getType()))
-            return create(event);
-        var trades = event.getTrades();
-        for (int level : forLevels) {
-            trades.get(level).add(offer);
-        }
-        return create(event);
-    }
-
     public VillagerTradesBuilder register() {
         if (input1 == null || output == null) {
             throw new NullPointerException("Tried to register villager trade with null input/output!");
         }
-        if (priestOnly && !JSGVillagers.isPriest(event.getType())) return create(event);
-        if (forProfessions != null && !forProfessions.isEmpty() && !forProfessions.contains(event.getType()))
-            return create(event);
-        var trades = event.getTrades();
-        for (int level : forLevels) {
-            VillagerTrades.ItemListing lambda;
-            if (input2 != null)
-                lambda = (trader, random) -> new MerchantOffer(toCost(input1), java.util.Optional.of(toCost(input2)), output, maxUses, xpPerTrade, priceMultiplier);
-            else
-                lambda = (trader, random) -> new MerchantOffer(toCost(input1), output, maxUses, xpPerTrade, priceMultiplier);
-            trades.get(level).add(lambda);
+        var key = ResourceKey.create(Registries.VILLAGER_TRADE, JSG.rl(index + "_" + BuiltInRegistries.ITEM.getKey(output.item().value()).getPath()));
+        context.register(key, new VillagerTrade(toCost(input1), Optional.ofNullable(input2).map(VillagerTradesBuilder::toCost), output, maxUses, xpPerTrade, priceMultiplier, Optional.empty(), List.of()));
+        for (var profession : BuiltInRegistries.VILLAGER_PROFESSION) {
+            if (priestOnly && !JSGVillagers.isPriest(profession)) continue;
+            if (forProfessions != null && !forProfessions.isEmpty() && !forProfessions.contains(profession)) continue;
+            for (int level : forLevels) {
+                sets.computeIfAbsent(profession.getTrades(level), k -> new ArrayList<>()).add(key);
+            }
         }
-        return create(event);
+        return new VillagerTradesBuilder(context, sets, index + 1);
     }
 
-    private static net.minecraft.world.item.trading.ItemCost toCost(ItemStack stack) {
-        return new net.minecraft.world.item.trading.ItemCost(stack.getItem(), stack.getCount());
+    private static TradeCost toCost(ItemStackTemplate stack) {
+        return new TradeCost(stack.item().value(), stack.count());
     }
 
-    public static VillagerTradesBuilder create(@NotNull VillagerTradesEvent event) {
-        return new VillagerTradesBuilder(event);
+    public static Int2ObjectMap<ResourceKey<TradeSet>> getTradeSets(String profession) {
+        var sets = new Int2ObjectOpenHashMap<ResourceKey<TradeSet>>();
+        for (int level = 1; level <= 5; level++)
+            sets.put(level, ResourceKey.create(Registries.TRADE_SET, JSG.rl(profession + "/level_" + level)));
+        return sets;
+    }
+
+    /**
+     * Registers sets with all the trades that were registered by the builder using the same map
+     */
+    public static void registerSets(BootstrapContext<TradeSet> context, Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets) {
+        var trades = context.lookup(Registries.VILLAGER_TRADE);
+        sets.forEach((key, keys) -> context.register(key, new TradeSet(HolderSet.direct(trades::getOrThrow, keys), ConstantValue.exactly(2), false, Optional.empty())));
+    }
+
+    public static VillagerTradesBuilder create(@NotNull BootstrapContext<VillagerTrade> context, Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets) {
+        return new VillagerTradesBuilder(context, sets, 0);
     }
 }

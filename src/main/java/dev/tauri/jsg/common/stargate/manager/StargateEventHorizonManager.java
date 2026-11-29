@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.stargate.manager;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.event.StargateReceiveTravelerEvent;
@@ -34,16 +35,15 @@ import dev.tauri.jsgcore.common.packet.packets.StateUpdatePacketToClient;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
 import dev.tauri.jsgcore.common.util.RotationUtil;
 import dev.tauri.jsgcore.common.util.TimeUtils;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.BlockCollisions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -253,8 +253,8 @@ public abstract class StargateEventHorizonManager extends AbstractStargateManage
         var connection = stargate.getDialingManager().getConnection();
         if (connection.getStatus().none()) return null;
         var newPos = new Vec3(
-                stargate.getGateCenterPos().getX() - stargate.blockPosition().getX() + ((entity.level().random.nextFloat() * 2f) - 1f) + 0.5f,
-                2 + entity.level().random.nextFloat(),
+                stargate.getGateCenterPos().getX() - stargate.blockPosition().getX() + ((entity.level().getRandom().nextFloat() * 2f) - 1f) + 0.5f,
+                2 + entity.level().getRandom().nextFloat(),
                 0.5f);
         newPos = processPositionVector(newPos, connection.isInitiating());
         newPos = stargate.relative(newPos);
@@ -428,7 +428,7 @@ public abstract class StargateEventHorizonManager extends AbstractStargateManage
             entitiesWaitingToTeleport.put(traveler, true);
             traveler.loadPassengers();
             if (traveler.canBeSendThisWay(teleport)) {
-                if (isCurrentlyUnstable && level.random.nextFloat() < JSGConfig.Stargate.ehDeathChance.get()) {
+                if (isCurrentlyUnstable && level.getRandom().nextFloat() < JSGConfig.Stargate.ehDeathChance.get()) {
                     traveler.killUnstable();
                     remove(traveler);
                     continue;
@@ -454,7 +454,7 @@ public abstract class StargateEventHorizonManager extends AbstractStargateManage
     public boolean isMovingTowardsGate(Vec3 motionVec) {
         if ((Math.abs(motionVec.x) + Math.abs(motionVec.z) + Math.abs(motionVec.y)) < 0.01) return true;
         var sourceFacing = (stargate.getFacingVertical() == Direction.SOUTH ? stargate.getFacing() : stargate.getFacingVertical());
-        var axisMotion = motionVec.multiply(Vec3.atLowerCornerOf(sourceFacing.getNormal()));
+        var axisMotion = motionVec.multiply(Vec3.atLowerCornerOf(sourceFacing.getUnitVec3i()));
         return ((axisMotion.y + axisMotion.z + axisMotion.x) <= 0);
     }
 
@@ -491,10 +491,10 @@ public abstract class StargateEventHorizonManager extends AbstractStargateManage
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        horizonKilling = compound.getBoolean("horizonKilling");
-        horizonSegments = compound.getInt("horizonSegments");
+        horizonKilling = compound.getBooleanOr("horizonKilling", false);
+        horizonSegments = compound.getIntOr("horizonSegments", 0);
         try {
-            ScheduledTask.deserializeList(compound.getCompound("scheduledTasks"), scheduledTasks, this);
+            ScheduledTask.deserializeList(compound.getCompoundOrEmpty("scheduledTasks"), scheduledTasks, this);
         } catch (NullPointerException | IndexOutOfBoundsException | ClassCastException e) {
             JSG.logger.warn("Exception at reading NBT");
             JSG.logger.warn("If loading world used with previous version and nothing game-breaking doesn't happen, please ignore it", e);
@@ -551,7 +551,7 @@ public abstract class StargateEventHorizonManager extends AbstractStargateManage
         // Vaporize blocks
         for (var lBox : blockDestroyBoxes) {
             var gBox = lBox.offset(pos);
-            new BlockCollisions<>(level, null, gBox, false, (p, s) -> p).forEachRemaining(p -> {
+            new BlockCollisions<>(level, (Entity) null, gBox, false, (p, s) -> p).forEachRemaining(p -> {
                 JSGCore.sableWrapper.runIncludingSubLevels(level, p.immutable(), (l, dPos) -> {
                     BlockState state = level.getBlockState(dPos);
                     if (dPos.equals(stargate.getGateCenterPos()) && state.is(Blocks.LIGHT)) return;

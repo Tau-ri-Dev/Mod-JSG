@@ -25,14 +25,14 @@ import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -60,7 +60,7 @@ public class UDNearbyMode extends UniverseDialerMode {
         super(JSG.rl("nearby"), "item.jsg.universe_dialer.mode_scan", JSGBlockTags.DIALER_NEARBY_LINKABLE, (level, pos) -> (level.getBlockEntity(pos) instanceof StargateUniverseBaseBE uniBE && uniBE.isMerged()));
     }
 
-    public UDNearbyMode(ResourceLocation id, String title, @Nullable TagKey<Block> matchBlocks, BiPredicate<Level, BlockPos> linkMatchTest) {
+    public UDNearbyMode(Identifier id, String title, @Nullable TagKey<Block> matchBlocks, BiPredicate<Level, BlockPos> linkMatchTest) {
         super(id, title, matchBlocks, linkMatchTest);
     }
 
@@ -71,17 +71,17 @@ public class UDNearbyMode extends UniverseDialerMode {
         return screen;
     }
 
-    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, int itemSlot, boolean isSelected) {
-        super.inventoryTick(stack, compound, world, entity, itemSlot, isSelected);
-        if (!compound.contains(C_SELECTED) || compound.getByte(C_SELECTED) < 0) {
+    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, compound, world, entity, slot);
+        if (!compound.contains(C_SELECTED) || compound.getByteOr(C_SELECTED, (byte) 0) < 0) {
             compound.putByte(C_SELECTED, (byte) 0);
         }
-        if (compound.getByte(C_SELECTED) > 0 && compound.getByte(C_SELECTED) >= compound.getList(C_ENTRIES, Tag.TAG_COMPOUND).size()) {
-            compound.putByte(C_SELECTED, (byte) (compound.getList(C_ENTRIES, Tag.TAG_COMPOUND).size() - 1));
+        if (compound.getByteOr(C_SELECTED, (byte) 0) > 0 && compound.getByteOr(C_SELECTED, (byte) 0) >= compound.getListOrEmpty(C_ENTRIES).size()) {
+            compound.putByte(C_SELECTED, (byte) (compound.getListOrEmpty(C_ENTRIES).size() - 1));
         }
 
         if (!compound.contains(C_LINKED_POS)) return;
-        var linkedPos = BlockPos.of(compound.getLong(C_LINKED_POS));
+        var linkedPos = BlockPos.of(compound.getLongOr(C_LINKED_POS, 0));
         var gateTile = (StargateAbstractBaseBE<?, ?>) world.getBlockEntity(linkedPos);
         if (gateTile == null) return;
 
@@ -124,8 +124,8 @@ public class UDNearbyMode extends UniverseDialerMode {
     @Override
     public void handlePacketToServer(UniverseDialerClientActionEnum action, CompoundTag compound, UniverseDialerActionPacketToServer packet, PacketContext ctx) {
         if (action != UniverseDialerClientActionEnum.ADDRESS_CHANGE) return;
-        var selected = compound.getByte(C_SELECTED);
-        var addressCount = compound.getList(C_ENTRIES, Tag.TAG_COMPOUND).size();
+        var selected = compound.getByteOr(C_SELECTED, (byte) 0);
+        var addressCount = compound.getListOrEmpty(C_ENTRIES).size();
         var player = ctx.getSender();
         if (player == null) return;
 
@@ -143,12 +143,12 @@ public class UDNearbyMode extends UniverseDialerMode {
 
     @Override
     public void keyPressed(CompoundTag compound, ItemStack stack, Level world, Player player, InteractionHand hand, char keyCode, boolean backspace, boolean shift, boolean alt, boolean ctrl) {
-        int selectedEntry = compound.getByte(C_SELECTED);
-        var entries = compound.getList(C_ENTRIES, Tag.TAG_COMPOUND);
+        int selectedEntry = compound.getByteOr(C_SELECTED, (byte) 0);
+        var entries = compound.getListOrEmpty(C_ENTRIES);
         if (selectedEntry >= entries.size())
             return;
-        var selectedCompound = entries.getCompound(selectedEntry);
-        var name = selectedCompound.getString(UDNearbyMode.C_E_NAME);
+        var selectedCompound = entries.getCompoundOrEmpty(selectedEntry);
+        var name = selectedCompound.getStringOr(UDNearbyMode.C_E_NAME, "");
         if (name.isEmpty() && backspace) return;
         if (backspace) name = name.substring(0, name.length() - 1);
         else name += Character.toString(keyCode);
@@ -158,12 +158,12 @@ public class UDNearbyMode extends UniverseDialerMode {
     @Override
     @ParametersAreNonnullByDefault
     public boolean onUse(CompoundTag compound, ItemStack stack, Level world, Player player, InteractionHand hand, boolean shift) {
-        if (world.isClientSide) return false;
+        if (world.isClientSide()) return false;
         if (!(player instanceof ServerPlayer serverPlayer)) return false;
 
-        int selectedEntry = compound.getByte(C_SELECTED);
-        var linkedPos = BlockPos.of(compound.getLong(C_LINKED_POS));
-        var entries = compound.getList(C_ENTRIES, Tag.TAG_COMPOUND);
+        int selectedEntry = compound.getByteOr(C_SELECTED, (byte) 0);
+        var linkedPos = BlockPos.of(compound.getLongOr(C_LINKED_POS, 0));
+        var entries = compound.getListOrEmpty(C_ENTRIES);
         var linkedTe = world.getBlockEntity(linkedPos);
         if (!(linkedTe instanceof StargateUniverseBaseBE gateTile) || !gateTile.isMerged()) return false;
 
@@ -177,16 +177,16 @@ public class UDNearbyMode extends UniverseDialerMode {
         if (selectedEntry >= entries.size())
             return false;
 
-        var selectedCompound = entries.getCompound(selectedEntry);
+        var selectedCompound = entries.getCompoundOrEmpty(selectedEntry);
 
         switch (gateTile.getDialingManager().getStargateState()) {
             case IDLE:
                 if (gateTile.getDialingManager().canAbortDialing() && gateTile.getDialingManager().abortDialingSequence()) {
-                    serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.aborting"), true);
+                    serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.aborting"));
                     JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_START_DIAL, player.blockPosition());
                     break;
                 }
-                var symbolsToDisplay = selectedCompound.getIntArray(C_E_SYMBOLS);
+                var symbolsToDisplay = selectedCompound.getIntArray(C_E_SYMBOLS).orElse(new int[0]);
                 var address = new StargateAddress(selectedCompound);
                 var symbolsToDial = new ArrayList<SymbolInterface>();
                 for (var s : symbolsToDisplay) {
@@ -198,7 +198,7 @@ public class UDNearbyMode extends UniverseDialerMode {
                 addressToDial = addressToDial.addOriginIfMissingAndImmutable();
                 var fastDial = gateTile.getConfig().getValueOrDefault(StargateConfigOptions.Universe.FAST_DIALING);
                 gateTile.getDialingManager().dialAddress(addressToDial, false, false, fastDial ? EnumDialingType.FAST : EnumDialingType.REMOTE);
-                serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.dial_start"), true);
+                serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.dial_start"));
                 JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_START_DIAL, player.blockPosition());
                 break;
 
@@ -208,17 +208,17 @@ public class UDNearbyMode extends UniverseDialerMode {
                 break;
 
             case ENGAGED:
-                serverPlayer.displayClientMessage(Component.translatable("block.jsg.dhd.incoming_wormhole_warn"), true);
+                serverPlayer.sendOverlayMessage(Component.translatable("block.jsg.dhd.incoming_wormhole_warn"));
                 JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_ERROR, player.blockPosition());
                 break;
 
             default:
                 if (gateTile.getDialingManager().abortDialingSequence()) {
-                    serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.aborting"), true);
+                    serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.aborting"));
                     JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_START_DIAL, player.blockPosition());
                     break;
                 }
-                serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.gate_busy"), true);
+                serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.gate_busy"));
                 JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_ERROR, player.blockPosition());
                 break;
         }

@@ -5,14 +5,14 @@ import dev.tauri.jsg.api.stargate.traveler.IStargateTeleporter;
 import dev.tauri.jsg.api.stargate.traveler.IStargateTraveler;
 import dev.tauri.jsg.api.stargate.traveler.TravelerSendResult;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
 
-public interface IStargateEventHorizonManager extends LegacyNBTSerializable, ITickable {
+public interface IStargateEventHorizonManager extends INBTSerializable, ITickable {
     TravelerSendResult send(IStargateTraveler<?> traveler);
 
     void receive(IStargateTraveler<?> traveler);

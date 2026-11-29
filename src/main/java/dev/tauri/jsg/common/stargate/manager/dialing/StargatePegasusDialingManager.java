@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
@@ -19,8 +21,6 @@ import dev.tauri.jsg.common.stargate.animation.spinning.PegasusSpinHelper;
 import dev.tauri.jsgcore.common.advancement.JSGCriterion;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,8 +73,8 @@ public class StargatePegasusDialingManager extends StargateClassicDialingManager
         if (getStargateState().dialingComputer())
             setStargateState(EnumStargateState.IDLE);
         if (stopSpinData.contains("symbol")) {
-            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getInt("symbol"));
-            stargate.getStateManager().getChevronsState().scheduleChevronActivate(0, getNextChevron(symbol, false, stopSpinData.getBoolean("ignoreMaxChevrons")), symbol, getStargateState().dialingComputer(), false, true, stopSpinData.getBoolean("noEnergy"), stopSpinData.getBoolean("ignoreMaxChevrons"));
+            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getIntOr("symbol", 0));
+            stargate.getStateManager().getChevronsState().scheduleChevronActivate(0, getNextChevron(symbol, false, stopSpinData.getBooleanOr("ignoreMaxChevrons", false)), symbol, getStargateState().dialingComputer(), false, true, stopSpinData.getBooleanOr("noEnergy", false), stopSpinData.getBooleanOr("ignoreMaxChevrons", false));
         }
     }
 
@@ -82,19 +82,19 @@ public class StargatePegasusDialingManager extends StargateClassicDialingManager
     public @Nullable StargateChevronEngageResult onChevronActivates(CompoundTag customData) {
         if (!customData.contains("symbol"))
             return null;
-        var symbol = stargate.getSymbolType().valueOf(customData.getInt("symbol"));
+        var symbol = stargate.getSymbolType().valueOf(customData.getIntOr("symbol", 0));
         if (symbol == null)
             return StargateChevronEngageResult.BLOCKED_BY_EVENT;
-        var result = engageSymbolInternal(symbol, customData.getBoolean("noxDialing"), customData.getBoolean("noEnergy"), customData.getBoolean("ignoreMaxChevrons"));
+        var result = engageSymbolInternal(symbol, customData.getBooleanOr("noxDialing", false), customData.getBooleanOr("noEnergy", false), customData.getBooleanOr("ignoreMaxChevrons", false));
         if (!result.ok())
             return result;
-        StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, customData.getBoolean("ignoreMaxChevrons")), getDialedAddressSize()).sendVia(stargate);
-        if (customData.getBoolean("checkConnection") && customData.getBoolean("isFinal") && !getConnection().getStatus().waiting())
+        StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, customData.getBooleanOr("ignoreMaxChevrons", false)), getDialedAddressSize()).sendVia(stargate);
+        if (customData.getBooleanOr("checkConnection", false) && customData.getBooleanOr("isFinal", false) && !getConnection().getStatus().waiting())
             return StargateChevronEngageResult.FAILED_FAIL_GATE;
         if (addressDialSequence != null && !getStargateState().dialing())
             addTask(new ScheduledTask(JSGScheduledTaskTypes.STARGATE_DIAL_NEXT, A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY + 10));
         ((StargatePegasusChevronsState) stargate.getStateManager().getChevronsState())
-                .activateSlot(StargatePegasusChevronsState.slotFromChevron(ChevronEnum.valueOf(customData.getInt("chevron"))), dialedAddress.getLast());
+                .activateSlot(StargatePegasusChevronsState.slotFromChevron(ChevronEnum.valueOf(customData.getIntOr("chevron", 0))), dialedAddress.getLast());
         return StargateChevronEngageResult.OK;
     }
 

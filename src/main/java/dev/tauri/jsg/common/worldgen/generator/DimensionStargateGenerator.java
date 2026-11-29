@@ -15,7 +15,6 @@ import dev.tauri.jsgcore.common.config.json.dimension.JSGDimensionConfig;
 import dev.tauri.jsgcore.common.helper.LinkingHelper;
 import dev.tauri.jsgcore.common.util.AccessUtil;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -25,6 +24,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Util;
+import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -57,7 +58,7 @@ public class DimensionStargateGenerator {
         levels.forEach(l -> stats.put(l, new StargateDimensionStatusHolder(l)));
         AtomicInteger totalGenerated = new AtomicInteger();
         AtomicReference<Component> message = new AtomicReference<>(Component.empty());
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
             SGGeneratorGuiProvider.showProgress(stats, message::get);
         JSG.logger.info("Found {} total dimensions", totalDimensions);
         final long started = Util.getMillis();
@@ -72,7 +73,7 @@ public class DimensionStargateGenerator {
                 Optional.ofNullable(stats.get(dimension)).ifPresent(h -> h.update(StargateGeneratorDimStatus.ERROR));
                 continue;
             }
-            message.set(Component.translatable("createWorld.stargates_generating.trying", level.dimension().location().toString()));
+            message.set(Component.translatable("createWorld.stargates_generating.trying", level.dimension().identifier().toString()));
             if (!level.structureManager().shouldGenerateStructures()) {
                 Optional.ofNullable(stats.get(dimension)).ifPresent(h -> h.update(StargateGeneratorDimStatus.SKIPPED));
                 continue;
@@ -95,13 +96,13 @@ public class DimensionStargateGenerator {
                     // generation may throw while those chunks generate (e.g. a placed feature
                     // reading a biome outside its allowed region -> "Requested chunk unavailable
                     // during world generation"). In 1.21 that stores a fatal exception on the
-                    // server (MinecraftServer.setFatalException) which findStructureAndGenerate
+                    // server (BlockableEventLoop.delayCrash) which findStructureAndGenerate
                     // surfaces to us via managedBlock. Clear it so the server survives, then skip
                     // this dimension and carry on instead of aborting world creation.
-                    MinecraftServer.fatalException.set(null);
+                    BlockableEventLoop.delayedCrash = null;
                     JSG.logger.error("Failed to generate stargate in dimension {} - skipping it. "
                             + "World creation continues without a gate there.",
-                            dimension.location(), ex);
+                            dimension.identifier(), ex);
                     Optional.ofNullable(stats.get(dimension)).ifPresent(h -> h.update(StargateGeneratorDimStatus.ERROR));
                     continue;
                 }
@@ -137,10 +138,10 @@ public class DimensionStargateGenerator {
         var result = false;
         var tag = (level.dimension() == Level.OVERWORLD ? JSGStructureTags.HAS_MILKYWAY_STARGATE : JSGStructureTags.HAS_STARGATE);
         for (var i = 0; i < maxStargates; i++) {
-            var holderSet = level.registryAccess().registry(tag.registry()).map(r -> r.getOrCreateTag(tag));
+            var holderSet = level.registryAccess().lookup(tag.registry()).flatMap(r -> r.get(tag));
             if (holderSet.isEmpty())
                 return result;
-            message.set(Component.translatable("createWorld.stargates_generating.searching", level.dimension().location().toString()));
+            message.set(Component.translatable("createWorld.stargates_generating.searching", level.dimension().identifier().toString()));
             // workaround to prevent WatchDog crashing the server...
             // Go into future...
             AccessUtil.setNextTickTime(level.getServer(), (Util.getMillis() + 5 * 60 * 1000));
@@ -149,10 +150,10 @@ public class DimensionStargateGenerator {
             // ...and back to present.
             AccessUtil.setNextTickTime(level.getServer(), Util.getMillis());
             if (structureEntry == null) {
-                JSG.logger.warn("No structure to generate for {}", level.dimension().location().toString());
+                JSG.logger.warn("No structure to generate for {}", level.dimension().identifier().toString());
                 return result;
             }
-            message.set(Component.translatable("createWorld.stargates_generating.generating", level.dimension().location().toString()));
+            message.set(Component.translatable("createWorld.stargates_generating.generating", level.dimension().identifier().toString()));
             var origin = structureEntry.getFirst().immutable();
             if (level.dimension() == JSGDimensions.ABYDOS)
                 origin = new BlockPos(0, 0, 0);
@@ -179,14 +180,14 @@ public class DimensionStargateGenerator {
             try {
                 waitForChunks(level, originChunk, chunksRadius);
                 origin = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin);
-                JSG.logger.info("Searching for stargate in {} at {}", level.dimension().location().toString(), origin.toShortString());
+                JSG.logger.info("Searching for stargate in {} at {}", level.dimension().identifier().toString(), origin.toShortString());
                 var found = setGeneratedStargateAddress(level, origin, i == 0, structureEntry, message);
                 if (!found) {
                     // The gate is normally in the structure's start piece right at the located
                     // origin, but some structures place it in a piece further out. The scan never
                     // loads chunks itself, so widen the loaded region to the scan's full 140-block
                     // range and scan once more before declaring failure.
-                    JSG.logger.warn("No stargate within the initially loaded region of {} - loading the full scan range and retrying", level.dimension().location());
+                    JSG.logger.warn("No stargate within the initially loaded region of {} - loading the full scan range and retrying", level.dimension().identifier());
                     escalated = true;
                     chunkSource.addRegionTicket(TicketType.FORCED, originChunk, ESCALATED_CHUNKS_RADIUS, originChunk);
                     waitForChunks(level, originChunk, ESCALATED_CHUNKS_RADIUS);
@@ -238,7 +239,7 @@ public class DimensionStargateGenerator {
     private static boolean allChunksFull(ServerChunkCache chunkSource, ChunkPos center, int radius) {
         for (var x = -radius; x <= radius; x++) {
             for (var z = -radius; z <= radius; z++) {
-                if (chunkSource.getChunkNow(center.x + x, center.z + z) == null)
+                if (chunkSource.getChunkNow(center.x() + x, center.z() + z) == null)
                     return false;
             }
         }
@@ -257,7 +258,7 @@ public class DimensionStargateGenerator {
 
         Stargate<?> gateBE = null;
         for (var i = 1; i <= 4; i++) {
-            message.set(Component.translatable("createWorld.stargates_generating.searching_stargate", level.dimension().location().toString(), structureOrigin.toShortString(), String.valueOf(i)));
+            message.set(Component.translatable("createWorld.stargates_generating.searching_stargate", level.dimension().identifier().toString(), structureOrigin.toShortString(), String.valueOf(i)));
             gateBE = LinkingHelper.findClosestTile(level, structureOrigin, JSGBlockTags.ALL_STARGATE_BASES, Stargate.class,
                     60 + 20 * i, 60 + 20 * i, (pos) -> {
                         if (box.get() == null) return true;
@@ -270,8 +271,8 @@ public class DimensionStargateGenerator {
 
         if (gateBE == null) {
             JSG.logger.error("No stargate found in stargate structure in dimension {}! (structure {})",
-                    level.dimension().location().toString(),
-                    structureEntry.getSecond().unwrapKey().map(ResourceKey::location).orElse(JSGMapping.rl("error")).toString()
+                    level.dimension().identifier().toString(),
+                    structureEntry.getSecond().unwrapKey().map(ResourceKey::identifier).orElse(JSGMapping.rl("error")).toString()
             );
             return false;
         }

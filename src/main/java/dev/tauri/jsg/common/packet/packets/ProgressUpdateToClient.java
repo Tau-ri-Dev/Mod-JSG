@@ -4,12 +4,12 @@ import dev.tauri.jsg.common.config.data.ProgressJSON;
 import dev.tauri.jsgcore.common.packet.PacketContext;
 import dev.tauri.jsgcore.common.packet.packets.JSGPacket;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ProgressUpdateToClient extends JSGPacket {
-    public ResourceLocation act;
+    public Identifier act;
 
-    public ProgressUpdateToClient(ResourceLocation act) {
+    public ProgressUpdateToClient(Identifier act) {
         this.act = act;
     }
 
@@ -19,12 +19,12 @@ public class ProgressUpdateToClient extends JSGPacket {
 
     @Override
     public void toBytes(FriendlyByteBuf buf) {
-        buf.writeResourceLocation(act);
+        buf.writeIdentifier(act);
     }
 
     @Override
     public void fromBytes(FriendlyByteBuf buf) {
-        act = buf.readResourceLocation();
+        act = buf.readIdentifier();
     }
 
     @Override

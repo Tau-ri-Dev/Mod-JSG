@@ -39,7 +39,7 @@ public class ComputerCodeSender extends CodeSender {
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        originGate = new StargatePos(nbt.getCompound("originGate"));
+        originGate = new StargatePos(nbt.getCompoundOrEmpty("originGate"));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
@@ -13,7 +14,6 @@ import dev.tauri.jsg.common.stargate.animation.incoming.MovieIncomingAnimation;
 import dev.tauri.jsgcore.common.advancement.JSGCriterion;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,14 +49,14 @@ public class StargateMovieDialingManager extends StargateMilkyWayDialingManager 
     @Nullable
     public StargateChevronEngageResult onChevronActivates(CompoundTag customData) {
         if (!customData.contains("symbol")) return null;
-        var symbol = stargate.getSymbolType().valueOf(customData.getInt("symbol"));
+        var symbol = stargate.getSymbolType().valueOf(customData.getIntOr("symbol", 0));
         if (symbol == null)
             return StargateChevronEngageResult.BLOCKED_BY_EVENT;
-        var result = engageSymbolInternal(symbol, customData.getBoolean("noxDialing"), customData.getBoolean("noEnergy"), customData.getBoolean("ignoreMaxChevrons"));
+        var result = engageSymbolInternal(symbol, customData.getBooleanOr("noxDialing", false), customData.getBooleanOr("noEnergy", false), customData.getBooleanOr("ignoreMaxChevrons", false));
         if (!result.ok())
             return result;
-        StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, customData.getBoolean("ignoreMaxChevrons")), getDialedAddressSize()).sendVia(stargate);
-        if (customData.getBoolean("checkConnection") && customData.getBoolean("isFinal") && !getConnection().getStatus().waiting())
+        StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, customData.getBooleanOr("ignoreMaxChevrons", false)), getDialedAddressSize()).sendVia(stargate);
+        if (customData.getBooleanOr("checkConnection", false) && customData.getBooleanOr("isFinal", false) && !getConnection().getStatus().waiting())
             return StargateChevronEngageResult.FAILED_FAIL_GATE;
         if (addressDialSequence != null)
             addTask(new ScheduledTask(JSGScheduledTaskTypes.STARGATE_DIAL_NEXT, (A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY * 2) + 10));
@@ -106,9 +106,9 @@ public class StargateMovieDialingManager extends StargateMilkyWayDialingManager 
     protected void onRingStopSpinning(CompoundTag stopSpinData) {
         if (stargate.getStargateLevel() == null || stargate.getStargateLevel().isClientSide()) return;
         if (stopSpinData.contains("symbol")) {
-            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getInt("symbol"));
-            var chevron = getNextChevron(symbol, false, stopSpinData.getBoolean("ignoreMaxChevrons"));
-            stargate.getStateManager().getChevronsState().scheduleChevronActivate(A_CHEVRON_OPEN_AFTER_STOPPED_DELAY, chevron, symbol, false, true, true, stopSpinData.getBoolean("noEnergy"), stopSpinData.getBoolean("ignoreMaxChevrons"));
+            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getIntOr("symbol", 0));
+            var chevron = getNextChevron(symbol, false, stopSpinData.getBooleanOr("ignoreMaxChevrons", false));
+            stargate.getStateManager().getChevronsState().scheduleChevronActivate(A_CHEVRON_OPEN_AFTER_STOPPED_DELAY, chevron, symbol, false, true, true, stopSpinData.getBooleanOr("noEnergy", false), stopSpinData.getBooleanOr("ignoreMaxChevrons", false));
         } else if (getStargateState().dialingComputer())
             setStargateState(EnumStargateState.IDLE);
     }

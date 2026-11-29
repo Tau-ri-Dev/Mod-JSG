@@ -34,7 +34,7 @@ public class StargateTemperatureHelper {
         int count = 0;
         for (var member : baseBE.getMergeHelper().getBlocks().keySet()) {
             for (var direction : Direction.values()) {
-                var posOffset = member.offset(direction.getNormal());
+                var posOffset = member.offset(direction.getUnitVec3i());
                 var state = level.getBlockState(posOffset);
                 var temp = getBlockTemperature(state, level, posOffset);
                 if (temp == null) continue;
@@ -74,7 +74,7 @@ public class StargateTemperatureHelper {
             if (state.is(BlockTags.SNOW)) return (-5f) / 25f + 0.4f;
             if (state.is(BlockTags.ICE)) return (-7f) / 25f + 0.4f;
             if (state.getBlock() == Blocks.MAGMA_BLOCK) return (60f) / 25f + 0.4f;
-            return ((((-11f + state.getLightBlock(level, pos) + level.getBrightness(LightLayer.BLOCK, pos)) + 36f) / (20f + 36f)) * 2.0f);
+            return ((((-11f + state.getLightDampening() + level.getBrightness(LightLayer.BLOCK, pos)) + 36f) / (20f + 36f)) * 2.0f);
         }
 
         float modifiedTemp = biome.getModifiedClimateSettings().temperatureModifier().modifyTemperature(pos, biome.getBaseTemperature());

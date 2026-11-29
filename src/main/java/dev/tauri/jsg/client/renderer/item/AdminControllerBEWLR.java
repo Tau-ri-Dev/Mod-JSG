@@ -7,10 +7,7 @@ import dev.tauri.jsgcore.client.renderer.AbstractItemBEWLR;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class AdminControllerBEWLR extends AbstractItemBEWLR {
     @Override
     public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource buffer, int light, int overlay, float partialTick) {

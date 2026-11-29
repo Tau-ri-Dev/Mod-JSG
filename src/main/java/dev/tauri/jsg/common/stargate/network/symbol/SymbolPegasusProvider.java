@@ -17,8 +17,6 @@ import dev.tauri.jsgcore.common.symbol.address.IAddress;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.Random;
 
@@ -56,7 +54,6 @@ public class SymbolPegasusProvider extends SymbolType<SymbolPegasusEnum> {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public TabAddress.SymbolCoords getSymbolCoords(int symbol) {
         return new TabAddress.SymbolCoords(29 + 34 * (symbol % 3), 20 + 28 * (symbol / 3));
     }

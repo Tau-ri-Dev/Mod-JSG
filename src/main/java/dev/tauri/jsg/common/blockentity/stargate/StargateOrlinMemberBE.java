@@ -9,6 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 
 public class StargateOrlinMemberBE extends StargateAbstractMemberBE {
@@ -44,7 +46,7 @@ public class StargateOrlinMemberBE extends StargateAbstractMemberBE {
         if (ItemNBT.hasTag(stack)) {
             CompoundTag compound = ItemNBT.getTag(stack);
             if (compound != null && compound.contains("openCount")) {
-                openCount = compound.getInt("openCount");
+                openCount = compound.getIntOr("openCount", 0);
             }
         }
     }
@@ -53,16 +55,16 @@ public class StargateOrlinMemberBE extends StargateAbstractMemberBE {
     // NBT
 
     @Override
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+    public void saveAdditional(ValueOutput compound) {
         compound.putInt("openCount", openCount);
 
-        super.saveAdditional(compound, registries);
+        super.saveAdditional(compound);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        openCount = compound.getInt("openCount");
+    protected void loadAdditional(ValueInput compound) {
+        openCount = compound.getIntOr("openCount", 0);
 
-        super.loadAdditional(compound, registries);
+        super.loadAdditional(compound);
     }
 }

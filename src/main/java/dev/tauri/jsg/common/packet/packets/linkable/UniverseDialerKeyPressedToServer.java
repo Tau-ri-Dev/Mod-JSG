@@ -60,7 +60,7 @@ public class UniverseDialerKeyPressedToServer extends JSGPacket {
             if (stack.getItem() != JSGItems.UNIVERSE_DIALER.get()) return;
             if (!ItemNBT.hasTag(stack)) return;
             var compound = ItemNBT.getOrCreateTag(stack);
-            var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getString(UniverseDialerItem.C_MODE))).orElse(UniverseDialerMode.getDefault());
+            var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getStringOr(UniverseDialerItem.C_MODE, ""))).orElse(UniverseDialerMode.getDefault());
             mode.keyPressed(mode.getTag(compound), stack, player.level(), player, hand, codePoint, backspace, shiftPressed, altPressed, ctrlPressed);
             ItemNBT.setTag(stack, compound);
         });

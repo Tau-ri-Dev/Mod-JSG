@@ -47,7 +47,7 @@ public class StargateOrlinOpeningParticleScenes {
             velocity = be.rotated(velocity);
             var level = be.getLevel();
             if (level == null) return;
-            if (level.random.nextFloat() < 0.2) return;
+            if (level.getRandom().nextFloat() < 0.2) return;
             level.addParticle(ParticleTypes.SNOWFLAKE, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
         }
     });

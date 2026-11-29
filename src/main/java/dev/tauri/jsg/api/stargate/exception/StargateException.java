@@ -14,6 +14,6 @@ public class StargateException extends RuntimeException {
     @Override
     @SuppressWarnings("all")
     public String getMessage() {
-        return "[stargate at " + BlockHelper.blockPosToBetterString(stargate.blockPosition()) + " in " + stargate.getStargatePos().dimension.location() + "]: " + super.getMessage();
+        return "[stargate at " + BlockHelper.blockPosToBetterString(stargate.blockPosition()) + " in " + stargate.getStargatePos().dimension.identifier() + "]: " + super.getMessage();
     }
 }

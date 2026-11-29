@@ -96,7 +96,7 @@ public class JUBCableBlock extends JUBDeviceBlock implements SimpleWaterloggedBl
         var level = ctx.getLevel();
         var connections = new ArrayList<Direction>();
         for (var d : Direction.values()) {
-            var be = level.getBlockEntity(pos.offset(d.getNormal()));
+            var be = level.getBlockEntity(pos.offset(d.getUnitVec3i()));
             if (be == null) continue;
             if (JSGCapabilities.getJUB(be) == null) continue;
             connections.add(d);

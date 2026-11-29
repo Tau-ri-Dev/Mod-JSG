@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
@@ -39,16 +41,14 @@ import dev.tauri.jsgcore.common.config.ingame.IConfigurable;
 import dev.tauri.jsgcore.common.config.json.dimension.JSGDimensionConfig;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.power.JSGEnergyStorage;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -75,7 +75,7 @@ import static dev.tauri.jsg.common.stargate.animation.chevron.StargateChevronsSt
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 @FieldsAreNonnullByDefault
-public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> extends AbstractStargateManager<SG> implements ITickable, ScheduledTaskExecutorInterface, LegacyNBTSerializable, IStargateDialingManager {
+public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> extends AbstractStargateManager<SG> implements ITickable, ScheduledTaskExecutorInterface, INBTSerializable, IStargateDialingManager {
     public static final Supplier<IStargateNetwork> network = () -> StargateNetwork.INSTANCE;
     protected final StargateConnection activeConnection;
     protected final Consumer<StargateConnection> tickConnection;
@@ -177,9 +177,9 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
     protected void onRingStopSpinning(CompoundTag stopSpinData) {
         if (stargate.getStargateLevel() == null || stargate.getStargateLevel().isClientSide()) return;
         if (stopSpinData.contains("symbol")) {
-            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getInt("symbol"));
+            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getIntOr("symbol", 0));
             stargate.getStateManager().getChevronsState().scheduleChevronOpen(A_CHEVRON_OPEN_AFTER_STOPPED_DELAY, ChevronEnum.getFinal(), false);
-            stargate.getStateManager().getChevronsState().scheduleChevronActivate(A_CHEVRON_OPEN_AFTER_STOPPED_DELAY + A_CHEVRON_ACTIVATE_AFTER_OPEN_DELAY, getNextChevron(symbol, false, stopSpinData.getBoolean("ignoreMaxChevrons")), symbol, false, true, true, stopSpinData.getBoolean("noEnergy"), stopSpinData.getBoolean("ignoreMaxChevrons"), stopSpinData.getBoolean("tryOpenAfter"));
+            stargate.getStateManager().getChevronsState().scheduleChevronActivate(A_CHEVRON_OPEN_AFTER_STOPPED_DELAY + A_CHEVRON_ACTIVATE_AFTER_OPEN_DELAY, getNextChevron(symbol, false, stopSpinData.getBooleanOr("ignoreMaxChevrons", false)), symbol, false, true, true, stopSpinData.getBooleanOr("noEnergy", false), stopSpinData.getBooleanOr("ignoreMaxChevrons", false), stopSpinData.getBooleanOr("tryOpenAfter", false));
         } else if (getStargateState().dialingComputer())
             setStargateState(EnumStargateState.IDLE);
     }
@@ -985,14 +985,14 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
     @Nullable
     public StargateChevronEngageResult onChevronActivates(CompoundTag customData) {
         if (!customData.contains("symbol")) return null;
-        var symbol = stargate.getSymbolType().valueOf(customData.getInt("symbol"));
+        var symbol = stargate.getSymbolType().valueOf(customData.getIntOr("symbol", 0));
         if (symbol == null)
             return StargateChevronEngageResult.BLOCKED_BY_EVENT;
-        var result = engageSymbolInternal(symbol, customData.getBoolean("noxDialing"), customData.getBoolean("noEnergy"), customData.getBoolean("ignoreMaxChevrons"));
+        var result = engageSymbolInternal(symbol, customData.getBooleanOr("noxDialing", false), customData.getBooleanOr("noEnergy", false), customData.getBooleanOr("ignoreMaxChevrons", false));
         if (!result.ok())
             return result;
-        StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, customData.getBoolean("ignoreMaxChevrons")), getDialedAddressSize()).sendVia(stargate);
-        if (customData.getBoolean("checkConnection") && customData.getBoolean("isFinal") && !getConnection().getStatus().waiting())
+        StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, customData.getBooleanOr("ignoreMaxChevrons", false)), getDialedAddressSize()).sendVia(stargate);
+        if (customData.getBooleanOr("checkConnection", false) && customData.getBooleanOr("isFinal", false) && !getConnection().getStatus().waiting())
             return StargateChevronEngageResult.FAILED_FAIL_GATE;
         if (addressDialSequence != null)
             addTask(new ScheduledTask(JSGScheduledTaskTypes.STARGATE_DIAL_NEXT, A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY + 10));
@@ -1030,7 +1030,7 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CLOSE_SOUND.get()) {
             stargate.playSoundEvent(StargateSoundEventEnum.CLOSE);
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CLOSE.get()) {
-            disconnectWormhole(StargateClosedReasonEnum.values()[customData.getInt("reason")]);
+            disconnectWormhole(StargateClosedReasonEnum.values()[customData.getIntOr("reason", 0)]);
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_FAIL.get()) {
             failGate();
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_ENGAGE.get()) {
@@ -1076,21 +1076,21 @@ public abstract class StargateAbstractDialingManager<SG extends Stargate<?>> ext
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        activeConnection.deserializeNBT(compound.getCompound("activeConnection"));
+        activeConnection.deserializeNBT(compound.getCompoundOrEmpty("activeConnection"));
         dialedAddress.clear();
-        dialedAddress.deserializeNBT(compound.getCompound("dialedAddress"));
+        dialedAddress.deserializeNBT(compound.getCompoundOrEmpty("dialedAddress"));
         try {
-            ScheduledTask.deserializeList(compound.getCompound("scheduledTasks"), scheduledTasks, this);
+            ScheduledTask.deserializeList(compound.getCompoundOrEmpty("scheduledTasks"), scheduledTasks, this);
         } catch (NullPointerException | IndexOutOfBoundsException | ClassCastException e) {
             JSG.logger.warn("Exception at reading NBT");
             JSG.logger.warn("If loading world used with previous version and nothing game-breaking doesn't happen, please ignore it", e);
         }
-        isFinalActive = compound.getBoolean("isFinalActive");
-        stargateState = EnumStargateState.valueOf(compound.getInt("stargateState"));
+        isFinalActive = compound.getBooleanOr("isFinalActive", false);
+        stargateState = EnumStargateState.valueOf(compound.getIntOr("stargateState", 0));
         if (compound.contains("incomingAnimation"))
-            incomingAnimation = getIncomingAnimationByConfig(compound.getCompound("incomingAnimation"));
+            incomingAnimation = getIncomingAnimationByConfig(compound.getCompoundOrEmpty("incomingAnimation"));
         if (compound.contains("addressDialSequence"))
-            addressDialSequence = getAddressDialSequence(compound.getCompound("addressDialSequence"));
+            addressDialSequence = getAddressDialSequence(compound.getCompoundOrEmpty("addressDialSequence"));
     }
 
 

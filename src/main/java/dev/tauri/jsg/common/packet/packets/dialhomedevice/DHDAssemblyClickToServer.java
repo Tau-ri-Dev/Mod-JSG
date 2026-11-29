@@ -36,14 +36,14 @@ public class DHDAssemblyClickToServer extends PositionedPacket {
     @Override
     public void toBytes(FriendlyByteBuf buf) {
         super.toBytes(buf);
-        buf.writeResourceLocation(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())));
+        buf.writeIdentifier(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())));
         buf.writeBoolean(disassemble);
     }
 
     @Override
     public void fromBytes(FriendlyByteBuf buf) {
         super.fromBytes(buf);
-        part = (IDHDPartItem) BuiltInRegistries.ITEM.get(buf.readResourceLocation());
+        part = (IDHDPartItem) BuiltInRegistries.ITEM.getValue(buf.readIdentifier());
         disassemble = buf.readBoolean();
     }
 

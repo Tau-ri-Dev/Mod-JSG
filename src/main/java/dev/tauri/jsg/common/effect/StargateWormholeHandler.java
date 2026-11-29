@@ -70,15 +70,15 @@ public class StargateWormholeHandler {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
-        if (sp.getServer() == null) return;
-        release(sp.getServer(), sp);
+        if (sp.level().getServer() == null) return;
+        release(sp.level().getServer(), sp);
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
-        if (sp.getServer() == null) return;
-        release(sp.getServer(), sp);
+        if (sp.level().getServer() == null) return;
+        release(sp.level().getServer(), sp);
     }
 
     @ParametersAreNonnullByDefault

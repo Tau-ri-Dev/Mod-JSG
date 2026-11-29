@@ -26,7 +26,7 @@ import dev.tauri.jsgcore.common.util.math.NumberUtils;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL14C;
@@ -36,7 +36,7 @@ import static dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu.graphic
 import static dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu.poseStack;
 
 public class MainMenuGateRenderer {
-    public static ResourceLocation getIconsTexture(EnumMainMenuGateType gateType) {
+    public static Identifier getIconsTexture(EnumMainMenuGateType gateType) {
         return switch (gateType) {
             case PEGASUS -> JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/icons_pg.png");
             case UNIVERSE -> JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/icons_uni.png");
@@ -233,7 +233,7 @@ public class MainMenuGateRenderer {
         poseStack.popPose();
     }
 
-    private static ResourceLocation getMWDHDButtonTexture(SymbolMilkyWayEnum symbol) {
+    private static Identifier getMWDHDButtonTexture(SymbolMilkyWayEnum symbol) {
         if (symbol.brb())
             return JSGMapping.rl(JSG.MOD_ID, "textures/tesr/milkyway/dhd/dhd_brb_0.webp");
 

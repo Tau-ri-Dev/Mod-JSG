@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.entity.StargateAddressData;
@@ -49,8 +50,8 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -58,6 +59,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -99,7 +102,7 @@ public abstract class StargateAbstractBaseBE<S extends StargateAbstractRendererS
         super(entityType, pos, state);
         this.uuid = UUID.randomUUID();
         generateMergeHelper();
-        if (level != null && !level.isClientSide)
+        if (level != null && !level.isClientSide())
             createDeviceHolder();
         setChanged();
     }
@@ -510,7 +513,7 @@ public abstract class StargateAbstractBaseBE<S extends StargateAbstractRendererS
     public void tick(Level level) {
         Stargate.super.tick(level);
         ScheduledTask.iterate(scheduledTasks, getTime());
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             // This cannot be done in onLoad because it makes
             // Stargates invisible to the CC/OC network sometimes
             if (!addedToComputerNetwork) {
@@ -565,66 +568,64 @@ public abstract class StargateAbstractBaseBE<S extends StargateAbstractRendererS
     @Override
     public void deserializeStaticAddresses(CompoundTag compound) {
         for (var symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
-            var tag = compound.getCompound(symbolType.toString());
+            var tag = compound.getCompoundOrEmpty(symbolType.toString());
             if (tag.isEmpty()) continue;
             gateAddressMapStatic.put(symbolType, new StargateAddress(tag));
         }
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        compound.putUUID("stargateId", uuid);
-        compound.put("staticAddresses", serializeStaticAddresses());
-        compound.put("soundManager", getSoundManager().serializeNBT());
-        compound.put("stargateEnergyManager", getEnergyManager().serializeNBT());
-        compound.put("stargateDialingManager", getDialingManager().serializeNBT());
-        compound.put("stateManager", getStateManager().serializeNBT());
-        compound.put("eventHorizon", getEventHorizonManager().serializeNBT());
-        compound.put("logManager", getLogManager().serializeNBT());
+    public void saveAdditional(ValueOutput compound) {
+        compound.store("stargateId", UUIDUtil.CODEC, uuid);
+        compound.store("staticAddresses", CompoundTag.CODEC, serializeStaticAddresses());
+        compound.store("soundManager", CompoundTag.CODEC, getSoundManager().serializeNBT());
+        compound.store("stargateEnergyManager", CompoundTag.CODEC, getEnergyManager().serializeNBT());
+        compound.store("stargateDialingManager", CompoundTag.CODEC, getDialingManager().serializeNBT());
+        compound.store("stateManager", CompoundTag.CODEC, getStateManager().serializeNBT());
+        compound.store("eventHorizon", CompoundTag.CODEC, getEventHorizonManager().serializeNBT());
+        compound.store("logManager", CompoundTag.CODEC, getLogManager().serializeNBT());
 
-        compound.put("autoCloseManager", getAutoCloseManager().serializeNBT());
+        compound.store("autoCloseManager", CompoundTag.CODEC, getAutoCloseManager().serializeNBT());
         compound.putBoolean("isMerged", isMerged());
-        compound.put("listenerHandler", getListenerHandler().serializeNBT());
+        compound.store("listenerHandler", CompoundTag.CODEC, getListenerHandler().serializeNBT());
 
         compound.putBoolean("needRegenerate", needRegenerate);
         for (StargateAddress stargateAddress : gateAddressMap.values()) {
-            compound.put("address_" + stargateAddress.getSymbolType(), stargateAddress.serializeNBT());
+            compound.store("address_" + stargateAddress.getSymbolType(), CompoundTag.CODEC, stargateAddress.serializeNBT());
         }
-        compound.put("scheduledTasks", ScheduledTask.serializeList(scheduledTasks));
-        super.saveAdditional(compound, registries);
+        compound.store("scheduledTasks", CompoundTag.CODEC, ScheduledTask.serializeList(scheduledTasks));
+        super.saveAdditional(compound);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        if (compound.contains("stargateId"))
-            uuid = compound.getUUID("stargateId");
-        deserializeStaticAddresses(compound.getCompound("staticAddresses"));
-        if (compound.contains("soundManager")) {
-            getSoundManager().deserializeNBT(compound.getCompound("soundManager"));
-            getEnergyManager().deserializeNBT(compound.getCompound("stargateEnergyManager"));
-            getDialingManager().deserializeNBT(compound.getCompound("stargateDialingManager"));
-            getStateManager().deserializeNBT(compound.getCompound("stateManager"));
-            getEventHorizonManager().deserializeNBT(compound.getCompound("eventHorizon"));
-            getLogManager().deserializeNBT(compound.getCompound("logManager"));
+    protected void loadAdditional(ValueInput compound) {
+        compound.read("stargateId", UUIDUtil.CODEC).ifPresent(value -> uuid = value);
+        deserializeStaticAddresses(compound.read("staticAddresses", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        if (compound.read("soundManager", CompoundTag.CODEC).isPresent()) {
+            getSoundManager().deserializeNBT(compound.read("soundManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            getEnergyManager().deserializeNBT(compound.read("stargateEnergyManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            getDialingManager().deserializeNBT(compound.read("stargateDialingManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            getStateManager().deserializeNBT(compound.read("stateManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            getEventHorizonManager().deserializeNBT(compound.read("eventHorizon", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            getLogManager().deserializeNBT(compound.read("logManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
-        getAutoCloseManager().deserializeNBT(compound.getCompound("autoCloseManager"));
-        setMerged(compound.getBoolean("isMerged"));
-        getListenerHandler().deserializeNBT(compound.getCompound("listenerHandler"));
+        getAutoCloseManager().deserializeNBT(compound.read("autoCloseManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        setMerged(compound.getBooleanOr("isMerged", false));
+        getListenerHandler().deserializeNBT(compound.read("listenerHandler", CompoundTag.CODEC).orElseGet(CompoundTag::new));
 
-        needRegenerate = compound.getBoolean("needRegenerate");
+        needRegenerate = compound.getBooleanOr("needRegenerate", false);
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
-            if (compound.contains("address_" + symbolType))
-                gateAddressMap.put(symbolType, new StargateAddress(compound.getCompound("address_" + symbolType)));
+            compound.read("address_" + symbolType, CompoundTag.CODEC).ifPresent(value -> gateAddressMap.put(symbolType, new StargateAddress(value)));
         }
 
         try {
-            ScheduledTask.deserializeList(compound.getCompound("scheduledTasks"), scheduledTasks, this);
+            ScheduledTask.deserializeList(compound.read("scheduledTasks", CompoundTag.CODEC).orElseGet(CompoundTag::new), scheduledTasks, this);
         } catch (NullPointerException | IndexOutOfBoundsException | ClassCastException e) {
             JSG.logger.warn("Exception at reading NBT");
             JSG.logger.warn("If loading world used with previous version and nothing game-breaking doesn't happen, please ignore it", e);
         }
 
-        super.loadAdditional(compound, registries);
+        super.loadAdditional(compound);
     }
 
 

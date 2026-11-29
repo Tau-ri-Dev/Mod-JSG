@@ -1,9 +1,9 @@
 package dev.tauri.jsg.api.stargate.manager;
 
 import dev.tauri.jsg.api.stargate.network.StargatePos;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 
-public interface IStargateAutoCloseManager extends LegacyNBTSerializable {
+public interface IStargateAutoCloseManager extends INBTSerializable {
 
     /**
      * AutoClose update function (on server) (engaged) (receiving gate).

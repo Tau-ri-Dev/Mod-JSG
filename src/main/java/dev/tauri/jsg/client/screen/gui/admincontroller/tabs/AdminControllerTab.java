@@ -1,7 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.client.screen.gui.admincontroller.AdminControllerGUI;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;

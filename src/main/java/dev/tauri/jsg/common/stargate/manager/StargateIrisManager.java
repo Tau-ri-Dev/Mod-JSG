@@ -186,7 +186,7 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
 
     @Override
     public void setIrisMode(@NotNull EnumIrisMode irisMode) {
-        if (stargate.getLevel() == null || stargate.getLevel().isClientSide) {
+        if (stargate.getLevel() == null || stargate.getLevel().isClientSide()) {
             this.mode = irisMode;
             return;
         }
@@ -345,7 +345,7 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
 
     public void updateIrisType() {
         var newType = EnumIrisType.byItem(getIrisItem().getItem());
-        if (stargate.getLevel() == null || stargate.getLevel().isClientSide) {
+        if (stargate.getLevel() == null || stargate.getLevel().isClientSide()) {
             type = newType;
             return;
         }
@@ -411,7 +411,7 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
         compound.putLong("irisAnimationStart", irisAnimationStart);
         compound.put("scheduledTasks", ScheduledTask.serializeList(scheduledTasks));
         var level = stargate.getLevel();
-        if (codeSender != null && level != null && !level.isClientSide) {
+        if (codeSender != null && level != null && !level.isClientSide()) {
             compound.put("codeSender", codeSender.serializeNBT());
         }
         return compound;
@@ -419,18 +419,18 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        state = EnumIrisState.getValue(compound.getByte("irisState"));
-        code = !compound.getString("irisCode").isEmpty() ? compound.getString("irisCode") : "";
-        mode = EnumIrisMode.getValue(compound.getByte("irisMode"));
-        type = EnumIrisType.byId(compound.getByte("irisType"));
-        irisAnimationStart = compound.getLong("irisAnimationStart");
+        state = EnumIrisState.getValue(compound.getByteOr("irisState", (byte) 0));
+        code = !compound.getStringOr("irisCode", "").isEmpty() ? compound.getStringOr("irisCode", "") : "";
+        mode = EnumIrisMode.getValue(compound.getByteOr("irisMode", (byte) 0));
+        type = EnumIrisType.byId(compound.getByteOr("irisType", (byte) 0));
+        irisAnimationStart = compound.getLongOr("irisAnimationStart", 0);
         var level = stargate.getLevel();
-        if (level != null && compound.contains("codeSender") && !level.isClientSide) {
-            CompoundTag nbt = compound.getCompound("codeSender");
+        if (level != null && compound.contains("codeSender") && !level.isClientSide()) {
+            CompoundTag nbt = compound.getCompoundOrEmpty("codeSender");
             codeSender = CodeSender.fromNBT(nbt, level);
         }
         try {
-            ScheduledTask.deserializeList(compound.getCompound("scheduledTasks"), scheduledTasks, this);
+            ScheduledTask.deserializeList(compound.getCompoundOrEmpty("scheduledTasks"), scheduledTasks, this);
         } catch (NullPointerException | IndexOutOfBoundsException | ClassCastException e) {
             JSG.logger.warn("Exception at reading NBT");
             JSG.logger.warn("If loading world used with previous version and nothing game-breaking doesn't happen, please ignore it", e);
@@ -439,7 +439,7 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
 
     @Override
     public void tick(@NotNull Level level) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (hasShield()) {
                 var shieldKeepAlive = JSGConfig.Stargate.irisShieldPowerDraw.get();
                 shieldKeepAlive += (int) (stargate.irisHeat * (stargate.irisHeat / IRIS_MAX_HEAT_TRINIUM));

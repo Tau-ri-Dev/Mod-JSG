@@ -1,5 +1,6 @@
 package dev.tauri.jsg.api.stargate;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.registry.JSGSymbolUsages;
@@ -32,9 +33,9 @@ import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
 import dev.tauri.jsgcore.common.util.RotationUtil;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -187,7 +188,7 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
         initStargatePos();
         var sgn = getNetwork();
         var stargatePos = getStargatePos();
-        var seed = blockPositionSable().pos().hashCode() * 31L + level.dimension().location().hashCode();
+        var seed = blockPositionSable().pos().hashCode() * 31L + level.dimension().identifier().hashCode();
         JSGApi.logger.debug("Seed for stargate {} address gen is {}", stargatePos.toString(), seed);
         boolean removeFromNetwork = true;
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
@@ -387,7 +388,7 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
     }
 
     default RandomSource getRandom() {
-        return (getStargateLevel() == null ? RandomSource.create() : getStargateLevel().random);
+        return (getStargateLevel() == null ? RandomSource.create() : getStargateLevel().getRandom());
     }
 
     default BlockState getStargateBlockState() {
@@ -545,7 +546,7 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
         var stack = new ItemStack(this.getStargateType().getBaseBlock());
         var tag = ItemNBT.getOrCreateTag(stack);
         tag.put("stargateEnergyManager", getEnergyManager().serializeNBT());
-        tag.putUUID("stargateId", getId());
+        tag.store("stargateId", UUIDUtil.CODEC, getId());
         tag.put("staticAddresses", serializeStaticAddresses());
         ItemNBT.setTag(stack, tag);
         return stack;
@@ -554,11 +555,11 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
     default void updateContainerItemsByItemStack(ItemStack stack) {
         var tag = ItemNBT.getOrCreateTag(stack);
         if (tag.contains("stargateId"))
-            setId(tag.getUUID("stargateId"));
+            setId(tag.read("stargateId", UUIDUtil.CODEC).orElseThrow());
         if (tag.contains("staticAddresses"))
-            deserializeStaticAddresses(tag.getCompound("staticAddresses"));
+            deserializeStaticAddresses(tag.getCompoundOrEmpty("staticAddresses"));
         if (!tag.contains("stargateEnergyManager")) return;
-        getEnergyManager().deserializeNBT(tag.getCompound("stargateEnergyManager"));
+        getEnergyManager().deserializeNBT(tag.getCompoundOrEmpty("stargateEnergyManager"));
         setStargateChanged();
     }
 }

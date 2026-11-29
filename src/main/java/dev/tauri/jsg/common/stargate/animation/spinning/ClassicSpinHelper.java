@@ -71,7 +71,7 @@ public class ClassicSpinHelper extends State implements ISpinHelper {
     public void correctClientRingStartTime(long currentGameTime, long clientTime) {
         if (clientRingRotationStartCorrected)
             return;
-        if (!FMLEnvironment.dist.isClient())
+        if (!FMLEnvironment.getDist().isClient())
             return;
         clientRingRotationStartCorrected = true;
         var diff = currentGameTime - ringRotationStart;
@@ -188,7 +188,7 @@ public class ClassicSpinHelper extends State implements ISpinHelper {
     protected void onStopped() {
         this.isSpinning = false;
         this.rotateFreely = null;
-        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide) {
+        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide()) {
             stargate.getSoundManager().updateRingRollSound(false);
             stargate.playSoundEvent(StargateSoundEventEnum.RING_STOP);
             var data = stopSpinData;
@@ -255,7 +255,7 @@ public class ClassicSpinHelper extends State implements ISpinHelper {
         this.rotateFreely = true;
         stargate.setChanged();
         stargate.getStateManager().sendState(JSGStateTypes.SPIN_STATE.get(), this);
-        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide) {
+        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide()) {
             stargate.getSoundManager().updateRingRollSound(true);
             sendSpinStart();
         }
@@ -294,7 +294,7 @@ public class ClassicSpinHelper extends State implements ISpinHelper {
         //this.lastStableRingAngle = apply(stargate.getTime());
         stargate.setChanged();
         stargate.getStateManager().sendState(JSGStateTypes.SPIN_STATE.get(), this);
-        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide) {
+        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide()) {
             stargate.getSoundManager().updateRingRollSound(true);
             sendSpinStart();
         }
@@ -425,13 +425,13 @@ public class ClassicSpinHelper extends State implements ISpinHelper {
 
     @Override
     public void tick(@NotNull Level level) {
-        if (!level.isClientSide && isSpinning())
+        if (!level.isClientSide() && isSpinning())
             // update the spin state on server too
             apply(level.getGameTime(), false);
     }
 
     public void onLoad(@NotNull Level level) {
-        if (level.isClientSide)
+        if (level.isClientSide())
             stargate.getStateManager().requestState(JSGStateTypes.SPIN_STATE.get());
         else
             stargate.getStateManager().sendState(JSGStateTypes.SPIN_STATE.get(), this);
@@ -479,19 +479,19 @@ public class ClassicSpinHelper extends State implements ISpinHelper {
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        isSpinning = compound.getBoolean("isSpinning");
-        lastRingVelocity = compound.getDouble("lastRingVelocity");
-        lastStableRingAngle = compound.getDouble("lastStableRingAngle");
-        ringRotationStart = compound.getDouble("ringRotationStart");
-        targetRingAngle = compound.getDouble("targetRingAngle");
+        isSpinning = compound.getBooleanOr("isSpinning", false);
+        lastRingVelocity = compound.getDoubleOr("lastRingVelocity", 0);
+        lastStableRingAngle = compound.getDoubleOr("lastStableRingAngle", 0);
+        ringRotationStart = compound.getDoubleOr("ringRotationStart", 0);
+        targetRingAngle = compound.getDoubleOr("targetRingAngle", 0);
         if (compound.contains("rotateFreely"))
-            rotateFreely = compound.getBoolean("rotateFreely");
+            rotateFreely = compound.getBooleanOr("rotateFreely", false);
         else
             rotateFreely = null;
-        speedFactor = compound.getFloat("speedFactor");
-        direction = EnumSpinDirection.values()[compound.getInt("direction")];
+        speedFactor = compound.getFloatOr("speedFactor", 0);
+        direction = EnumSpinDirection.values()[compound.getIntOr("direction", 0)];
         if (compound.contains("stopSpinData"))
-            stopSpinData = compound.getCompound("stopSpinData");
+            stopSpinData = compound.getCompoundOrEmpty("stopSpinData");
         else
             stopSpinData = null;
     }

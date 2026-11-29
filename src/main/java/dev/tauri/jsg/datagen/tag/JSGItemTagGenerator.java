@@ -8,20 +8,17 @@ import dev.tauri.jsgcore.common.integration.Integrations;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.datagen.tag.CoreItemTagGenerator;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.util.Util;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.concurrent.CompletableFuture;
 
 public class JSGItemTagGenerator extends CoreItemTagGenerator {
-    public JSGItemTagGenerator(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pLookupProvider, CompletableFuture<TagLookup<Block>> pBlockTags, @Nullable ExistingFileHelper existingFileHelper) {
-        super(pOutput, pLookupProvider, pBlockTags, JSG.MOD_ID, existingFileHelper);
+    public JSGItemTagGenerator(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pLookupProvider) {
+        super(pOutput, pLookupProvider, JSG.MOD_ID);
     }
 
     @Override
@@ -41,8 +38,9 @@ public class JSGItemTagGenerator extends CoreItemTagGenerator {
         //Iris blades
         tag(JSGItemTags.IRIS_BLADES)
                 .add(JSGItems.IRIS_BLADE.get())
-                .add(JSGItems.IRIS_BLADE_TRINIUM.get())
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "stone_iris_blade"));
+                .add(JSGItems.IRIS_BLADE_TRINIUM.get());
+        getOrCreateRawBuilder(JSGItemTags.IRIS_BLADES)
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "stone_iris_blade"));
 
         // Stargate energy extenders
         tag(JSGItemTags.STARGATE_ENERGY_CRYSTALS)
@@ -53,31 +51,31 @@ public class JSGItemTagGenerator extends CoreItemTagGenerator {
 
         //Tinkers Construct casts
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "parts")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "stone_iris_blade"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "parts")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "stone_iris_blade"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/gold")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_golden_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/gold")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_golden_cast"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/iris_blade")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_golden_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/iris_blade")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_golden_cast"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/iris_blade_sand")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_sand_cast"))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_red_sand_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/iris_blade_sand")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_sand_cast"))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_red_sand_cast"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/multi_use")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_golden_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/multi_use")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_golden_cast"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/red_sand")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_red_sand_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/red_sand")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_red_sand_cast"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/sand")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_sand_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/sand")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_sand_cast"));
 
-        tag(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/single_use")))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_sand_cast"))
-                .addOptional(JSGMapping.rl(JSG.MOD_ID, "iris_blade_red_sand_cast"));
+        getOrCreateRawBuilder(ItemTags.create(JSGMapping.rl(Integrations.TCONSTRUCT.modNames.getFirst(), "casts/single_use")))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_sand_cast"))
+                .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "iris_blade_red_sand_cast"));
 
         // Tools
         tag(JSGItemTags.DIALING_GLOVES)

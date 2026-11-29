@@ -9,7 +9,7 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,8 +62,8 @@ public enum SymbolUniverseEnum implements SymbolInterface {
     public final int angleIndex;
     public final String englishName;
     public final String translationKey;
-    private final ResourceLocation iconResource;
-    private final ResourceLocation modelResource;
+    private final Identifier iconResource;
+    private final Identifier modelResource;
 
     SymbolUniverseEnum(int id, String model) {
         this.id = id;
@@ -112,7 +112,7 @@ public enum SymbolUniverseEnum implements SymbolInterface {
     }
 
     @Override
-    public ResourceLocation getIconResource(@Nullable PointOfOrigin origin) {
+    public Identifier getIconResource(@Nullable PointOfOrigin origin) {
         if (origin()) {
             return Objects.requireNonNullElseGet(origin, () -> Objects.requireNonNull(StargateTypes.UNIVERSE.get().getDefaultPoO())).getPath(StargatePointOfOriginsDefaults.VARIANT_ICON, false);
         }
@@ -120,7 +120,7 @@ public enum SymbolUniverseEnum implements SymbolInterface {
     }
 
     @Override
-    public ResourceLocation getModelResource(IPointOfOriginType type, @Nullable PointOfOrigin origin, String variant) {
+    public Identifier getModelResource(IPointOfOriginType type, @Nullable PointOfOrigin origin, String variant) {
         if (origin()) {
             return Objects.requireNonNullElseGet(origin, () -> Objects.requireNonNull(type.getDefaultPoO())).getPath(variant, true);
         }

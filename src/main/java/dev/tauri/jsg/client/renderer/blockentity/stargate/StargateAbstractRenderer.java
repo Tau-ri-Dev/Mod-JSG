@@ -24,16 +24,16 @@ import dev.tauri.jsgcore.common.util.vectors.Vector3f;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -83,7 +83,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     @SuppressWarnings("unchecked")
     @ParametersAreNonnullByDefault
-    public void initForGui(StargateAbstractBaseBE<?, ?> tile, GuiGraphics graphics, float partialTicks) {
+    public void initForGui(StargateAbstractBaseBE<?, ?> tile, GuiGraphicsExtractor graphics, float partialTicks) {
         tileEntity = tile;
         level = tile.getLevel();
         rendererState = (S) tile.getStateManager().getRendererStateClient();
@@ -102,9 +102,9 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         double skySum = 0;
         for (Map.Entry<BlockPos, BlockState> block : tileEntity.getMergeHelper().getBlocks().entrySet()) {
             for (var side : Direction.values()) {
-                int light = LevelRenderer.getLightColor(level, block.getKey().offset(side.getNormal()));
-                var blockLight = LightTexture.block(light);
-                var skyLight = LightTexture.sky(light);
+                int light = LevelRenderer.getLightColor(level, block.getKey().offset(side.getUnitVec3i()));
+                var blockLight = LightCoordsUtil.block(light);
+                var skyLight = LightCoordsUtil.sky(light);
                 var coef = (blockLight + skyLight + 1) / 32f;
                 count += coef;
                 count2 += (2 * coef);
@@ -112,8 +112,8 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
                 skySum += (skyLight * coef);
             }
         }
-        if (count == 0) return LightTexture.FULL_BRIGHT;
-        return LightTexture.pack((int) (blockSum / count2), (int) (skySum / count));
+        if (count == 0) return LightCoordsUtil.FULL_BRIGHT;
+        return LightCoordsUtil.pack((int) (blockSum / count2), (int) (skySum / count));
     }
 
     public void renderCamoBlocks(int combinedOverlay) {
@@ -244,7 +244,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         return false;
     }
 
-    protected ResourceLocation getEventHorizonTextureResource(EnumVortexState status, double frame) {
+    protected Identifier getEventHorizonTextureResource(EnumVortexState status, double frame) {
         var tex = switch (status) {
             case CLOSING, SHRINKING -> EV_HORIZON_CLOSING_OVERLAY_TEXTURE_BASE;
             case FORMING, FULL, DECREASING -> EV_HORIZON_KAWOOSH_OVERLAY_TEXTURE_BASE;
@@ -294,7 +294,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
                 ehTexStatus = EnumVortexState.STILL;
         }
 
-        ResourceLocation ehTextureRes = getEventHorizonTextureResource((!rendererState.noxDialing || !ehTexStatus.kawoosh()) ? ehTexStatus : EnumVortexState.STILL, tickFromStartEH);
+        Identifier ehTextureRes = getEventHorizonTextureResource((!rendererState.noxDialing || !ehTexStatus.kawoosh()) ? ehTexStatus : EnumVortexState.STILL, tickFromStartEH);
         var ehTexture = getTextureLoader().getTexture(ehTextureRes);
 
         // bind texture

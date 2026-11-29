@@ -12,32 +12,34 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 @EventBusSubscriber(modid = JSG.MOD_ID)
 public class JSGDataGenerators {
     @SubscribeEvent
-    public static void generate(GatherDataEvent event) {
+    public static void generate(GatherDataEvent.Client event) {
         var generator = event.getGenerator();
         var output = generator.getPackOutput();
-        var exFileHelper = event.getExistingFileHelper();
         var lookupProvider = event.getLookupProvider();
 
-        generator.addProvider(event.includeServer(), new JSGRecipeProvider(output, lookupProvider));
-        generator.addProvider(event.includeServer(), JSGLootTableProvider.create(output, lookupProvider));
-        generator.addProvider(event.includeServer(), JSGAdvancementProvider.create(output, lookupProvider, exFileHelper));
+        event.addProvider(new JSGRecipeProvider.Runner(output, lookupProvider));
+        event.addProvider(JSGLootTableProvider.create(output, lookupProvider));
+        event.addProvider(JSGAdvancementProvider.create(output, lookupProvider));
 
-        generator.addProvider(event.includeClient(), new JSGBlockStateProvider(output, exFileHelper));
-        generator.addProvider(event.includeClient(), new JSGItemModelProvider(output, exFileHelper));
+        event.addProvider(new JSGBlockStateProvider(output));
+        event.addProvider(new JSGItemModelProvider(output));
 
-        var blockTagGenerator = generator.addProvider(event.includeServer(), new JSGBlockTagGenerator(output, lookupProvider, exFileHelper));
-        generator.addProvider(event.includeServer(), new JSGItemTagGenerator(output, lookupProvider, blockTagGenerator.contentsGetter(), exFileHelper));
+        event.addProvider(new JSGBlockTagGenerator(output, lookupProvider));
+        event.addProvider(new JSGItemTagGenerator(output, lookupProvider));
 
-        generator.addProvider(event.includeServer(), new JSGBiomeTagGenerator(output, lookupProvider, exFileHelper));
-        generator.addProvider(event.includeServer(), new JSGFluidTagGenerator(output, lookupProvider, exFileHelper));
-        generator.addProvider(event.includeServer(), new JSGStructureTagGenerator(output, lookupProvider, exFileHelper));
-        generator.addProvider(event.includeServer(), new JSGEntityTagGenerator(output, lookupProvider, exFileHelper));
+        event.addProvider(new JSGBiomeTagGenerator(output, lookupProvider));
+        event.addProvider(new JSGFluidTagGenerator(output, lookupProvider));
+        event.addProvider(new JSGStructureTagGenerator(output, lookupProvider));
+        event.addProvider(new JSGEntityTagGenerator(output, lookupProvider));
 
         //TODO: WE NEED TO FIX IT!!!
-        generator.addProvider(event.includeServer(), new JSGRIGWavesProvider(output));
-        generator.addProvider(event.includeServer(), new JSGReservedAddressesProvider(output));
+        event.addProvider(new JSGRIGWavesProvider(output));
+        event.addProvider(new JSGReservedAddressesProvider(output));
 
-        generator.addProvider(event.includeServer(), new JSGDamageTypeProvider(output, lookupProvider));
-        generator.addProvider(event.includeClient(), new JSGLanguageProvider(output, "en_us"));
+        event.addProvider(new JSGDamageTypeProvider(output, lookupProvider));
+
+        var tradeProvider = event.addProvider(new JSGVillagerTradeProvider(output, lookupProvider));
+        event.addProvider(new JSGVillagerTradeTagGenerator(output, tradeProvider.getRegistryProvider()));
+        event.addProvider(new JSGLanguageProvider(output, "en_us"));
     }
 }

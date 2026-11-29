@@ -4,7 +4,7 @@ import dev.tauri.jsg.api.stargate.Stargate;
 import dev.tauri.jsg.api.stargate.manager.IStargateDialingManager;
 import dev.tauri.jsg.api.stargate.result.StargateConnectionStatus;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import org.apache.logging.log4j.util.TriConsumer;
 
 import java.util.Optional;
@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  *
  * @author MineDragonCZ_ (Tau'ri Dev)
  */
-public interface IStargateConnection extends LegacyNBTSerializable, ITickable {
+public interface IStargateConnection extends INBTSerializable, ITickable {
     StargateConnectionStatus getStatus();
 
     Optional<StargatePos> getTarget();

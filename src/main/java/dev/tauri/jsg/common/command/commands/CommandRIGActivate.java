@@ -17,7 +17,7 @@ import dev.tauri.jsgcore.common.helper.LinkingHelper;
 import dev.tauri.jsgcore.common.helper.RayTraceHelper;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.NotNull;
@@ -50,17 +50,17 @@ public class CommandRIGActivate extends JSGAbstractCommand {
     public ArgumentBuilder<CommandSourceStack, ?> registerArguments(ArgumentBuilder<CommandSourceStack, ?> command) {
         return command.then(
                         Commands.argument("position", BlockPosArgument.blockPos()).then(
-                                Commands.argument("dim", ResourceLocationArgument.id())
+                                Commands.argument("dim", IdentifierArgument.id())
 
                                         .suggests((CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) -> {
                                             for (var dim : DimensionsHelper.getDims()) {
-                                                if (Objects.equals(builder.getRemainingLowerCase(), "") || dim.location().toString().toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                                    builder.suggest(dim.location().toString());
+                                                if (Objects.equals(builder.getRemainingLowerCase(), "") || dim.identifier().toString().toLowerCase().startsWith(builder.getRemainingLowerCase()))
+                                                    builder.suggest(dim.identifier().toString());
                                             }
                                             return builder.buildFuture();
                                         })
                                         .then(
-                                                Commands.argument("wave", ResourceLocationArgument.id()).then(
+                                                Commands.argument("wave", IdentifierArgument.id()).then(
                                                                 Commands.argument("opensIris", BoolArgumentType.bool()).executes(getMainCommand(true, true, true, true))
                                                         )
                                                         .suggests((CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) -> {
@@ -74,7 +74,7 @@ public class CommandRIGActivate extends JSGAbstractCommand {
                                         )
                                         .executes(getMainCommand(true, true, false, false))
                         )).then(
-                        Commands.argument("wave", ResourceLocationArgument.id()).then(
+                        Commands.argument("wave", IdentifierArgument.id()).then(
                                         Commands.argument("opensIris", BoolArgumentType.bool()).executes(getMainCommand(false, false, true, true))
                                 )
                                 .suggests((CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) -> {
@@ -100,7 +100,7 @@ public class CommandRIGActivate extends JSGAbstractCommand {
                 baseCommand.sendErrorMess(ctx.getSource(), "commands.rig.position_empty");
                 return 0;
             }
-            var dimension = (dim ? DimensionsHelper.getDimension(ResourceLocationArgument.getId(ctx, "dim")) : player.level().dimension());
+            var dimension = (dim ? DimensionsHelper.getDimension(IdentifierArgument.getId(ctx, "dim")) : player.level().dimension());
             var level = ctx.getSource().getServer().getLevel(dimension);
             if (level == null) {
                 baseCommand.sendErrorMess(ctx.getSource(), "commands.rig.unknown_level");
@@ -133,7 +133,7 @@ public class CommandRIGActivate extends JSGAbstractCommand {
                 return 0;
             }
 
-            Optional<RIGWave> wave = waveId ? StargateRIGManager.getWave(ctx.getSource().registryAccess(), ResourceLocationArgument.getId(ctx, "wave")) : Optional.empty();
+            Optional<RIGWave> wave = waveId ? StargateRIGManager.getWave(ctx.getSource().registryAccess(), IdentifierArgument.getId(ctx, "wave")) : Optional.empty();
             Boolean shouldOpenIris = (openIris ? BoolArgumentType.getBool(ctx, "opensIris") : null);
             if (wave.isPresent())
                 rigManager.spawnNewIncoming(wave.get(), wave.get().chevronsToDial, shouldOpenIris);

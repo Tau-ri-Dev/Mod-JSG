@@ -4,17 +4,17 @@ import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsgcore.common.item.IUpgradeItem;
 import dev.tauri.jsgcore.common.util.IUpgrade;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class StargateUpgrade implements IUpgrade {
-    protected static final Map<ResourceLocation, StargateUpgrade> UPGRADES = new HashMap<>();
-    public final ResourceLocation id;
+    protected static final Map<Identifier, StargateUpgrade> UPGRADES = new HashMap<>();
+    public final Identifier id;
 
-    public StargateUpgrade(ResourceLocation id) {
+    public StargateUpgrade(Identifier id) {
         this.id = id;
         UPGRADES.put(id, this);
     }

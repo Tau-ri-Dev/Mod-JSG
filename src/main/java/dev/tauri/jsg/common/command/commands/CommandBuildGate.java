@@ -16,7 +16,7 @@ import dev.tauri.jsgcore.common.helper.BlockPosHelper;
 import dev.tauri.jsgcore.common.helper.RayTraceHelper;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
@@ -50,7 +50,7 @@ public class CommandBuildGate extends JSGAbstractCommand {
     @Override
     @ParametersAreNonnullByDefault
     public ArgumentBuilder<CommandSourceStack, ?> registerArguments(ArgumentBuilder<CommandSourceStack, ?> command) {
-        return command.then(Commands.argument("type", ResourceLocationArgument.id())
+        return command.then(Commands.argument("type", IdentifierArgument.id())
                 .suggests((CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) -> {
                     for (var type : StargateType.values()) {
                         if (Objects.equals(builder.getRemainingLowerCase(), "")
@@ -62,7 +62,7 @@ public class CommandBuildGate extends JSGAbstractCommand {
                     return builder.buildFuture();
                 })
                 .executes(ctx -> {
-                    var type = ResourceLocationArgument.getId(ctx, "type");
+                    var type = IdentifierArgument.getId(ctx, "type");
                     var typeEnum = StargateType.valueOf(type);
                     if (typeEnum == null) {
                         baseCommand.sendErrorMess(ctx.getSource(), "Specify correct gate type!");

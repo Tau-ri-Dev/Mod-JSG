@@ -11,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
@@ -45,7 +44,7 @@ public class IrisItem extends JSGItem implements ICreativeThing, IIrisItem {
     public ItemStack repairableItem = ItemStack.EMPTY;
 
     public IrisItem(Item.Properties props, EnumIrisType type) {
-        super(props, CoreTabs.TAB_UPGRADES::get);
+        super(props.setNoCombineRepair(), CoreTabs.TAB_UPGRADES::get);
         this.type = type;
     }
 
@@ -66,14 +65,6 @@ public class IrisItem extends JSGItem implements ICreativeThing, IIrisItem {
     @ParametersAreNonnullByDefault
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag tooltipFlag) {
         ItemHelper.applyGenericToolTip(this.getDescriptionId(), components, tooltipFlag);
-    }
-
-    @Override
-    public boolean isRepairable(@NotNull ItemStack stack) {
-        if (this.creativeIris) return false;
-        if (this.isShield) return false;
-        if (this.repairableItem == null || this.repairableItem.isEmpty()) return false;
-        return (stack.getItem() == repairableItem.getItem());
     }
 
     @Override

@@ -9,7 +9,6 @@ import dev.tauri.jsgcore.common.sound.JSGSoundHelper;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -38,14 +37,14 @@ public class UDMemoryMode extends UDNearbyMode {
     @Override
     public boolean onUse(CompoundTag compound, ItemStack stack, Level world, Player player, InteractionHand hand, boolean shift) {
         if (shift) {
-            if (world.isClientSide) return false;
+            if (world.isClientSide()) return false;
             //if (!(player instanceof ServerPlayer serverPlayer)) return false;
-            byte selectedEntry = compound.getByte(C_SELECTED);
-            var entries = compound.getList(C_ENTRIES, Tag.TAG_COMPOUND);
+            byte selectedEntry = compound.getByteOr(C_SELECTED, (byte) 0);
+            var entries = compound.getListOrEmpty(C_ENTRIES);
             if (selectedEntry >= entries.size())
                 return false;
 
-            //var selectedCompound = entries.getCompound(selectedEntry);
+            //var selectedCompound = entries.getCompoundOrEmpty(selectedEntry);
             entries.remove(selectedEntry);
             compound.put(C_ENTRIES, entries);
             if (selectedEntry >= entries.size())
@@ -59,7 +58,7 @@ public class UDMemoryMode extends UDNearbyMode {
 
             var symbolsToDisplay = selectedCompound.getIntArray(C_E_SYMBOLS);
             var address = new StargateAddress(selectedCompound);
-            var originId = selectedCompound.getInt("originId");
+            var originId = selectedCompound.getIntOr("originId", 0);
 
             var pageCompound = PageNotebookItemFilled.getCompoundFromAddress(address, symbolsToDisplay, PageNotebookItemFilled.getRegistryPathFromWorld(null, null), originId, NotebookPageSerialization.STARGATES);
             var pageStack = new ItemStack(CoreItems.NOTEBOOK_PAGE_FILLED.get(), 1);
@@ -73,7 +72,7 @@ public class UDMemoryMode extends UDNearbyMode {
     public void addEntry(StargateAddress address, int[] symbolsToDisplay, int originId, ItemStack stack) {
         var tag = ItemNBT.getOrCreateTag(stack);
         var modeTag = getTag(tag);
-        var list = modeTag.getList(C_ENTRIES, CompoundTag.TAG_COMPOUND);
+        var list = modeTag.getListOrEmpty(C_ENTRIES);
 
         var addressTag = address.serializeNBT();
         addressTag.putIntArray(C_E_SYMBOLS, symbolsToDisplay);

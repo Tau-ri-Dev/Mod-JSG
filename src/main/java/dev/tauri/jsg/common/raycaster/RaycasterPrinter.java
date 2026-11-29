@@ -89,7 +89,7 @@ public class RaycasterPrinter extends Raycaster {
     protected boolean buttonClicked(Level world, Player player, int button, BlockPos pos, InteractionHand hand) {
         if (button != -1 && hand == InteractionHand.MAIN_HAND) {
             player.swing(hand);
-            if (world.isClientSide) {
+            if (world.isClientSide()) {
                 var tile = (PrinterBE) world.getBlockEntity(pos);
                 if (tile != null) {
                     JSGPacketHandler.sendToServer(new PrinterButtonClickedToServer(pos, button));

@@ -1,8 +1,6 @@
 package dev.tauri.jsg.common.item.linkable.dialer;
 
 import dev.tauri.jsg.api.registry.JSGUniverseDialerModes;
-import dev.tauri.jsg.client.renderer.item.dialer.UniverseDialerBEWLR;
-import dev.tauri.jsg.client.screen.gui.DialerVirtualGui;
 import dev.tauri.jsg.common.item.linkable.dialer.modes.UDMemoryMode;
 import dev.tauri.jsgcore.common.entity.BiomeOverlayInstance;
 import dev.tauri.jsgcore.common.helper.ItemHelper;
@@ -12,28 +10,23 @@ import dev.tauri.jsgcore.common.util.I18n;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class UniverseDialerItem extends JSGItem {
     public static final String C_MODE = "selectedMode";
@@ -45,29 +38,11 @@ public class UniverseDialerItem extends JSGItem {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private static final UniverseDialerBEWLR instance = new UniverseDialerBEWLR();
-
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return instance;
-            }
-        });
-    }
-
-    @Override
     @ParametersAreNonnullByDefault
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int itemSlot, boolean isSelected) {
-        if (world.isClientSide) {
-            if (Minecraft.getInstance().screen instanceof DialerVirtualGui && entity instanceof AbstractClientPlayer player)
-                player.displayClientMessage(Component.translatable("item.jsg.universe_dialer.in_menu.alert"), true);
-            return;
-        }
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
         var compound = ItemNBT.getOrCreateTag(stack);
         boolean changed = false;
-        if (!compound.contains(C_MODE, Tag.TAG_STRING)) {
+        if (!compound.contains(C_MODE)) {
             compound.putString(C_MODE, UniverseDialerMode.getDefault().id.toString());
             changed = true;
         }
@@ -77,12 +52,12 @@ public class UniverseDialerItem extends JSGItem {
             changed = true;
         }
 
-        var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getString(C_MODE))).orElse(UniverseDialerMode.getDefault());
-        if (!mode.id.toString().equals(compound.getString(C_MODE))) {
+        var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getStringOr(C_MODE, ""))).orElse(UniverseDialerMode.getDefault());
+        if (!mode.id.toString().equals(compound.getStringOr(C_MODE, ""))) {
             compound.putString(C_MODE, mode.id.toString());
             changed = true;
         }
-        mode.inventoryTick(stack, mode.getTag(compound), world, entity, itemSlot, isSelected);
+        mode.inventoryTick(stack, mode.getTag(compound), world, entity, slot);
         // ItemNBT tags are copies of the custom_data component - persist the mode's mutations too
         ItemNBT.setTag(stack, compound);
     }
@@ -92,14 +67,14 @@ public class UniverseDialerItem extends JSGItem {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag tooltipFlag) {
         ItemHelper.applyGenericToolTip(this.getDescriptionId(), components, tooltipFlag);
 
-        var list = ItemNBT.getOrCreateTag(stack).getCompound(JSGUniverseDialerModes.MEMORY.get().id + C_MODE_TAG).getList(UDMemoryMode.C_ENTRIES, Tag.TAG_COMPOUND);
+        var list = ItemNBT.getOrCreateTag(stack).getCompoundOrEmpty(JSGUniverseDialerModes.MEMORY.get().id + C_MODE_TAG).getListOrEmpty(UDMemoryMode.C_ENTRIES);
         components.add(Component.literal(ChatFormatting.GRAY + I18n.format("item.jsg.universe_dialer.saved_gates", list.size())));
 
         for (int i = 0; i < list.size(); i++) {
-            var compound = list.getCompound(i);
+            var compound = list.getCompoundOrEmpty(i);
 
             if (compound.contains(UDMemoryMode.C_E_NAME)) {
-                components.add(Component.literal(ChatFormatting.AQUA + compound.getString(UDMemoryMode.C_E_NAME)));
+                components.add(Component.literal(ChatFormatting.AQUA + compound.getStringOr(UDMemoryMode.C_E_NAME, "")));
             }
         }
     }
@@ -111,24 +86,24 @@ public class UniverseDialerItem extends JSGItem {
 
     @Override
     @ParametersAreNonnullByDefault
-    public @NotNull InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public @NotNull InteractionResult use(Level world, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (stack.getItem() != this)
             return super.use(world, player, hand);
 
         var compound = ItemNBT.getOrCreateTag(stack);
-        if (!compound.contains(C_MODE, Tag.TAG_STRING))
+        if (!compound.contains(C_MODE))
             return super.use(world, player, hand);
 
-        var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getString(C_MODE))).orElse(UniverseDialerMode.getDefault());
-        if (!mode.id.toString().equals(compound.getString(C_MODE)))
+        var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getStringOr(C_MODE, ""))).orElse(UniverseDialerMode.getDefault());
+        if (!mode.id.toString().equals(compound.getStringOr(C_MODE, "")))
             return super.use(world, player, hand);
 
         var result = mode.onUse(mode.getTag(compound), stack, world, player, hand, player.isShiftKeyDown());
-        if (!world.isClientSide)
+        if (!world.isClientSide())
             ItemNBT.setTag(stack, compound);
         if (result)
-            return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
+            return InteractionResult.SUCCESS;
         return super.use(world, player, hand);
     }
 }

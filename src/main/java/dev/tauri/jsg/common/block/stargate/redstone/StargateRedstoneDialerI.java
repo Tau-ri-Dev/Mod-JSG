@@ -28,7 +28,7 @@ public class StargateRedstoneDialerI extends AbstractStargateRedstoneIO {
     @Override
     @ParametersAreNonnullByDefault
     public void processInputSignal(BlockState state, BlockGetter level, BlockPos pos, BlockPos changedPos, Map<Direction, Integer> signals, StargateClassicBaseBE<?> gateTile) {
-        if (!(level instanceof Level l) || l.isClientSide) return;
+        if (!(level instanceof Level l) || l.isClientSide()) return;
         int symbolId = signals.get(Direction.WEST) * 16 + signals.get(Direction.NORTH);
         var symbol = gateTile.getSymbolType().valueOf(symbolId);
         boolean dialByDHD = signals.get(Direction.DOWN) > 0;

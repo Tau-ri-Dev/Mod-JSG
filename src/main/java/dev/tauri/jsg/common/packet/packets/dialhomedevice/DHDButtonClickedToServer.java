@@ -40,7 +40,7 @@ public class DHDButtonClickedToServer extends PositionedPacket {
     public void toBytes(FriendlyByteBuf buf) {
         super.toBytes(buf);
 
-        buf.writeResourceLocation(symbolType.getId());
+        buf.writeIdentifier(symbolType.getId());
         buf.writeInt(symbol.getId());
         buf.writeBoolean(force);
     }
@@ -49,7 +49,7 @@ public class DHDButtonClickedToServer extends PositionedPacket {
     public void fromBytes(FriendlyByteBuf buf) {
         super.fromBytes(buf);
 
-        symbolType = SymbolType.byId(buf.readResourceLocation());
+        symbolType = SymbolType.byId(buf.readIdentifier());
         symbol = symbolType.valueOf(buf.readInt());
         force = buf.readBoolean();
     }

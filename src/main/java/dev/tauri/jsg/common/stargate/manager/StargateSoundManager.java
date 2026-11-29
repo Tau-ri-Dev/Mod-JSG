@@ -100,11 +100,11 @@ public class StargateSoundManager<BE extends Stargate<?>> extends AbstractStarga
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        wormholeSound = compound.getBoolean("wormholeSound");
-        ringRollSound = compound.getBoolean("ringRollSound");
-        shieldHummingSound = compound.getBoolean("shieldHummingSound");
+        wormholeSound = compound.getBooleanOr("wormholeSound", false);
+        ringRollSound = compound.getBooleanOr("ringRollSound", false);
+        shieldHummingSound = compound.getBooleanOr("shieldHummingSound", false);
         if (compound.contains("ringRollStartTask")) {
-            ringRollStartTask = new ScheduledTask(compound.getCompound("ringRollStartTask"));
+            ringRollStartTask = new ScheduledTask(compound.getCompoundOrEmpty("ringRollStartTask"));
             ringRollStartTask.setExecutor(this);
         } else
             ringRollStartTask = null;

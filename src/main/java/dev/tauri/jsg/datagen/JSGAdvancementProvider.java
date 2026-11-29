@@ -7,15 +7,16 @@ import dev.tauri.jsgcore.common.registry.CoreAdvancements;
 import dev.tauri.jsgcore.datagen.CoreAdvancementProvider;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.advancements.*;
-import net.minecraft.advancements.critereon.*;
+import net.minecraft.advancements.criterion.*;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.advancements.AdvancementProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.data.AdvancementProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Arrays;
@@ -30,7 +31,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
 
     @Override
     @ParametersAreNonnullByDefault
-    public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver, ExistingFileHelper fileHelper) {
+    public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver) {
         Advancement.Builder.advancement()
                 .parent(CoreAdvancements.PAGE_EMPTY)
                 .display(
@@ -43,8 +44,8 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         true,
                         false
                 )
-                .addCriterion("craft_printer", RecipeCraftedTrigger.TriggerInstance.craftedItem(JSGMapping.rl(JSG.MOD_ID, "printer")))
-                .save(saver, JSGAdvancements.CRAFT_PRINTER, fileHelper);
+                .addCriterion("craft_printer", RecipeCraftedTrigger.TriggerInstance.craftedItem(ResourceKey.create(Registries.RECIPE, JSGMapping.rl(JSG.MOD_ID, "printer"))))
+                .save(saver, JSGAdvancements.CRAFT_PRINTER);
 
 
         var allPriestCriteria = new String[]{"trade_desert", "trade_jungle", "trade_plains", "trade_savanna", "trade_snow", "trade_swamp", "trade_taiga"};
@@ -61,16 +62,16 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         true,
                         false
                 )
-                .addCriterion("trade_desert", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_DESERT.getKey()).location()))
-                .addCriterion("trade_jungle", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_JUNGLE.getKey()).location()))
-                .addCriterion("trade_plains", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_PLAINS.getKey()).location()))
-                .addCriterion("trade_savanna", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_SAVANNA.getKey()).location()))
-                .addCriterion("trade_snow", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_SNOW.getKey()).location()))
-                .addCriterion("trade_swamp", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_SWAMP.getKey()).location()))
-                .addCriterion("trade_taiga", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_TAIGA.getKey()).location()))
+                .addCriterion("trade_desert", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_DESERT.getKey()).identifier()))
+                .addCriterion("trade_jungle", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_JUNGLE.getKey()).identifier()))
+                .addCriterion("trade_plains", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_PLAINS.getKey()).identifier()))
+                .addCriterion("trade_savanna", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_SAVANNA.getKey()).identifier()))
+                .addCriterion("trade_snow", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_SNOW.getKey()).identifier()))
+                .addCriterion("trade_swamp", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_SWAMP.getKey()).identifier()))
+                .addCriterion("trade_taiga", createVillagerTradeCriterion(Objects.requireNonNull(JSGVillagers.PRIEST_TAIGA.getKey()).identifier()))
                 .requirements(AdvancementRequirements.anyOf(Arrays.stream(allPriestCriteria).toList()))
 
-                .save(saver, JSGAdvancements.TRADE_WITH_PRIEST, fileHelper);
+                .save(saver, JSGAdvancements.TRADE_WITH_PRIEST);
 
 
         Advancement.Builder.advancement()
@@ -86,7 +87,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("visit_abydos", ChangeDimensionTrigger.TriggerInstance.changedDimensionTo(JSGDimensions.ABYDOS))
-                .save(saver, JSGAdvancements.VISIT_ABYDOS, fileHelper);
+                .save(saver, JSGAdvancements.VISIT_ABYDOS);
 
         Advancement.Builder.advancement()
                 .parent(CoreAdvancements.COPPER)
@@ -101,7 +102,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("use_gdo", JSGCriterions.GDO_USED.createCriterion())
-                .save(saver, JSGAdvancements.USE_GDO, fileHelper);
+                .save(saver, JSGAdvancements.USE_GDO);
 
         var toaster = Advancement.Builder.advancement()
                 .parent(CoreAdvancements.COPPER)
@@ -116,7 +117,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("get_toaster", InventoryChangeTrigger.TriggerInstance.hasItems(JSGBlocks.TOASTER.get()))
-                .save(saver, JSGAdvancements.OBTAIN_TOASTER, fileHelper);
+                .save(saver, JSGAdvancements.OBTAIN_TOASTER);
 
         Advancement.Builder.advancement()
                 .parent(toaster)
@@ -131,7 +132,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("activate_orlin_gate", JSGCriterions.ACTIVATE_ORLIN_GATE.createCriterion())
-                .save(saver, JSGAdvancements.ACTIVATE_ORLIN_GATE, fileHelper);
+                .save(saver, JSGAdvancements.ACTIVATE_ORLIN_GATE);
 
         var extraGlyphGate = Advancement.Builder.advancement()
                 .parent(CoreAdvancements.CIRCUIT_CONTROL_CRYSTAL)
@@ -146,7 +147,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("get_extended_address_crystal", InventoryChangeTrigger.TriggerInstance.hasItems(JSGItems.CRYSTAL_ADDRESS_EXTENDED.get()))
-                .save(saver, JSGAdvancements.OBTAIN_EXTENDED_ADDRESS_CRYSTAL, fileHelper);
+                .save(saver, JSGAdvancements.OBTAIN_EXTENDED_ADDRESS_CRYSTAL);
 
         Advancement.Builder.advancement()
                 .parent(extraGlyphGate)
@@ -161,7 +162,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("get_static_address_crystal", InventoryChangeTrigger.TriggerInstance.hasItems(JSGItems.CRYSTAL_ADDRESS_STATIC.get()))
-                .save(saver, JSGAdvancements.OBTAIN_STATIC_ADDRESS_CRYSTAL, fileHelper);
+                .save(saver, JSGAdvancements.OBTAIN_STATIC_ADDRESS_CRYSTAL);
 
 
         Advancement.Builder.advancement()
@@ -177,7 +178,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("get_dialing_extended_address_crystal", InventoryChangeTrigger.TriggerInstance.hasItems(JSGItems.CRYSTAL_ADDRESS_DIALING_EXTENDED.get()))
-                .save(saver, JSGAdvancements.OBTAIN_EXTENDED_ADDRESS_DIALING_CRYSTAL, fileHelper);
+                .save(saver, JSGAdvancements.OBTAIN_EXTENDED_ADDRESS_DIALING_CRYSTAL);
 
         var movie_gate = Advancement.Builder.advancement()
                 .parent(CoreAdvancements.TITANIUM)
@@ -192,7 +193,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("activate_movie_gate", JSGCriterions.ACTIVATE_MOVIE_GATE.createCriterion())
-                .save(saver, JSGAdvancements.ACTIVATE_MOVIE_GATE, fileHelper);
+                .save(saver, JSGAdvancements.ACTIVATE_MOVIE_GATE);
 
         var wormhole = Advancement.Builder.advancement()
                 .parent(movie_gate)
@@ -207,7 +208,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("wormhole_go", JSGCriterions.WORMHOLE_GO.createCriterion())
-                .save(saver, JSGAdvancements.WORMHOLE_GO, fileHelper);
+                .save(saver, JSGAdvancements.WORMHOLE_GO);
 
         Advancement.Builder.advancement()
                 .parent(wormhole)
@@ -222,7 +223,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("unstable_go", JSGCriterions.UNSTABLE_SURVIVE.createCriterion())
-                .save(saver, JSGAdvancements.UNSTABLE_GO, fileHelper);
+                .save(saver, JSGAdvancements.UNSTABLE_GO);
 
         var mw_gate = Advancement.Builder.advancement()
                 .parent(movie_gate)
@@ -237,7 +238,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("activate_milkyway_gate", JSGCriterions.ACTIVATE_MILKYWAY_GATE.createCriterion())
-                .save(saver, JSGAdvancements.ACTIVATE_MILKYWAY_GATE, fileHelper);
+                .save(saver, JSGAdvancements.ACTIVATE_MILKYWAY_GATE);
 
         Advancement.Builder.advancement()
                 .parent(mw_gate)
@@ -252,7 +253,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("activate_tollan_gate", JSGCriterions.ACTIVATE_TOLLAN_GATE.createCriterion())
-                .save(saver, JSGAdvancements.ACTIVATE_TOLLAN_GATE, fileHelper);
+                .save(saver, JSGAdvancements.ACTIVATE_TOLLAN_GATE);
 
         Advancement.Builder.advancement()
                 .parent(mw_gate)
@@ -267,7 +268,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("kawoosh_death", JSGCriterions.KAWOOSH_CREMATION.createCriterion())
-                .save(saver, JSGAdvancements.KAWOOSH_DEATH, fileHelper);
+                .save(saver, JSGAdvancements.KAWOOSH_DEATH);
 
         Advancement.Builder.advancement()
                 .parent(mw_gate)
@@ -282,7 +283,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("iris_impact", JSGCriterions.IRIS_IMPACT.createCriterion())
-                .save(saver, JSGAdvancements.IRIS_IMPACT, fileHelper);
+                .save(saver, JSGAdvancements.IRIS_IMPACT);
 
         Advancement.Builder.advancement()
                 .parent(mw_gate)
@@ -307,7 +308,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                                                         .build()))
                                         .build())
                                 .build()), Optional.empty()))
-                .save(saver, JSGAdvancements.HIT_WITH_GLOVES, fileHelper);
+                .save(saver, JSGAdvancements.HIT_WITH_GLOVES);
 
         var pg_gate = Advancement.Builder.advancement()
                 .parent(mw_gate)
@@ -322,7 +323,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("activate_pegasus_gate", JSGCriterions.ACTIVATE_PEGASUS_GATE.createCriterion())
-                .save(saver, JSGAdvancements.ACTIVATE_PEGASUS_GATE, fileHelper);
+                .save(saver, JSGAdvancements.ACTIVATE_PEGASUS_GATE);
 
         Advancement.Builder.advancement()
                 .parent(pg_gate)
@@ -337,7 +338,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         false
                 )
                 .addCriterion("activate_universe_gate", JSGCriterions.ACTIVATE_UNIVERSE_GATE.createCriterion())
-                .save(saver, JSGAdvancements.ACTIVATE_UNIVERSE_GATE, fileHelper);
+                .save(saver, JSGAdvancements.ACTIVATE_UNIVERSE_GATE);
 
         Advancement.Builder.advancement()
                 .parent(pg_gate)
@@ -351,11 +352,11 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                         true,
                         false
                 )
-                .addCriterion("craft_shield", RecipeCraftedTrigger.TriggerInstance.craftedItem(JSGMapping.rl(JSG.MOD_ID, "upgrade_shield")))
-                .save(saver, JSGAdvancements.CRAFT_SHIELD, fileHelper);
+                .addCriterion("craft_shield", RecipeCraftedTrigger.TriggerInstance.craftedItem(ResourceKey.create(Registries.RECIPE, JSGMapping.rl(JSG.MOD_ID, "upgrade_shield"))))
+                .save(saver, JSGAdvancements.CRAFT_SHIELD);
     }
 
-    protected static Criterion<TradeTrigger.TriggerInstance> createVillagerTradeCriterion(ResourceLocation professionLocation) {
+    protected static Criterion<TradeTrigger.TriggerInstance> createVillagerTradeCriterion(Identifier professionLocation) {
         var villagerData = new CompoundTag();
         villagerData.putString("profession", professionLocation.toString());
 
@@ -375,7 +376,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
         ));
     }
 
-    public static AdvancementProvider create(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper helper) {
-        return new AdvancementProvider(output, registries, helper, List.of(new JSGAdvancementProvider()));
+    public static AdvancementProvider create(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        return new AdvancementProvider(output, registries, List.of(new JSGAdvancementProvider()));
     }
 }

@@ -1,12 +1,12 @@
 package dev.tauri.jsg.api.stargate.animation;
 
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import it.unimi.dsi.fastutil.Pair;
 import org.jetbrains.annotations.NotNull;
 
-public interface ISpinHelper extends LegacyNBTSerializable, ITickable {
+public interface ISpinHelper extends INBTSerializable, ITickable {
     /**
      * Gets nearest symbol from the top that is in maximum 5 degrees away from the top
      *

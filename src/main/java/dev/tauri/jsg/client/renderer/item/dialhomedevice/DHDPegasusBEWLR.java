@@ -13,14 +13,14 @@ import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 public class DHDPegasusBEWLR extends DHDAbstractBEWLR {
-    public static final ResourceLocation SYMBOLS_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/pegasus/dhd/dhd_button_light_0.png");
-    public static final ResourceLocation BRB_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/pegasus/dhd/dhd_bbb_0.jpg");
+    public static final Identifier SYMBOLS_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/pegasus/dhd/dhd_button_light_0.png");
+    public static final Identifier BRB_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/pegasus/dhd/dhd_bbb_0.jpg");
 
     @Override
     public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {

@@ -2,6 +2,7 @@ package dev.tauri.jsg.api.stargate.iris.codesender;
 
 
 import dev.tauri.jsgcore.common.util.ItemNBT;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,13 +75,13 @@ public class PlayerCodeSender extends CodeSender {
     @Override
     public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
-        compound.putUUID("sender_uuid", senderUUID);
+        compound.store("sender_uuid", UUIDUtil.CODEC, senderUUID);
         return compound;
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        senderUUID = nbt.getUUID("sender_uuid");
+        senderUUID = nbt.read("sender_uuid", UUIDUtil.CODEC).orElseThrow();
 
     }
 

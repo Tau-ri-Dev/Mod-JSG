@@ -9,15 +9,14 @@ import dev.tauri.jsgcore.client.texture.ITextureLoader;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
 import dev.tauri.jsgcore.common.entity.BiomeOverlayInstance;
 import dev.tauri.jsgcore.common.entity.State;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -75,10 +74,10 @@ public class DHDButtonsState extends State implements IButtonsState {
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        var states = compound.getList("states", Tag.TAG_COMPOUND);
+        var states = compound.getListOrEmpty("states");
         for (var s : states) {
             var sCompound = (CompoundTag) s;
-            var symbol = symbolType.valueOf(sCompound.getInt("symbol"));
+            var symbol = symbolType.valueOf(sCompound.getIntOr("symbol", 0));
             var state = new ButtonState(stateManager, symbolType, getTextureLoader(), textureBase, symbol, sCompound);
             this.states.put(symbol, state);
         }
@@ -113,8 +112,8 @@ public class DHDButtonsState extends State implements IButtonsState {
         }
     }
 
-    public static class ButtonState extends State implements IButtonState, LegacyNBTSerializable, ITickable {
-        private final Map<BiomeOverlayInstance, Map<Integer, ResourceLocation>> BIOME_TEXTURE_MAP = new HashMap<>();
+    public static class ButtonState extends State implements IButtonState, INBTSerializable, ITickable {
+        private final Map<BiomeOverlayInstance, Map<Integer, Identifier>> BIOME_TEXTURE_MAP = new HashMap<>();
 
         protected final DHDAbstractStateManager<?, ?> stateManager;
         protected final SymbolType<?> symbolType;
@@ -189,7 +188,7 @@ public class DHDButtonsState extends State implements IButtonsState {
             return lightStage;
         }
 
-        public ResourceLocation getTexture(BiomeOverlayInstance biomeOverlay) {
+        public Identifier getTexture(BiomeOverlayInstance biomeOverlay) {
             if (getState() > 0)
                 return BIOME_TEXTURE_MAP.get(biomeOverlay).get((int) getState());
             return BIOME_TEXTURE_MAP.get(biomeOverlay).get(0);
@@ -250,9 +249,9 @@ public class DHDButtonsState extends State implements IButtonsState {
 
         @Override
         public void deserializeNBT(CompoundTag compound) {
-            lightStage = compound.getFloat("lightStage");
+            lightStage = compound.getFloatOr("lightStage", 0);
             if (compound.contains("activation"))
-                activation = getActivation(compound.getCompound("activation"));
+                activation = getActivation(compound.getCompoundOrEmpty("activation"));
         }
     }
 }

@@ -9,10 +9,12 @@ import dev.tauri.jsg.common.registry.tags.JSGBlockTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 public class UDStatusMode extends UniverseDialerMode {
@@ -34,11 +36,11 @@ public class UDStatusMode extends UniverseDialerMode {
 
     @Override
     @ParametersAreNonnullByDefault
-    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, int itemSlot, boolean isSelected) {
-        super.inventoryTick(stack, compound, world, entity, itemSlot, isSelected);
+    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, compound, world, entity, slot);
 
         if (!compound.contains(C_LINKED_POS)) return;
-        var linkedPos = BlockPos.of(compound.getLong(C_LINKED_POS));
+        var linkedPos = BlockPos.of(compound.getLongOr(C_LINKED_POS, 0));
         var gateTile = (StargateClassicBaseBE<?>) world.getBlockEntity(linkedPos);
         if (gateTile == null) return;
 

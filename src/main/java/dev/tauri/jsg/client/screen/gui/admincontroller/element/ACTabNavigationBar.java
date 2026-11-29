@@ -1,9 +1,9 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
 import com.google.common.collect.ImmutableList;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -19,8 +19,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -151,12 +149,12 @@ public class ACTabNavigationBar extends AbstractContainerEventHandler implements
     /**
      * Renders the graphical user interface (GUI) element.
      *
-     * @param pGuiGraphics the GuiGraphics object used for rendering.
+     * @param pGuiGraphics the GuiGraphicsExtractor object used for rendering.
      * @param pMouseX      the x-coordinate of the mouse cursor.
      * @param pMouseY      the y-coordinate of the mouse cursor.
      * @param pPartialTick the partial tick time.
      */
-    public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void render(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         for (var tabbutton : this.tabButtons) {
             tabbutton.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         }
@@ -261,7 +259,6 @@ public class ACTabNavigationBar extends AbstractContainerEventHandler implements
     /**
      * Builder class for creating a ACTabNavigationBar instance.
      */
-    @OnlyIn(Dist.CLIENT)
     public static class Builder {
         private final int x;
         private final int y;

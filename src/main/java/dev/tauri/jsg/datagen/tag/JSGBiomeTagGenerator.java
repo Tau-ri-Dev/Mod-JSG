@@ -8,18 +8,19 @@ import dev.tauri.jsgcore.common.registry.tag.CoreBiomeTags;
 import dev.tauri.jsgcore.datagen.tag.CoreBiomeTagGenerator;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biomes;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 public class JSGBiomeTagGenerator extends CoreBiomeTagGenerator {
-    public JSGBiomeTagGenerator(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(pOutput, pProvider, JSG.MOD_ID, existingFileHelper);
+    public JSGBiomeTagGenerator(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider) {
+        super(pOutput, pProvider, JSG.MOD_ID);
     }
 
     @Override
@@ -48,29 +49,29 @@ public class JSGBiomeTagGenerator extends CoreBiomeTagGenerator {
         tag(JSGBiomeTags.HAS_STRUCTURE_MILKYWAY_OUTPOST_SNOWY).addTag(CoreBiomeTags.IS_COLD_SOLID);
 
         tag(JSGBiomeTags.HAS_STRUCTURE_MILKYWAY_OUTPOST_COMPAT)
-                .addOptional(JSGMapping.rl("ad_astra", "venus_wastelands"))
-                .addOptional(JSGMapping.rl("ad_astra", "infernal_venus_barrens"))
-                .addOptional(JSGMapping.rl("ad_astra", "glacio_ice_peaks"))
-                .addOptional(JSGMapping.rl("ad_astra", "glacio_snowy_barrens"))
-                .addOptional(JSGMapping.rl("ad_astra", "lunar_wastelands"))
-                .addOptional(JSGMapping.rl("ad_astra", "martian_canyon_creek"))
-                .addOptional(JSGMapping.rl("ad_astra", "martian_polar_caps"))
-                .addOptional(JSGMapping.rl("ad_astra", "martian_wastelands"))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "venus_wastelands")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "infernal_venus_barrens")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "glacio_ice_peaks")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "glacio_snowy_barrens")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "lunar_wastelands")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "martian_canyon_creek")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "martian_polar_caps")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra", "martian_wastelands")))
 
-                .addOptional(JSGMapping.rl("adastraextra", "adrastea_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "amalthea_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "deimos_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "jupiter_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "metis_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "neptune_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "phobos_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "saturn_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "thebe_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "uranus_frozen_plains"))
-                .addOptional(JSGMapping.rl("adastraextra", "uranus_plains"))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "adrastea_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "amalthea_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "deimos_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "jupiter_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "metis_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "neptune_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "phobos_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "saturn_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "thebe_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "uranus_frozen_plains")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("adastraextra", "uranus_plains")))
 
-                .addOptional(JSGMapping.rl("ad_astra_dh", "trash_x_1_desert"))
-                .addOptional(JSGMapping.rl("ad_astra_dh", "trash_x_1_snowy_desert"))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra_dh", "trash_x_1_desert")))
+                .addOptional(ResourceKey.create(Registries.BIOME, JSGMapping.rl("ad_astra_dh", "trash_x_1_snowy_desert")))
         ;
 
         tag(JSGBiomeTags.HAS_STRUCTURE_MOVIE_OUTPOST_COMPAT);
@@ -90,7 +91,7 @@ public class JSGBiomeTagGenerator extends CoreBiomeTagGenerator {
         tag(JSGBiomeTags.HAS_STRUCTURE_UNIVERSE_OUTPOST_END)
                 .add(Biomes.END_HIGHLANDS)
                 .add(Biomes.END_MIDLANDS)
-                .addOptionalTag(JSGMapping.rl("betterend", "is_end/high_or_midland"));
+                .addOptionalTag(TagKey.create(Registries.BIOME, JSGMapping.rl("betterend", "is_end/high_or_midland")));
         tag(JSGBiomeTags.HAS_STRUCTURE_UNIVERSE_OUTPOST_END_MAIN_ISLAND).add(Biomes.THE_END);
         tag(JSGBiomeTags.HAS_STRUCTURE_UNIVERSE_OUTPOST_COMPAT);
 

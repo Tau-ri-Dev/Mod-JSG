@@ -16,6 +16,6 @@ public class BiStargateException extends RuntimeException {
     @Override
     @SuppressWarnings("all")
     public String getMessage() {
-        return "[stargate at " + BlockHelper.blockPosToBetterString(stargate1.blockPosition()) + " in " + stargate1.getStargatePos().dimension.location() + "] & [stargate at " + BlockHelper.blockPosToBetterString(stargate2.blockPosition()) + " in " + stargate2.getStargatePos().dimension.location() + "]: " + super.getMessage();
+        return "[stargate at " + BlockHelper.blockPosToBetterString(stargate1.blockPosition()) + " in " + stargate1.getStargatePos().dimension.identifier() + "] & [stargate at " + BlockHelper.blockPosToBetterString(stargate2.blockPosition()) + " in " + stargate2.getStargatePos().dimension.identifier() + "]: " + super.getMessage();
     }
 }

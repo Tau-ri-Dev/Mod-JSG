@@ -6,8 +6,6 @@ import dev.tauri.jsgcore.common.packet.NetworkDirection;
 import dev.tauri.jsgcore.common.packet.PacketContext;
 import dev.tauri.jsgcore.common.packet.packets.JSGPacket;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class StargateWormholeEffectToClient extends JSGPacket {
 
@@ -44,7 +42,6 @@ public class StargateWormholeEffectToClient extends JSGPacket {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void handle(PacketContext ctx) {
         if (ctx.getDirection() != NetworkDirection.PLAY_TO_CLIENT) return;
         ctx.enqueueWork(() -> {

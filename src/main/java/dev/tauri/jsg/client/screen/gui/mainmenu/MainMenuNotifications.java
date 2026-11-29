@@ -8,9 +8,7 @@ import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,7 +18,6 @@ import java.util.List;
 import static dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu.poseStack;
 import static dev.tauri.jsgcore.client.screen.util.GuiHelper.drawModalRectWithCustomSizedTexture;
 
-@OnlyIn(Dist.CLIENT)
 @SuppressWarnings("unused")
 public class MainMenuNotifications {
     public static class Notification {
@@ -52,7 +49,7 @@ public class MainMenuNotifications {
                 if (parentScreen instanceof GuiCustomMainMenu)
                     ((GuiCustomMainMenu) parentScreen).drawCenteredString(parentScreen.getMinecraft().font, s, centerX, rectY + 18 + (10 * i), 0x404040, false);
                 else
-                    GuiCustomMainMenu.graphics.drawString(parentScreen.getMinecraft().font, s, centerX - (parentScreen.getMinecraft().font.width(s) / 2), rectY + 18 + (10 * i), 0x404040);
+                    GuiCustomMainMenu.graphics.text(parentScreen.getMinecraft().font, s, centerX - (parentScreen.getMinecraft().font.width(s) / 2), rectY + 18 + (10 * i), 0x404040);
                 i++;
             }
         }
@@ -60,7 +57,7 @@ public class MainMenuNotifications {
 
     // Static
     public static final MainMenuNotifications INSTANCE = new MainMenuNotifications();
-    private static final ResourceLocation NOTIFICATION_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/popup.png");
+    private static final Identifier NOTIFICATION_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/popup.png");
     public static final int BUTTONS_ID_START = 40;
 
     public static MainMenuNotifications getManager() {
@@ -123,7 +120,7 @@ public class MainMenuNotifications {
 
         // Background
         ITexture.bindTextureWithMc(NOTIFICATION_TEXTURE);
-        GuiHelper.currentStack = GuiCustomMainMenu.graphics.pose();
+        GuiHelper.currentGraphics = GuiCustomMainMenu.graphics;
         drawModalRectWithCustomSizedTexture(x, y, 0, 0, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, BACKGROUND_WIDTH, BACKGROUND_HEIGHT);
 
         currentDisplayed.render(mouseX, mouseY, width, height, x, y, parentScreen);

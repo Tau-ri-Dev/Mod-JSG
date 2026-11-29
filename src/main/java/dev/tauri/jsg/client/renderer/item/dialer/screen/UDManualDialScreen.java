@@ -97,7 +97,7 @@ public class UDManualDialScreen implements IUniverseDialerScreen {
             stack.scale(1.5f, 1.5f, 1.5f);
             stack.translate(-0.1, 0.15f, 0);
             var address = new StargateAddressDynamic(JSGSymbolTypes.UNIVERSE.get());
-            address.deserializeNBT(compound.getCompound(UDManualDialMode.C_EDIT_ADDRESS));
+            address.deserializeNBT(compound.getCompoundOrEmpty(UDManualDialMode.C_EDIT_ADDRESS));
             var gateStatus = EnumStargateState.valueOf(compound.getInt(UDNearbyMode.C_STATUS));
             var dialedAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_DIALED);
             var toDialAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_TO_DIAL);

@@ -1,7 +1,7 @@
 package dev.tauri.jsg.common.stargate.teleportation.traveler;
 
 import dev.tauri.jsg.api.stargate.Stargate;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.phys.Vec3;
 
 public class FireballTraveler extends EntityTraveler<AbstractHurtingProjectile> {

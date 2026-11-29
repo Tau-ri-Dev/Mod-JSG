@@ -24,8 +24,8 @@ public class JSGNotebookPageTypes {
                     return !(random.nextFloat() < 0.05f);
                 });
                 var sgn = StargateNetwork.INSTANCE;
-                var dim = (data.contains("regenerationForDim") ? DimensionsHelper.getDimension(JSGMapping.rl(data.getString("regenerationForDim"))) : null);
-                var symbolType = (data.contains("regenerationForSymbolType") ? SymbolType.byId(JSGMapping.rl(data.getString("regenerationForSymbolType"))) : null);
+                var dim = (data.contains("regenerationForDim") ? DimensionsHelper.getDimension(JSGMapping.rl(data.getStringOr("regenerationForDim", ""))) : null);
+                var symbolType = (data.contains("regenerationForSymbolType") ? SymbolType.byId(JSGMapping.rl(data.getStringOr("regenerationForSymbolType", ""))) : null);
                 if (symbolType == null) symbolType = JSGSymbolTypes.MILKYWAY.get();
                 var gate = sgn.getRandomAddress(random, symbolType, null, (sgPos) -> {
                     if (dim == null) return true;

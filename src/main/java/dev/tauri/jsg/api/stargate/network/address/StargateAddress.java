@@ -10,10 +10,10 @@ import dev.tauri.jsgcore.common.symbol.address.IAddress;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.Nullable;
 
@@ -186,18 +186,18 @@ public class StargateAddress implements IAddress {
             return;
         }
         if (symbolType == null) {
-            symbolType = SymbolType.byId(JSGMapping.fixRL(compound.getString("symbolType")));
+            symbolType = SymbolType.byId(JSGMapping.fixRL(compound.getStringOr("symbolType", "")));
         }
 
         for (int i = 0; i < getSavedSymbols(); i++) {
             if (!compound.contains("symbol" + i)) continue;
-            address.add(symbolType.valueOf(compound.getInt("symbol" + i)));
+            address.add(symbolType.valueOf(compound.getIntOr("symbol" + i, 0)));
         }
     }
 
     public void toBytes(ByteBuf buff) {
         var buf = new FriendlyByteBuf(buff);
-        buf.writeResourceLocation(symbolType.getId());
+        buf.writeIdentifier(symbolType.getId());
 
         for (int i = 0; i < getSavedSymbols(); i++)
             buf.writeByte(address.get(i).getId());
@@ -210,7 +210,7 @@ public class StargateAddress implements IAddress {
             return;
         }
 
-        symbolType = SymbolType.byId(buf.readResourceLocation());
+        symbolType = SymbolType.byId(buf.readIdentifier());
 
         for (int i = 0; i < getSavedSymbols(); i++)
             address.add(symbolType.valueOf(buf.readByte()));

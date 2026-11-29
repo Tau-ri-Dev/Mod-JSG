@@ -69,7 +69,7 @@ public abstract class StargateEnergyManager<SG extends StargateAbstractBaseBE<?,
 
     @Override
     public void tick(Level level) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (!stargate.getDialingManager().getConnection().getStatus().full()) {
             energySecondsToClose = -1;
         }
@@ -209,11 +209,11 @@ public abstract class StargateEnergyManager<SG extends StargateAbstractBaseBE<?,
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        getStorage().deserializeNBT(compound.getCompound("energyStorage"));
-        if (compound.contains("energyStoredLastTick", CompoundTag.TAG_INT))
-            energyStoredLastTick = compound.getInt("energyStoredLastTick");
+        getStorage().deserializeNBT(compound.getCompoundOrEmpty("energyStorage"));
+        if (compound.contains("energyStoredLastTick"))
+            energyStoredLastTick = compound.getIntOr("energyStoredLastTick", 0);
         else
-            energyStoredLastTick = compound.getLong("energyStoredLastTick");
-        currentEnergyRequirements.deserializeNBT(compound.getCompound("currentEnergyRequirements"));
+            energyStoredLastTick = compound.getLongOr("energyStoredLastTick", 0);
+        currentEnergyRequirements.deserializeNBT(compound.getCompoundOrEmpty("currentEnergyRequirements"));
     }
 }

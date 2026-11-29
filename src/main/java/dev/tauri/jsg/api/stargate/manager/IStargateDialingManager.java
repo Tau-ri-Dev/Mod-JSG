@@ -12,7 +12,7 @@ import dev.tauri.jsg.api.stargate.network.StargatePos;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
 import dev.tauri.jsg.api.stargate.result.*;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import it.unimi.dsi.fastutil.Pair;
@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 @SuppressWarnings("all")
-public interface IStargateDialingManager extends LegacyNBTSerializable, ITickable {
+public interface IStargateDialingManager extends INBTSerializable, ITickable {
     ISpinHelper getSpinHelper();
 
     EnumStargateState getStargateState();

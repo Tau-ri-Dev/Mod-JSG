@@ -29,9 +29,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -97,7 +97,7 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
 
     @Override
     @ParametersAreNonnullByDefault
-    public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+    public void onBlockExploded(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion) {
         if (!level.isClientSide()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof Stargate<?> stargate) {
@@ -113,8 +113,8 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
                             pos.getCenter(),
                             new Vec3(0, 0, 0),
                             r,
-                            level.random.nextLong(),
-                            new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
+                            level.getRandom().nextLong(),
+                            new WeightedStateProvider(WeightedList.<BlockState>builder()
                                     .add(Blocks.COARSE_DIRT.defaultBlockState(), 2)
                                     .add(Blocks.BLACKSTONE.defaultBlockState(), 2)
                                     .add(Blocks.GRAVEL.defaultBlockState(), 1)
@@ -191,12 +191,12 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
     @Override
     @NotNull
     @ParametersAreNonnullByDefault
-    protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         boolean shift = player.isShiftKeyDown();
         boolean autoBuild = false;
         boolean guiDisplayed = false;
         boolean camoChanged = false;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (!shift) {
                 autoBuild = tryAutoBuild(player, level, pos, hand);
                 if (!autoBuild && hand == InteractionHand.MAIN_HAND) {
@@ -207,8 +207,8 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
                     }
                 }
             }
-        } else return ItemInteractionResult.sidedSuccess(true);
-        return (!shift && (autoBuild || guiDisplayed || camoChanged)) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.FAIL;
+        } else return InteractionResult.SUCCESS;
+        return (!shift && (autoBuild || guiDisplayed || camoChanged)) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
     protected abstract boolean showGateInfo(Player player, InteractionHand hand, Level world, BlockPos pos);
@@ -256,7 +256,7 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
     @ParametersAreNonnullByDefault
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
         super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         BlockEntity e = level.getBlockEntity(blockPos);
         if (e instanceof Stargate<?> stargate) {
             stargate.updateContainerItemsByItemStack(itemStack);
@@ -299,7 +299,7 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
 
     @Override
     @ParametersAreNonnullByDefault
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
+    public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
         super.wasExploded(level, pos, explosion);
         if (!level.isClientSide()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -341,7 +341,7 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
     @ParametersAreNonnullByDefault
     @Nonnull
     public RenderShape getRenderShape(BlockState blockState) {
-        return (blockState.getValue(JSGProperties.RENDER_BLOCK_PROPERTY) ? RenderShape.MODEL : RenderShape.ENTITYBLOCK_ANIMATED);
+        return (blockState.getValue(JSGProperties.RENDER_BLOCK_PROPERTY) ? RenderShape.MODEL : RenderShape.INVISIBLE);
     }
 
     @Override

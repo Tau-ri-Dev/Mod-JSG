@@ -4,10 +4,10 @@ import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.api.stargate.StargateClosedReasonEnum;
 import dev.tauri.jsg.api.stargate.iris.codesender.CodeSender;
 import dev.tauri.jsg.api.stargate.result.StargateOpenResult;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 
-public interface IStargateListenerHandler extends LegacyNBTSerializable {
+public interface IStargateListenerHandler extends INBTSerializable {
     void addListener(IStargateListener listener);
 
     void removeListener(IStargateListener listener);

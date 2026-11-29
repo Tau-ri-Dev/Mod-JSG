@@ -9,7 +9,7 @@ import dev.tauri.jsgcore.common.config.ingame.option.type.BooleanBEConfigOption;
 import dev.tauri.jsgcore.common.config.ingame.option.type.EnumBEConfigOption;
 import dev.tauri.jsgcore.common.config.ingame.option.type.IntegerBEConfigOption;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class StargateConfigOptions {
     public static class Common {
@@ -27,7 +27,7 @@ public class StargateConfigOptions {
     public static class Classic {
         public static final ConfigOptionsHolder HOLDER = new ConfigOptionsHolder(Common.HOLDER);
 
-        public static final BEConfigOptionProvider<ResourceLocation> POINT_OF_ORIGIN = IPointOfOriginType.registerEmptyBEConfigOption(HOLDER);
+        public static final BEConfigOptionProvider<Identifier> POINT_OF_ORIGIN = IPointOfOriginType.registerEmptyBEConfigOption(HOLDER);
 
         public static final BEConfigOptionProvider<Integer> SPIN_SPEED = HOLDER.register("spin_speed", (onChanged) -> new IntegerBEConfigOption(onChanged, 100, 10, 300));
         public static final BEConfigOptionProvider<Boolean> FORCE_UNSTABLE = HOLDER.register("force_unstable", (onChanged) -> new BooleanBEConfigOption(onChanged, false));
@@ -46,7 +46,7 @@ public class StargateConfigOptions {
         public static final ConfigOptionsHolder HOLDER = new ConfigOptionsHolder(Classic.HOLDER);
 
         // we are overriding the classic one here
-        public static final BEConfigOptionProvider<ResourceLocation> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.MILKYWAY, HOLDER);
+        public static final BEConfigOptionProvider<Identifier> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.MILKYWAY, HOLDER);
 
         public static final BEConfigOptionProvider<Boolean> DHD_POO_LOCK = HOLDER.register("dhd_last_lock", (onChanged) -> new BooleanBEConfigOption(onChanged, JSGConfig.DialHomeDevice.dhdLastOpen.get()));
         public static final BEConfigOptionProvider<Boolean> INCOMING_RING_SPIN = HOLDER.register("spin_ring_incoming", (onChanged) -> new BooleanBEConfigOption(onChanged, true));
@@ -79,14 +79,14 @@ public class StargateConfigOptions {
         public static final ConfigOptionsHolder HOLDER = new ConfigOptionsHolder(Classic.HOLDER);
 
         // we are overriding the classic one here
-        public static final BEConfigOptionProvider<ResourceLocation> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.PEGASUS, HOLDER);
+        public static final BEConfigOptionProvider<Identifier> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.PEGASUS, HOLDER);
     }
 
     public static class Universe {
         public static final ConfigOptionsHolder HOLDER = new ConfigOptionsHolder(Classic.HOLDER);
 
         // we are overriding the classic one here
-        public static final BEConfigOptionProvider<ResourceLocation> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.UNIVERSE, HOLDER);
+        public static final BEConfigOptionProvider<Identifier> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.UNIVERSE, HOLDER);
 
         // we are overriding the classic one here
         public static final BEConfigOptionProvider<Integer> MAX_CRYSTALS = HOLDER.register("max_crystals", (onChanged) -> new IntegerBEConfigOption(onChanged, JSGConfig.Stargate.universeCrystalSlots.get(), JSGConfig.Stargate.universeCrystalSlots.getMin(), JSGConfig.Stargate.universeCrystalSlots.getMax()));
@@ -103,6 +103,6 @@ public class StargateConfigOptions {
         public static final ConfigOptionsHolder HOLDER = new ConfigOptionsHolder(MilkyWay.HOLDER);
 
         // we are overriding the milkyway one here
-        public static final BEConfigOptionProvider<ResourceLocation> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.MOVIE, HOLDER);
+        public static final BEConfigOptionProvider<Identifier> POINT_OF_ORIGIN = IPointOfOriginType.registerBEConfigOption(StargateTypes.MOVIE, HOLDER);
     }
 }

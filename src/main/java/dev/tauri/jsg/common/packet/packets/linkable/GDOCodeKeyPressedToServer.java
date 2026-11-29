@@ -48,7 +48,7 @@ public class GDOCodeKeyPressedToServer extends JSGPacket {
             if (stack.getItem() != JSGItems.GDO.get()) return;
             if (!ItemNBT.hasTag(stack)) return;
             var compound = ItemNBT.getOrCreateTag(stack);
-            var code = compound.getString("entered_code");
+            var code = compound.getStringOr("entered_code", "");
             if (number >= 0 && number <= 9) {
                 code += String.valueOf(number);
                 if (code.length() > JSGConfig.Stargate.irisCodeLength.get()) return;

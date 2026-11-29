@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.animation.chevron;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
@@ -20,19 +22,16 @@ import dev.tauri.jsgcore.common.entity.BiomeOverlayInstance;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.entity.State;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.math.MathFunction;
 import dev.tauri.jsgcore.common.util.math.MathFunctionImpl;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.common.util.math.MathRange;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
@@ -45,7 +44,7 @@ import java.util.Map;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @FieldsAreNonnullByDefault
-public abstract class StargateChevronsState extends State implements LegacyNBTSerializable, ITickable, ScheduledTaskExecutorInterface, IChevronsState {
+public abstract class StargateChevronsState extends State implements INBTSerializable, ITickable, ScheduledTaskExecutorInterface, IChevronsState {
     protected final Map<ChevronEnum, ChevronState> states = new HashMap<>();
     protected final StargateAbstractStateManager<?, ?> stateManager;
 
@@ -147,7 +146,7 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
     }
 
     public void send() {
-        if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide)
+        if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide())
             return; // only send state by server
         stateManager.getAndSendState(JSGStateTypes.CHEVRONS_STATE.get());
     }
@@ -166,13 +165,13 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        var states = compound.getList("states", Tag.TAG_COMPOUND);
+        var states = compound.getListOrEmpty("states");
         for (var s : states) {
             var state = chevronStateFromNBT(stateManager, (CompoundTag) s);
             this.states.put(state.getChevron(), state);
         }
         try {
-            ScheduledTask.deserializeList(compound.getCompound("scheduledTasks"), scheduledTasks, this);
+            ScheduledTask.deserializeList(compound.getCompoundOrEmpty("scheduledTasks"), scheduledTasks, this);
         } catch (NullPointerException | IndexOutOfBoundsException | ClassCastException e) {
             JSG.logger.warn("Exception at reading NBT");
             JSG.logger.warn("If loading world used with previous version and nothing game-breaking doesn't happen, please ignore it", e);
@@ -195,7 +194,7 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
 
     @Override
     public void tick(Level level) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         ScheduledTask.iterate(scheduledTasks, level.getGameTime());
         for (var s : states.values()) {
             var chevronOpen = s.chevronOpen;
@@ -254,70 +253,70 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
                 if (result == StargateChevronEngageResult.FAILED_FAIL_GATE)
                     onChevronFailedToLock(true);
                 else
-                    onChevronFailedToLock(customData.getBoolean("checkConnection"));
+                    onChevronFailedToLock(customData.getBooleanOr("checkConnection", false));
             } else {
-                if (customData.getBoolean("setIdle"))
+                if (customData.getBooleanOr("setIdle", false))
                     dialingManager.setStargateState(EnumStargateState.IDLE);
                 stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_OPEN);
-                if (customData.getBoolean("litAll")) {
+                if (customData.getBooleanOr("litAll", false)) {
                     lockAll();
                 } else {
-                    get(customData.getInt("chevron"), customData.getBoolean("isFinal")).lock();
+                    get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false)).lock();
                 }
-                if (customData.getBoolean("animateTopChevronLock")) {
-                    scheduleChevronClose(A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY, ChevronEnum.getFinal(), customData.getBoolean("isFinal"));
-                    if (!customData.getBoolean("isFinal")) {
+                if (customData.getBooleanOr("animateTopChevronLock", false)) {
+                    scheduleChevronClose(A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY, ChevronEnum.getFinal(), customData.getBooleanOr("isFinal", false));
+                    if (!customData.getBooleanOr("isFinal", false)) {
                         get(ChevronEnum.getFinal().getKey(), true).lock();
                         scheduleChevronDim(A_CHEVRON_CLOSE_AFTER_ACTIVATE_DELAY + 2, ChevronEnum.getFinal(), true);
                     }
                 } else {
                     stargate.getDialingManager().allowDialNextFromBuffer();
                 }
-                if (customData.getBoolean("tryOpenAfter"))
+                if (customData.getBooleanOr("tryOpenAfter", false))
                     dialingManager.attemptOpenDialed();
             }
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_OPEN.get()) {
             stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_OPEN);
 
-            get(customData.getInt("chevron"), customData.getBoolean("isFinal"))
+            get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false))
                     .open();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_CLOSE.get()) {
             stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_SHUT);
-            get(customData.getInt("chevron"), customData.getBoolean("isFinal"))
+            get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false))
                     .close();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
             stargate.getDialingManager().allowDialNextFromBuffer();
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_FAIL.get()) {
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.dialingFailed(StargateOpenResult.ADDRESS_MALFORMED);
-            get(customData.getInt("chevron"), customData.getBoolean("isFinal"))
+            get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false))
                     .close();
             stargate.getDialingManager().clearDialingBuffer();
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_DIM.get()) {
-            get(customData.getInt("chevron"), customData.getBoolean("isFinal"))
+            get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false))
                     .dim();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CLEAR_CHEVRONS.get()) {
             dimAll();
             closeAll();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
             stargate.getDialingManager().clearDialingBuffer();
         } else if (scheduledTask == JSGScheduledTaskTypes.LIGHT_UP_CHEVRONS.get()) {
-            if (customData.getBoolean("playSound"))
+            if (customData.getBooleanOr("playSound", false))
                 stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_OPEN);
             if (customData.contains("chevrons")) {
                 var chevrons = new ArrayList<ChevronEnum>();
-                for (var i : customData.getIntArray("chevrons"))
+                for (var i : customData.getIntArray("chevrons").orElse(new int[0]))
                     chevrons.add(ChevronEnum.valueOf(i));
                 lockMultiple(chevrons);
             } else
                 lockAll();
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
         }
     }
@@ -392,7 +391,7 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
         var data = new CompoundTag();
         data.putBoolean("playSound", playSound);
         data.putBoolean("setIdle", setIdle);
-        data.putIntArray("chevrons", chevrons.stream().map(ChevronEnum::getKey).toList());
+        data.putIntArray("chevrons", chevrons.stream().mapToInt(ChevronEnum::getKey).toArray());
         addTask(new ScheduledTask(JSGScheduledTaskTypes.LIGHT_UP_CHEVRONS, waitTicks, data));
     }
 
@@ -415,10 +414,10 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
         scheduleChevronFail(60, ChevronEnum.getFinal(), checkingForConnection);
     }
 
-    public static class ChevronState extends State implements IChevronState, LegacyNBTSerializable, ITickable {
-        private final Map<BiomeOverlayInstance, ResourceLocation> CHEVRON_RESOURCE_MAP = new HashMap<>();
-        private final Map<BiomeOverlayInstance, ResourceLocation> CHEVRON_LIGHT_RESOURCE_MAP = new HashMap<>();
-        private final Map<BiomeOverlayInstance, ResourceLocation> CHEVRON_LIGHT_RESOURCE_MAP_OFF = new HashMap<>();
+    public static class ChevronState extends State implements IChevronState, INBTSerializable, ITickable {
+        private final Map<BiomeOverlayInstance, Identifier> CHEVRON_RESOURCE_MAP = new HashMap<>();
+        private final Map<BiomeOverlayInstance, Identifier> CHEVRON_LIGHT_RESOURCE_MAP = new HashMap<>();
+        private final Map<BiomeOverlayInstance, Identifier> CHEVRON_LIGHT_RESOURCE_MAP_OFF = new HashMap<>();
 
         protected final StargateAbstractStateManager<?, ?> stateManager;
         protected ChevronEnum chevron = ChevronEnum.getFinal();
@@ -530,7 +529,7 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
             return lightStage;
         }
 
-        public ResourceLocation getTexture(BiomeOverlayInstance overlayEnum, boolean onlyLight) {
+        public Identifier getTexture(BiomeOverlayInstance overlayEnum, boolean onlyLight) {
             if (onlyLight) {
                 if (getState() < 1)
                     return CHEVRON_LIGHT_RESOURCE_MAP_OFF.get(overlayEnum);
@@ -552,13 +551,13 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
         }
 
         public void send() {
-            if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide)
+            if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide())
                 return; // only send state by server
             stateManager.getAndSendState(JSGStateTypes.CHEVRONS_STATE.get());
         }
 
         public void onServer(Runnable runnable) {
-            if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide) return;
+            if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide()) return;
             runnable.run();
         }
 
@@ -615,15 +614,15 @@ public abstract class StargateChevronsState extends State implements LegacyNBTSe
 
         @Override
         public void deserializeNBT(CompoundTag compound) {
-            chevronOpen = compound.getBoolean("chevronOpen");
-            chevronActionStart = compound.getLong("chevronActionStart");
-            chevronOpening = compound.getBoolean("chevronOpening");
-            chevronClosing = compound.getBoolean("chevronClosing");
+            chevronOpen = compound.getBooleanOr("chevronOpen", false);
+            chevronActionStart = compound.getLongOr("chevronActionStart", 0);
+            chevronOpening = compound.getBooleanOr("chevronOpening", false);
+            chevronClosing = compound.getBooleanOr("chevronClosing", false);
 
-            lightStage = compound.getFloat("lightStage");
-            chevron = ChevronEnum.valueOf(compound.getInt("chevron"));
+            lightStage = compound.getFloatOr("lightStage", 0);
+            chevron = ChevronEnum.valueOf(compound.getIntOr("chevron", 0));
             if (compound.contains("activation"))
-                activation = getActivation(compound.getCompound("activation"));
+                activation = getActivation(compound.getCompoundOrEmpty("activation"));
         }
 
         @Override

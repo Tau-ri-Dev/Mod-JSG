@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.animation.chevron;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
 import dev.tauri.jsg.api.sound.StargateSoundEventEnum;
@@ -12,8 +14,6 @@ import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.NBTUtils;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.Nullable;
@@ -87,18 +87,18 @@ public abstract class StargatePegasusChevronsState extends StargateChevronsState
                 if (result == StargateChevronEngageResult.FAILED_FAIL_GATE)
                     onChevronFailedToLock(true);
                 else
-                    onChevronFailedToLock(customData.getBoolean("checkConnection"));
+                    onChevronFailedToLock(customData.getBooleanOr("checkConnection", false));
             }
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
             stargate.playSoundEvent(StargateSoundEventEnum.CHEVRON_OPEN);
-            var chevronState = get(customData.getInt("chevron"), customData.getBoolean("isFinal"));
+            var chevronState = get(customData.getIntOr("chevron", 0), customData.getBooleanOr("isFinal", false));
             chevronState.lock();
             if (result != null && result.ok()) {
                 activateSlot(StargatePegasusChevronsState.slotFromChevron(chevronState.getChevron()), dialingManager.getDialedAddress().getLast());
             }
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CHEVRON_FAIL.get()) {
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.dialingFailed(StargateOpenResult.ADDRESS_MALFORMED);
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_CLEAR_CHEVRONS.get()) {
             deactivateAllSlots();
@@ -132,6 +132,6 @@ public abstract class StargatePegasusChevronsState extends StargateChevronsState
     @Override
     public void deserializeNBT(CompoundTag compound) {
         super.deserializeNBT(compound);
-        NBTUtils.deSerializeMap(activatedSymbols, compound.getCompound("activatedSymbols"), (c) -> c.getInt("slot"), (c) -> JSGSymbolTypes.PEGASUS.get().valueOf(c.getInt("symbol")));
+        NBTUtils.deSerializeMap(activatedSymbols, compound.getCompoundOrEmpty("activatedSymbols"), (c) -> c.getIntOr("slot", 0), (c) -> JSGSymbolTypes.PEGASUS.get().valueOf(c.getIntOr("symbol", 0)));
     }
 }

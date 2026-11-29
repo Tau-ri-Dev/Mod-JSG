@@ -94,8 +94,8 @@ public class PegasusSpinHelper extends ClassicSpinHelper {
     @Override
     protected void onStopped() {
         this.isSpinning = false;
-        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide) {
-            if (stopSpinData == null || !stopSpinData.getBoolean("keepRingRoll"))
+        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide()) {
+            if (stopSpinData == null || !stopSpinData.getBooleanOr("keepRingRoll", false))
                 stargate.getSoundManager().updateRingRollSound(false);
             stargate.playSoundEvent(StargateSoundEventEnum.RING_STOP);
             var data = stopSpinData;
@@ -138,7 +138,7 @@ public class PegasusSpinHelper extends ClassicSpinHelper {
             this.slotsToMove += 36;
         stargate.setChanged();
         stargate.getStateManager().sendState(JSGStateTypes.SPIN_STATE.get(), this);
-        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide && playRingRollStart) {
+        if (stargate.getLevel() != null && !stargate.getLevel().isClientSide() && playRingRollStart) {
             stargate.getSoundManager().updateRingRollSound(true);
             sendSpinStart();
         }
@@ -206,9 +206,9 @@ public class PegasusSpinHelper extends ClassicSpinHelper {
     public void deserializeNBT(CompoundTag compound) {
         super.deserializeNBT(compound);
         if (compound.contains("targetSymbol"))
-            targetSymbol = JSGSymbolTypes.PEGASUS.get().valueOf(compound.getInt("targetSymbol"));
-        slotsToMove = compound.getInt("slotsToMove");
-        currentSlot = compound.getInt("currentSlot");
+            targetSymbol = JSGSymbolTypes.PEGASUS.get().valueOf(compound.getIntOr("targetSymbol", 0));
+        slotsToMove = compound.getIntOr("slotsToMove", 0);
+        currentSlot = compound.getIntOr("currentSlot", 0);
     }
 
     @Override

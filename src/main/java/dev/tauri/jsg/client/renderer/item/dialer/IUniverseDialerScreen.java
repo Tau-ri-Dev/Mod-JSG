@@ -23,12 +23,12 @@ public interface IUniverseDialerScreen {
 
     static StargateAddressDynamic addrFromBytes(CompoundTag compound, String baseName) {
         if (compound == null || baseName == null) return null;
-        SymbolType<?> symbolType = SymbolType.byId(JSGMapping.rl(compound.getString(baseName + "_symbolType")));
+        SymbolType<?> symbolType = SymbolType.byId(JSGMapping.rl(compound.getStringOr(baseName + "_symbolType", "")));
         if (symbolType == null) return null;
         StargateAddressDynamic newAddress = new StargateAddressDynamic(symbolType);
-        int addressLength = compound.getByte(baseName + "_addressLength");
+        int addressLength = compound.getByteOr(baseName + "_addressLength", (byte) 0);
         for (int i = 0; i < addressLength; i++) {
-            int symbolId = compound.getByte(baseName + "_" + i);
+            int symbolId = compound.getByteOr(baseName + "_" + i, (byte) 0);
             newAddress.addSymbol(symbolType.valueOf(symbolId));
         }
         return newAddress;

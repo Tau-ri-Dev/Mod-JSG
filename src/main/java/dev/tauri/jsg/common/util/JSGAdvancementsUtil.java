@@ -6,7 +6,6 @@ import dev.tauri.jsgcore.common.advancement.JSGCriterion;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -40,7 +39,7 @@ public class JSGAdvancementsUtil {
 
     public static void tryTriggerRangedAdvancement(Level level, BlockPos pos, JSGCriterion advancement) {
         int radius = 25;
-        List<ServerPlayer> players = level.getNearbyEntities(ServerPlayer.class, TargetingConditions.forNonCombat(), null, new JSGAxisAlignedBB(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius, radius)));
+        List<ServerPlayer> players = level.getEntitiesOfClass(ServerPlayer.class, new JSGAxisAlignedBB(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius, radius)));
         for (ServerPlayer player : players) {
             advancement.trigger(player);
         }

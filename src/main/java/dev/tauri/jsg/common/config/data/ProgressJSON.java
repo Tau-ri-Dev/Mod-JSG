@@ -6,9 +6,9 @@ import dev.tauri.jsg.JSG;
 import dev.tauri.jsgcore.common.config.IJSONConfigEntry;
 import dev.tauri.jsgcore.common.config.json.AbstractJSONConfig;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import java.util.HashMap;
 
@@ -36,11 +36,11 @@ public class ProgressJSON extends AbstractJSONConfig<ProgressJSON.Entry> {
         }
     }
 
-    public static ResourceLocation getNextAct() {
+    public static Identifier getNextAct() {
         return JSGMapping.rl(get().nextActId);
     }
 
-    public static void setActs(ResourceLocation current, ResourceLocation next) {
+    public static void setActs(Identifier current, Identifier next) {
         var e = get();
         e.currentActId = current.toString();
         e.nextActId = next.toString();
@@ -64,13 +64,13 @@ public class ProgressJSON extends AbstractJSONConfig<ProgressJSON.Entry> {
         }
 
         public void toBytes(FriendlyByteBuf buf) {
-            buf.writeResourceLocation(JSGMapping.rl(currentActId));
-            buf.writeResourceLocation(JSGMapping.rl(nextActId));
+            buf.writeIdentifier(JSGMapping.rl(currentActId));
+            buf.writeIdentifier(JSGMapping.rl(nextActId));
         }
 
         public void fromBytes(FriendlyByteBuf buf) {
-            currentActId = buf.readResourceLocation().toString();
-            nextActId = buf.readResourceLocation().toString();
+            currentActId = buf.readIdentifier().toString();
+            nextActId = buf.readIdentifier().toString();
         }
     }
 }

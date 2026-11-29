@@ -1,8 +1,10 @@
 package dev.tauri.jsg.client.item.tooltip;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.power.PowerUtils;
+import dev.tauri.jsg.common.helpers.ItemEnergyHelper;
 import dev.tauri.jsg.common.item.tooltips.ServerStargateInventoryTooltip;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.texture.ITexture;
@@ -13,20 +15,20 @@ import dev.tauri.jsgcore.common.util.CurrentRegistries;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.JSGItemStackHandler;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.Optional;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
-    public static final ResourceLocation TEXTURE_LOCATION = JSGMapping.rl(JSG.MOD_ID, "textures/gui/container/stargate/itemstack.png");
+    public static final Identifier TEXTURE_LOCATION = JSGMapping.rl(JSG.MOD_ID, "textures/gui/container/stargate/itemstack.png");
     protected final ItemStack stack;
 
     public ClientStargateInventoryTooltip(ServerStargateInventoryTooltip serverTooltip) {
@@ -46,7 +48,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
+    public void renderImage(Font font, int x, int y, GuiGraphicsExtractor graphics) {
         if (!ItemNBT.hasTag(stack)) return;
         GuiHelper.currentStack = graphics.pose();
         var compound = ItemNBT.getOrCreateTag(stack);
@@ -54,17 +56,17 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
         var energyResult = new InventoryRenderEnergyResult(0, 0, 0);
         if (compound.contains("itemHandler")) {
             var handler = new JSGItemStackHandler(1);
-            handler.deserializeNBT(CurrentRegistries.getOrThrow(), compound.getCompound("itemHandler"));
+            handler.deserializeNBT(CurrentRegistries.getOrThrow(), compound.getCompoundOrEmpty("itemHandler"));
             energyResult = renderInventory(font, x, y, graphics, handler, compound);
             offsetY += 44;
         }
         var energyStorage = PowerUtils.getSmall(() -> {});
         if (compound.contains("stargateEnergyManager"))
-            energyStorage.deserializeNBT(compound.getCompound("stargateEnergyManager").getCompound("energyStorage"));
+            energyStorage.deserializeNBT(compound.getCompoundOrEmpty("stargateEnergyManager").getCompoundOrEmpty("energyStorage"));
         renderEnergyStorage(font, x, y + offsetY, graphics, energyResult, energyStorage);
     }
 
-    protected void renderEnergyStorage(Font font, int x, int y, GuiGraphics graphics, InventoryRenderEnergyResult inventoryRenderEnergyResult, SmallEnergyStorage energyStorage) {
+    protected void renderEnergyStorage(Font font, int x, int y, GuiGraphicsExtractor graphics, InventoryRenderEnergyResult inventoryRenderEnergyResult, SmallEnergyStorage energyStorage) {
         ITexture.bindTextureWithMc(TEXTURE_LOCATION);
         GuiHelper.drawModalRectWithCustomSizedTexture(x, y, 0, 44, 90, 7, 128, 128);
 
@@ -81,7 +83,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
         GuiHelper.drawGradientRect(graphics.pose(), x + 1, y + 1, x + 1 + width, y + 6, 0xffcc2828, 0xff731616);
     }
 
-    protected InventoryRenderEnergyResult renderInventory(Font font, int x, int y, GuiGraphics graphics, JSGItemStackHandler itemStackHandler, CompoundTag compound) {
+    protected InventoryRenderEnergyResult renderInventory(Font font, int x, int y, GuiGraphicsExtractor graphics, JSGItemStackHandler itemStackHandler, CompoundTag compound) {
         int capacitorsCount = 3;
         int maxCapacitors = 3;
         long additionalEnergy = 0;
@@ -90,7 +92,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
             try {
                 var config = new BEConfig(() -> {
                 }, StargateConfigOptions.Classic.HOLDER);
-                config.deserializeNBT(compound.getCompound("config"));
+                config.deserializeNBT(compound.getCompoundOrEmpty("config"));
                 var capsMaybe = config.getValue(StargateConfigOptions.Classic.MAX_CRYSTALS);
                 if (capsMaybe.isPresent())
                     maxCapacitors = capsMaybe.get();
@@ -115,7 +117,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
                 } else if (slot < 7) {
                     // capacitors
                     renderItemStack(item, x + 18 * (slot - 4), y + 22, graphics, font, slot);
-                    var energyCap = java.util.Optional.ofNullable(item.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM));
+                    var energyCap = Optional.ofNullable(ItemEnergyHelper.getStorage(item));
                     if (energyCap.isPresent() && energyCap.get() instanceof JSGEnergyStorage energyStorage) {
                         additionalEnergy += energyStorage.getTrueEnergyStored();
                         additionalCapacity += energyStorage.getTrueMaxEnergyStored();
@@ -134,7 +136,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
         return new InventoryRenderEnergyResult(additionalEnergy, additionalCapacity, 3 - capacitorsCount);
     }
 
-    protected void renderItemStack(ItemStack item, int x, int y, GuiGraphics graphics, Font font, int slot) {
+    protected void renderItemStack(ItemStack item, int x, int y, GuiGraphicsExtractor graphics, Font font, int slot) {
         graphics.renderItem(item, x + 1, y + 1, slot);
         graphics.renderItemDecorations(font, item, x + 1, y + 1);
     }

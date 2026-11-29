@@ -56,7 +56,7 @@ public class UniverseDialerActionPacketToServer extends JSGPacket {
             if (stack.getItem() == JSGItems.UNIVERSE_DIALER.get() && ItemNBT.hasTag(stack)) {
                 var compound = ItemNBT.getTag(stack);
                 if (compound != null) {
-                    var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getString(UniverseDialerItem.C_MODE))).orElse(UniverseDialerMode.getDefault());
+                    var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getStringOr(UniverseDialerItem.C_MODE, ""))).orElse(UniverseDialerMode.getDefault());
                     // ItemNBT tags are copies of the custom_data component - mutations must be written back
                     var modeTag = mode.getTag(compound);
 

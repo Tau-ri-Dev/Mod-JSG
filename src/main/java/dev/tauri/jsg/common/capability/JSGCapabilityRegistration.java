@@ -2,10 +2,8 @@ package dev.tauri.jsg.common.capability;
 
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.JSGApi;
-import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.stargate.Stargate;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
-import dev.tauri.jsg.common.blockentity.energy.ZPMHubBE;
 import dev.tauri.jsg.common.blockentity.jub.JUBCableBE;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractMemberBE;
@@ -30,25 +28,22 @@ public class JSGCapabilityRegistration {
         for (var holder : JSGApi.REGISTRY_HELPER.be().getEntries()) {
             BlockEntityType<?> type = holder.get();
 
-            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (be, side) -> {
-                if (be instanceof StargateAbstractBaseBE gate)
+            event.registerBlockEntity(Capabilities.Energy.BLOCK, type, (be, side) -> {
+                if (be instanceof StargateAbstractBaseBE<?, ?> gate)
                     return gate.getEnergyManager().getStorageForCaps();
                 if (be instanceof StargateAbstractMemberBE member
                         && member.getLevel() != null && member.getBasePos() != null
                         && member.getLevel().getBlockEntity(member.getBasePos()) instanceof Stargate<?> baseGate)
                     return baseGate.getEnergyManager().getStorageForCaps();
-                if (be instanceof ZPMHubBE hub)
-                    return hub.getEnergyStorage();
                 return null;
             });
 
-            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (be, side) -> {
-                if (be instanceof StargateClassicBaseBE gate) return gate.getInventoryHandler();
-                if (be instanceof ZPMHubBE hub) return hub.getItemHandler();
+            event.registerBlockEntity(Capabilities.Item.BLOCK, type, (be, side) -> {
+                if (be instanceof StargateClassicBaseBE<?> gate) return gate.getInventoryHandler();
                 return null;
             });
 
-            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (be, side) ->
+            event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (be, side) ->
                     be instanceof DHDAbstractBE dhd ? dhd.getExposedFluidHandler() : null);
 
             event.registerBlockEntity(JSGCapabilities.JUST_UNIVERSAL_BUS, type, (be, side) -> {
@@ -63,8 +58,8 @@ public class JSGCapabilityRegistration {
             JSGCore.ocWrapper.registerPeripheralBE(event, type);
         }
 
-        event.registerItem(Capabilities.FluidHandler.ITEM,
-                (stack, ctx) -> new DHDFluidHandlerItemStack(stack, JSGConfig.DialHomeDevice.fluidCapacity.get()),
+        event.registerItem(Capabilities.Fluid.ITEM,
+                (stack, access) -> DHDFluidHandlerItemStack.createResourceHandler(access),
                 JSGItems.DHD_NAQUADAH_TANK.get());
 
        /*..event.registerItem(Capabilities.EnergyStorage.ITEM,

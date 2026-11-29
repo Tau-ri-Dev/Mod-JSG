@@ -1,12 +1,12 @@
 package dev.tauri.jsg.datagen.custom;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import com.mojang.serialization.JsonOps;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.registry.JSGRegistries;
 import dev.tauri.jsg.common.config.stargate.StargateRIGConfig;
 import dev.tauri.jsg.common.stargate.rig.RIGWave;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -23,7 +23,7 @@ public class JSGRIGWavesProvider implements DataProvider {
     protected final PackOutput.PathProvider pathProvider;
 
     public JSGRIGWavesProvider(PackOutput pOutput) {
-        this.pathProvider = pOutput.createPathProvider(PackOutput.Target.DATA_PACK, CommonHooks.prefixNamespace(JSGRegistries.RIG_WAVES.location()));
+        this.pathProvider = pOutput.createPathProvider(PackOutput.Target.DATA_PACK, CommonHooks.prefixNamespace(JSGRegistries.RIG_WAVES.identifier()));
     }
 
     @Override

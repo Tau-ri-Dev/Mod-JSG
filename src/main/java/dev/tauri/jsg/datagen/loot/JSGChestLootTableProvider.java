@@ -41,7 +41,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         LootTable.Builder builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosCampfireChest.location())
+                .setRandomSequence(abydosCampfireChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(3.0F, 8.0F))
@@ -79,7 +79,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosCartoucheChest.location())
+                .setRandomSequence(abydosCartoucheChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(3.0F, 8.0F))
@@ -119,7 +119,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosDungeonChest.location())
+                .setRandomSequence(abydosDungeonChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 4.0F))
@@ -167,7 +167,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosCityChest.location())
+                .setRandomSequence(abydosCityChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 4.0F))
@@ -215,7 +215,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosEyeChest.location())
+                .setRandomSequence(abydosEyeChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 4.0F))
@@ -274,7 +274,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosTreasureRoomsPublicChest.location())
+                .setRandomSequence(abydosTreasureRoomsPublicChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 4.0F))
@@ -309,7 +309,7 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
 
         builder = LootTable.lootTable()
                 .setParamSet(LootContextParamSets.CHEST)
-                .setRandomSequence(abydosTreasureRoomsSecretChest.location())
+                .setRandomSequence(abydosTreasureRoomsSecretChest.identifier())
 
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 4.0F))

@@ -26,7 +26,7 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -34,9 +34,7 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2i;
@@ -50,9 +48,8 @@ import java.util.Optional;
 import static dev.tauri.jsgcore.client.screen.util.GuiHelper.*;
 import static dev.tauri.jsgcore.client.sound.JSGSoundHelperClient.playPositionedFlyBySound;
 
-@OnlyIn(Dist.CLIENT)
 public class GuiCustomMainMenu extends Screen {
-    public static GuiGraphics graphics;
+    public static GuiGraphicsExtractor graphics;
     public static PoseStack poseStack;
 
     public static final String WEBSITE = "https://justsgmod.eu/";
@@ -61,9 +58,9 @@ public class GuiCustomMainMenu extends Screen {
     public static final String GITHUB = "https://github.com/Tau-ri-Dev";
     public static final String JSG_RUNNING_TEXT = "Just Stargate Mod v" + JSG.MOD_VERSION.replaceAll(JSG.MC_VERSION + "-", "");
 
-    public static final ResourceLocation LOGO_TAURI = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/tauri_dev_logo.png");
+    public static final Identifier LOGO_TAURI = JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/tauri_dev_logo.png");
     public static final boolean IS_WINTER = TimeUtils.isWinter();
-    public static final ResourceLocation LOGO_JSG = IS_WINTER ? JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/jsg_logo_winter.png") : JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/jsg_logo.png");
+    public static final Identifier LOGO_JSG = IS_WINTER ? JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/jsg_logo_winter.png") : JSGMapping.rl(JSG.MOD_ID, "textures/gui/mainmenu/jsg_logo.png");
     public static final Vector2i JSG_LOGO_SIZE = (IS_WINTER ? new Vector2i(1581, 844) : new Vector2i(1586, 603));
     public static final long FIRST_TRANSITION_LENGTH = 15 * 20; // in relative ticks
     public static final int PADDING = 10;
@@ -193,7 +190,7 @@ public class GuiCustomMainMenu extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (checkMetricsConsent())
             return;
         GuiCustomMainMenu.graphics = graphics;

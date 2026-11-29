@@ -12,18 +12,17 @@ import dev.tauri.jsgcore.common.sound.JSGSoundHelper;
 import dev.tauri.jsgcore.common.util.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -40,7 +39,7 @@ public abstract class UniverseDialerMode {
     private static UniverseDialerMode lastMode;
     private static UniverseDialerMode firstMode;
 
-    public final ResourceLocation id;
+    public final Identifier id;
     public final String title;
     @Nullable
     public final TagKey<Block> matchBlocks;
@@ -49,11 +48,11 @@ public abstract class UniverseDialerMode {
     private UniverseDialerMode prev;
     private UniverseDialerMode next;
 
-    public UniverseDialerMode(ResourceLocation id, String title) {
+    public UniverseDialerMode(Identifier id, String title) {
         this(id, title, null, (a, b) -> false);
     }
 
-    public UniverseDialerMode(ResourceLocation id, String title, @Nullable TagKey<Block> matchBlocks, BiPredicate<Level, BlockPos> linkMatchTest) {
+    public UniverseDialerMode(Identifier id, String title, @Nullable TagKey<Block> matchBlocks, BiPredicate<Level, BlockPos> linkMatchTest) {
         this.id = id;
         this.title = title;
         this.matchBlocks = matchBlocks;
@@ -85,10 +84,10 @@ public abstract class UniverseDialerMode {
     public abstract IUniverseDialerScreen getScreen();
 
     @ParametersAreNonnullByDefault
-    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, int itemSlot, boolean isSelected) {
-        if (world.isClientSide) return;
+    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, @Nullable EquipmentSlot slot) {
+        if (world.isClientSide()) return;
         if (matchBlocks == null) return;
-        if (!isSelected) return;
+        if (slot != EquipmentSlot.MAINHAND) return;
         if (world.getGameTime() % 20 != 0) return;
 
         BlockPos pos = entity.blockPosition();
@@ -96,7 +95,7 @@ public abstract class UniverseDialerMode {
 
         // we have linked gate - check if still in range
         if (compound.contains(C_LINKED_POS)) {
-            BlockPos tilePos = BlockPos.of(compound.getLong(C_LINKED_POS));
+            BlockPos tilePos = BlockPos.of(compound.getLongOr(C_LINKED_POS, 0));
 
             if (!world.getBlockState(tilePos).is(this.matchBlocks) || tilePos.distSqr(pos) > reachSquared) {
                 compound.remove(C_LINKED_POS);
@@ -148,7 +147,7 @@ public abstract class UniverseDialerMode {
     public CompoundTag getTag(CompoundTag stackTag) {
         if (!stackTag.contains(id + UniverseDialerItem.C_MODE_TAG))
             stackTag.put(id + UniverseDialerItem.C_MODE_TAG, new CompoundTag());
-        return stackTag.getCompound(id + UniverseDialerItem.C_MODE_TAG);
+        return stackTag.getCompoundOrEmpty(id + UniverseDialerItem.C_MODE_TAG);
     }
 
     @Nonnull
@@ -161,13 +160,12 @@ public abstract class UniverseDialerMode {
         return this.prev;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public String localize() {
         return I18n.format(title);
     }
 
-    public static Optional<UniverseDialerMode> valueOf(ResourceLocation id) {
-        return Optional.ofNullable(JSGRegistries.R_UNIVERSE_DIALER_MODES.get().get(id));
+    public static Optional<UniverseDialerMode> valueOf(Identifier id) {
+        return Optional.ofNullable(JSGRegistries.R_UNIVERSE_DIALER_MODES.get().getValue(id));
     }
 
     public static UniverseDialerMode getDefault() {

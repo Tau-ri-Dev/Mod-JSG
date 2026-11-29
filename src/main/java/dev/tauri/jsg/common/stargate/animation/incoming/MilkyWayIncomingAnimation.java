@@ -51,7 +51,7 @@ public class MilkyWayIncomingAnimation extends IncomingAnimation<StargateAbstrac
     @Override
     public void deserializeNBT(CompoundTag compoundTag) {
         super.deserializeNBT(compoundTag);
-        shouldLockWhenStop = compoundTag.getBoolean("shouldLockWhenStop");
+        shouldLockWhenStop = compoundTag.getBooleanOr("shouldLockWhenStop", false);
     }
 
     @Override

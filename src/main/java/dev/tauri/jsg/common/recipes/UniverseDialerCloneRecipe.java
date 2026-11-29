@@ -8,27 +8,30 @@ import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsgcore.common.recipe.notebook.NotebookRecipeUtils;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.List;
 
 public class UniverseDialerCloneRecipe extends ShapelessRecipe {
-    public static final net.minecraft.resources.ResourceLocation ID = JSGMapping.rl(JSG.MOD_ID, "universe_dialer_clone");
+    public static final ResourceKey<Recipe<?>> ID = ResourceKey.create(Registries.RECIPE, JSGMapping.rl(JSG.MOD_ID, "universe_dialer_clone"));
 
     public UniverseDialerCloneRecipe() {
-        super("JSG", CraftingBookCategory.MISC,
-                DialerRecipeUtils.DIALER_OUT.copy(),
-                NonNullList.of(
-                        Ingredient.EMPTY,
-                        Ingredient.of(DialerRecipeUtils.DIALER1.copy()),
-                        Ingredient.of(DialerRecipeUtils.DIALER2.copy())
+        super(new CommonInfo(true), new CraftingBookInfo(CraftingBookCategory.MISC, "JSG"),
+                DialerRecipeUtils.DIALER_OUT,
+                List.of(
+                        Ingredient.of(DialerRecipeUtils.DIALER1.item().value()),
+                        Ingredient.of(DialerRecipeUtils.DIALER2.item().value())
                 )
         );
     }
@@ -54,7 +57,7 @@ public class UniverseDialerCloneRecipe extends ShapelessRecipe {
     @Override
     @NotNull
     @ParametersAreNonnullByDefault
-    public ItemStack assemble(net.minecraft.world.item.crafting.CraftingInput inv, net.minecraft.core.HolderLookup.Provider pRegistryAccess) {
+    public ItemStack assemble(net.minecraft.world.item.crafting.CraftingInput inv) {
         int outputCount = 0;
         var addressTagList = new ListTag();
 
@@ -64,7 +67,7 @@ public class UniverseDialerCloneRecipe extends ShapelessRecipe {
 
             if (item == JSGItems.UNIVERSE_DIALER.get()) {
                 var modeTag = JSGUniverseDialerModes.MEMORY.get().getTag(ItemNBT.getOrCreateTag(stack));
-                var addressTags = modeTag.getList(UDMemoryMode.C_ENTRIES, Tag.TAG_COMPOUND);
+                var addressTags = modeTag.getListOrEmpty(UDMemoryMode.C_ENTRIES);
 
                 for (var tag : addressTags) {
                     if (!NotebookRecipeUtils.tagListContains(addressTagList, (CompoundTag) tag)) {
@@ -84,23 +87,5 @@ public class UniverseDialerCloneRecipe extends ShapelessRecipe {
         ItemNBT.setTag(output, compound);
 
         return output;
-    }
-
-    @Override
-    @ParametersAreNonnullByDefault
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    @NotNull
-    public RecipeSerializer<?> getSerializer() {
-        return RecipeSerializer.SHAPELESS_RECIPE;
-    }
-
-    @Override
-    @NotNull
-    public RecipeType<?> getType() {
-        return RecipeType.CRAFTING;
     }
 }

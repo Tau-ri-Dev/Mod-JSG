@@ -3,7 +3,7 @@ package dev.tauri.jsg.common.config.stargate;
 import dev.tauri.jsg.common.registry.JSGVillagers;
 import dev.tauri.jsg.common.stargate.rig.RIGEntity;
 import dev.tauri.jsg.common.stargate.rig.RIGWave;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 

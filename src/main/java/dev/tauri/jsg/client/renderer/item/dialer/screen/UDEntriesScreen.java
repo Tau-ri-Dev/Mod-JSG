@@ -11,7 +11,6 @@ import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,13 +21,13 @@ public class UDEntriesScreen implements IUniverseDialerScreen {
     @ParametersAreNonnullByDefault
     public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
         int selectedEntry = compound.getByte(UDNearbyMode.C_SELECTED);
-        var entries = compound.getList(UDNearbyMode.C_ENTRIES, Tag.TAG_COMPOUND);
+        var entries = compound.getListOrEmpty(UDNearbyMode.C_ENTRIES);
 
         for (int offset = -1; offset <= 2; offset++) {
             int index = selectedEntry + offset;
             if (index < 0 || index >= entries.size()) continue;
             boolean active = offset == 0;
-            var entryCompound = entries.getCompound(index);
+            var entryCompound = entries.getCompoundOrEmpty(index);
 
             IUniverseDialerScreen.drawStringWithShadow(stack, bufferSource, -0.1f, -0.5f - 0.2f * offset, (index + 1) + ".", active, false);
 

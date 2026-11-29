@@ -4,6 +4,7 @@ import dev.tauri.jsg.api.registry.JSGSymbolUsages;
 import dev.tauri.jsg.api.stargate.StargateUpgrade;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisMode;
 import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
+import dev.tauri.jsg.common.helpers.ItemEnergyHelper;
 import dev.tauri.jsg.common.registry.JSGMenuTypes;
 import dev.tauri.jsg.common.registry.tags.JSGItemTags;
 import dev.tauri.jsgcore.client.screen.tab.OpenTabHolderInterface;
@@ -21,7 +22,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -147,7 +148,7 @@ public class StargateContainer extends JSGContainer implements OpenTabHolderInte
             )).toList();
 
             // Capacitors
-            if (stack.is(JSGItemTags.STARGATE_ENERGY_CRYSTALS) && (stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM) != null)) {
+            if (stack.is(JSGItemTags.STARGATE_ENERGY_CRYSTALS) && ItemEnergyHelper.getStorage(stack) != null) {
                 for (int i = 4; i < 7; i++) {
                     if (!getSlot(i).hasItem() && getSlot(i).mayPlace(stack)) {
                         ItemStack stack1 = stack.copy();
@@ -220,7 +221,7 @@ public class StargateContainer extends JSGContainer implements OpenTabHolderInte
 
     @Override
     @ParametersAreNonnullByDefault
-    public void clicked(int slotId, int dragType, ClickType clickTypeIn, Player player) {
+    public void clicked(int slotId, int dragType, ContainerInput clickTypeIn, Player player) {
         try {
             if (slotId >= 0 && slotId < slots.size() && !CreativeItemsChecker.canInteractWith(getSlot(slotId).getItem(), hasCreative))
                 return;

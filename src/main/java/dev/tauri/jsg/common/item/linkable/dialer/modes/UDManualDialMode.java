@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.item.linkable.dialer.modes;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
@@ -18,17 +19,18 @@ import dev.tauri.jsg.common.registry.JSGSoundEvents;
 import dev.tauri.jsg.common.registry.tags.JSGBlockTags;
 import dev.tauri.jsgcore.common.packet.PacketContext;
 import dev.tauri.jsgcore.common.sound.JSGSoundHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static dev.tauri.jsg.common.item.linkable.dialer.modes.UDNearbyMode.*;
@@ -51,11 +53,11 @@ public class UDManualDialMode extends UniverseDialerMode {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, int itemSlot, boolean isSelected) {
-        super.inventoryTick(stack, compound, world, entity, itemSlot, isSelected);
+    public void inventoryTick(ItemStack stack, CompoundTag compound, Level world, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, compound, world, entity, slot);
 
         if (!compound.contains(C_LINKED_POS)) return;
-        var linkedPos = BlockPos.of(compound.getLong(C_LINKED_POS));
+        var linkedPos = BlockPos.of(compound.getLongOr(C_LINKED_POS, 0));
         var gateTile = (StargateAbstractBaseBE<?, ?>) world.getBlockEntity(linkedPos);
         if (gateTile == null) return;
 
@@ -77,7 +79,7 @@ public class UDManualDialMode extends UniverseDialerMode {
         var player = ctx.getSender();
         if (player == null) return;
         if (action == UniverseDialerClientActionEnum.ADDRESS_CHANGE) {
-            int symbolOffset = compound.getInt(C_SELECTED_GLYPH);
+            int symbolOffset = compound.getIntOr(C_SELECTED_GLYPH, 0);
             if (packet.next)
                 symbolOffset--;
             else
@@ -89,14 +91,14 @@ public class UDManualDialMode extends UniverseDialerMode {
 
     @Override
     public boolean onUse(CompoundTag compound, ItemStack stack, Level world, Player player, InteractionHand hand, boolean shift) {
-        if (world.isClientSide) return false;
-        var addressTag = compound.getCompound(C_EDIT_ADDRESS);
+        if (world.isClientSide()) return false;
+        var addressTag = compound.getCompoundOrEmpty(C_EDIT_ADDRESS);
         var address = new StargateAddressDynamic(JSGSymbolTypes.UNIVERSE.get());
         address.deserializeNBT(addressTag);
 
         var serverPlayer = (ServerPlayer) player;
         if (shift) {
-            var linkedPos = BlockPos.of(compound.getLong(C_LINKED_POS));
+            var linkedPos = BlockPos.of(compound.getLongOr(C_LINKED_POS, 0));
             var linkedTe = world.getBlockEntity(linkedPos);
             if (!(linkedTe instanceof StargateUniverseBaseBE gateTile) || !gateTile.isMerged()) {
                 JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_ERROR, player.blockPosition());
@@ -105,14 +107,14 @@ public class UDManualDialMode extends UniverseDialerMode {
             switch (gateTile.getDialingManager().getStargateState()) {
                 case IDLE:
                     if (gateTile.getDialingManager().canAbortDialing() && gateTile.getDialingManager().abortDialingSequence()) {
-                        serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.aborting"), true);
+                        serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.aborting"));
                         JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_START_DIAL, player.blockPosition());
                         break;
                     }
                     address = address.addOriginIfMissingAndImmutable();
                     var fastDial = gateTile.getConfig().getValueOrDefault(StargateConfigOptions.Universe.FAST_DIALING);
                     gateTile.getDialingManager().dialAddress(address, false, false, fastDial ? EnumDialingType.FAST : EnumDialingType.REMOTE);
-                    serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.dial_start"), true);
+                    serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.dial_start"));
                     JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_START_DIAL, player.blockPosition());
                     break;
 
@@ -122,24 +124,24 @@ public class UDManualDialMode extends UniverseDialerMode {
                     break;
 
                 case ENGAGED:
-                    serverPlayer.displayClientMessage(Component.translatable("block.jsg.dhd.incoming_wormhole_warn"), true);
+                    serverPlayer.sendOverlayMessage(Component.translatable("block.jsg.dhd.incoming_wormhole_warn"));
                     JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_ERROR, player.blockPosition());
                     break;
 
                 default:
                     if (gateTile.getDialingManager().abortDialingSequence()) {
-                        serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.aborting"), true);
+                        serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.aborting"));
                         JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_START_DIAL, player.blockPosition());
                         break;
                     }
-                    serverPlayer.displayClientMessage(Component.translatable("item.jsg.universe_dialer.gate_busy"), true);
+                    serverPlayer.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.gate_busy"));
                     JSGSoundHelper.playSoundToPlayer(serverPlayer, JSGSoundEvents.UNIVERSE_DIALER_ERROR, player.blockPosition());
                     break;
             }
             return true;
         }
 
-        int symbolOffset = compound.getInt(C_SELECTED_GLYPH);
+        int symbolOffset = compound.getIntOr(C_SELECTED_GLYPH, 0);
         var symbolId = symbolOffset % SymbolUniverseEnum.values().length;
         while (symbolId < 0) {
             symbolId += SymbolUniverseEnum.values().length;

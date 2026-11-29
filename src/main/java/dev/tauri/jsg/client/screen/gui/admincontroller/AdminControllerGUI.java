@@ -1,6 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.Stargate;
 import dev.tauri.jsg.client.screen.gui.admincontroller.element.ACResponseBar;
@@ -16,16 +17,15 @@ import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,7 +38,7 @@ import static dev.tauri.jsgcore.client.screen.util.GuiHelper.drawModalRectWithCu
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class AdminControllerGUI extends Screen {
-    public static final ResourceLocation BACKGROUND_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/gui_admin_controller.png");
+    public static final Identifier BACKGROUND_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/gui_admin_controller.png");
 
     @NotNull
     public final Player player;
@@ -129,13 +129,13 @@ public class AdminControllerGUI extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void render(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         GuiHelper.currentStack = pGuiGraphics.pose();
         renderBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
-    public void renderBackground(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         super.renderBackground(graphics, pMouseX, pMouseY, pPartialTick);
         if (responseBar != null)
             responseBar.render(graphics, pMouseX, pMouseY, pPartialTick);

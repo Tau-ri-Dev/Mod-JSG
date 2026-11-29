@@ -3,6 +3,7 @@ package dev.tauri.jsg.common.item;
 import dev.tauri.jsgcore.common.item.JSGItem;
 import dev.tauri.jsgcore.common.registry.CoreTabs;
 import dev.tauri.jsgcore.common.util.ItemNBT;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,15 +20,15 @@ public class CartridgeItem extends JSGItem {
     }
 
     @Override
-    public @NotNull String getDescriptionId(ItemStack stack) {
+    public @NotNull Component getName(ItemStack stack) {
         if (ItemNBT.hasTag(stack)) {
             var tag = ItemNBT.getOrCreateTag(stack);
             if (tag.contains("inkStatus")) {
-                if (tag.getDouble("inkStatus") < inkPerPage) {
-                    return super.getDescriptionId(stack) + ".empty";
+                if (tag.getDoubleOr("inkStatus", 0) < inkPerPage) {
+                    return Component.translatable(getDescriptionId() + ".empty");
                 }
             }
         }
-        return super.getDescriptionId(stack);
+        return super.getName(stack);
     }
 }

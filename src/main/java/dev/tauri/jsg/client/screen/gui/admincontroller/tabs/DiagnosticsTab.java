@@ -14,7 +14,7 @@ import dev.tauri.jsgcore.common.power.JSGEnergyStorage;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -119,7 +119,7 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         var font = Minecraft.getInstance().font;
         var data = baseGUI.stargateData;
         if (data == null || stargate.isEmpty()) {
@@ -183,7 +183,7 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
             var lines = logs.get();
             GuiHelper.renderOutline(graphics, getX(), getY() - 2, getWidth() + 2, getHeight() + 4, 0xff9A9A9A, 1, true);
             graphics.fill(getX() + 1, getY() - 1, getX() + getWidth() + 1, getY() + getHeight() + 1, 0xff282828);

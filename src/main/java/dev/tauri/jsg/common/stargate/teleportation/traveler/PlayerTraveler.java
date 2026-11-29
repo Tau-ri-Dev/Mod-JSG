@@ -74,7 +74,7 @@ public class PlayerTraveler extends LivingTraveler<ServerPlayer> {
                     setMotion(getDestinationMotion());
                     newTraveler.accept(traveler);
                     if (vehicle != null && newTraveler instanceof PlayerTraveler playerTraveler)
-                        playerTraveler.get().startRiding(vehicle, true);
+                        playerTraveler.get().startRiding(vehicle, true, true);
                 }
         ).createTransition(get(), targetLevel)), StargateWormholeType.fromTileEntity(receivingGate), 5);
     }

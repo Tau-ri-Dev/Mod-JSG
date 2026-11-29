@@ -29,7 +29,7 @@ public class ACStargateEngageSymbolPacketToClient extends ACPacketToClient {
     @Override
     public void toBytes(FriendlyByteBuf buf) {
         stargate.toBytes(buf);
-        buf.writeResourceLocation(symbolInterface.getSymbolType().getId());
+        buf.writeIdentifier(symbolInterface.getSymbolType().getId());
         buf.writeInt(symbolInterface.getId());
         buf.writeInt(chevron.ordinal());
     }
@@ -37,7 +37,7 @@ public class ACStargateEngageSymbolPacketToClient extends ACPacketToClient {
     @Override
     public void fromBytes(FriendlyByteBuf buf) {
         stargate = new StargatePos(buf);
-        var symbolType = SymbolType.byId(buf.readResourceLocation());
+        var symbolType = SymbolType.byId(buf.readIdentifier());
         symbolInterface = symbolType.valueOf(buf.readInt());
         chevron = ChevronEnum.values()[buf.readInt()];
     }

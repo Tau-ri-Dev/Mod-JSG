@@ -7,7 +7,7 @@ import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -41,7 +41,7 @@ public class StargateWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void renderWidget(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (outlineWidth > 0) {
             pGuiGraphics.fill(getX() - outlineWidth - 1, getY() - outlineWidth - 1, getX() + getWidth() + outlineWidth * 2 + 1, getY() + getHeight() + outlineWidth * 2 + 1, 0xffBABABA);
         }
@@ -100,7 +100,7 @@ public class StargateWidget extends AbstractWidget {
         return false;
     }
 
-    public void renderStargate(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderStargate(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         var stargate = gateSupplier.get();
         if (stargate.isEmpty()) return;
         var gateTile = stargate.get();

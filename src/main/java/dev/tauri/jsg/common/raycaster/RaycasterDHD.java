@@ -55,7 +55,7 @@ public abstract class RaycasterDHD extends Raycaster {
             }
             if (!dhdTile.isAssembled(getDHDButtonsConsolePart()) && buttonId < 100) return false;
             var item = player.getItemInHand(hand);
-            var fluidCap = java.util.Optional.ofNullable(item.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM));
+            var fluidCap = java.util.Optional.ofNullable(item.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.ITEM, net.neoforged.neoforge.transfer.access.ItemAccess.forPlayerInteraction(player, hand)));
             if (item.getItem() instanceof IDHDPartItem dhdPart) {
                 if (dhdTile.isAssembled(dhdPart))
                     return false;
@@ -96,11 +96,11 @@ public abstract class RaycasterDHD extends Raycaster {
 
     @Override
     protected boolean buttonClicked(Level world, Player player, int buttonId, BlockPos pos, InteractionHand hand) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             var dhdTile = (DHDAbstractBE) world.getBlockEntity(pos);
             if (dhdTile != null) {
                 var item = player.getItemInHand(hand);
-                var fluidCap = java.util.Optional.ofNullable(item.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM));
+                var fluidCap = java.util.Optional.ofNullable(item.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.ITEM, net.neoforged.neoforge.transfer.access.ItemAccess.forPlayerInteraction(player, hand)));
                 if (item.getItem() instanceof IDHDPartItem part) {
                     if (!dhdTile.getAllParts().contains(part)) return false;
                     if (part.getRaycasterButtonID() == buttonId) {

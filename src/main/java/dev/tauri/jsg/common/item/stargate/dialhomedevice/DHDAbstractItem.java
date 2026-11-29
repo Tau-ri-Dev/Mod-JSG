@@ -8,27 +8,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
-import java.util.function.Consumer;
 
 public abstract class DHDAbstractItem extends JSGBlockItem {
     public DHDAbstractItem(Block block) {
         super(block, new Item.Properties(), List.of(CoreTabs.TAB_TRANSPORTATION));
     }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(createBEWLR());
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public abstract IClientItemExtensions createBEWLR();
 
     @Override
     @ParametersAreNonnullByDefault

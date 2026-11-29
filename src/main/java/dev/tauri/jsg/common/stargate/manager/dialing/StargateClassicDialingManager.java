@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisMode;
@@ -10,8 +12,6 @@ import dev.tauri.jsg.common.stargate.animation.spinning.ClassicSpinHelper;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 
@@ -77,7 +77,7 @@ public abstract class StargateClassicDialingManager<SG extends StargateClassicBa
     public void tick(Level level) {
         super.tick(level);
         getSpinHelper().tick(level);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (canDialNextFromBuffer && !addressBuffer.first().isEmpty() && level.getGameTime() % 10 == 0) {
             var symbol = addressBuffer.first().get(0);
             if (symbol == null) {
@@ -197,7 +197,7 @@ public abstract class StargateClassicDialingManager<SG extends StargateClassicBa
     public CompoundTag serializeNBT() {
         var compound = super.serializeNBT();
         compound.put("spinHelper", spinHelper.serializeNBT());
-        compound.putIntArray("addressBufferAddress", addressBuffer.first().stream().map(SymbolInterface::getId).toList());
+        compound.putIntArray("addressBufferAddress", addressBuffer.first().stream().mapToInt(SymbolInterface::getId).toArray());
         compound.putBoolean("addressBufferNoEnergy", addressBuffer.second().first());
         compound.putBoolean("addressBufferIgnoreMaxChevrons", addressBuffer.second().second());
         compound.putBoolean("addressBufferCanDialNext", canDialNextFromBuffer);
@@ -207,13 +207,13 @@ public abstract class StargateClassicDialingManager<SG extends StargateClassicBa
     @Override
     public void deserializeNBT(CompoundTag compound) {
         super.deserializeNBT(compound);
-        spinHelper.deserializeNBT(compound.getCompound("spinHelper"));
+        spinHelper.deserializeNBT(compound.getCompoundOrEmpty("spinHelper"));
         super.deserializeNBT(compound);
         var list = new ArrayList<SymbolInterface>();
-        for (var i : compound.getIntArray("addressBufferAddress")) {
+        for (var i : compound.getIntArray("addressBufferAddress").orElse(new int[0])) {
             list.add(stargate.getSymbolType().valueOf(i));
         }
-        addressBuffer = Pair.of(list, Pair.of(compound.getBoolean("addressBufferNoEnergy"), compound.getBoolean("addressBufferIgnoreMaxChevrons")));
-        canDialNextFromBuffer = compound.getBoolean("addressBufferCanDialNext");
+        addressBuffer = Pair.of(list, Pair.of(compound.getBooleanOr("addressBufferNoEnergy", false), compound.getBooleanOr("addressBufferIgnoreMaxChevrons", false)));
+        canDialNextFromBuffer = compound.getBooleanOr("addressBufferCanDialNext", false);
     }
 }

@@ -1,6 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.network.StargatePos;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddress;
@@ -16,8 +17,7 @@ import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -25,8 +25,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -93,7 +93,7 @@ public class NetworkTab extends AdminControllerTab {
         }
 
         public Component getTitle() {
-            return dimension.map(levelResourceKey -> Component.literal(levelResourceKey.location().toString())).orElseGet(() -> Component.translatable("gui.admincontroller.tab.network.dimension_select.all.name"));
+            return dimension.map(levelResourceKey -> Component.literal(levelResourceKey.identifier().toString())).orElseGet(() -> Component.translatable("gui.admincontroller.tab.network.dimension_select.all.name"));
         }
     }
 
@@ -154,7 +154,7 @@ public class NetworkTab extends AdminControllerTab {
             return !type.getId().toString().toLowerCase().contains(searchQuery.replaceFirst("type=", "")) && !type.name.toLowerCase().contains(searchQuery.replaceFirst("type=", ""));
         }
         if (name.toLowerCase().contains(searchQuery)) return false;
-        if (stargatePos.dimension.location().toString().toLowerCase().contains(searchQuery)) return false;
+        if (stargatePos.dimension.identifier().toString().toLowerCase().contains(searchQuery)) return false;
         if (pos.toShortString().toLowerCase().startsWith(searchQuery)) return false;
         if (type != null && type.getId().toString().toLowerCase().contains(searchQuery)) return false;
         return type != null && !type.name.toLowerCase().contains(searchQuery);
@@ -163,7 +163,7 @@ public class NetworkTab extends AdminControllerTab {
     public class AddressList extends SubScreen {
         public static final int ENTRY_HEIGHT = 16;
         public static final int ENTRY_PADDING = 2;
-        public static final ResourceLocation DIAL_DROPDOWN = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/dial_screen.png");
+        public static final Identifier DIAL_DROPDOWN = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/dial_screen.png");
 
         protected final HashMap<StargatePos, Pair<? extends EditBox, ? extends IconButtonWithScreen>> entries = new HashMap<>();
         protected final LinkedList<Map.Entry<StargatePos, Pair<? extends EditBox, ? extends IconButtonWithScreen>>> sortedEntries = new LinkedList<>();
@@ -194,7 +194,7 @@ public class NetworkTab extends AdminControllerTab {
                         Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.name").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.getName()),
                         Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.pos").withStyle(ChatFormatting.BOLD)).append(" ").append(posString),
                         Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.type").withStyle(ChatFormatting.BOLD)).append(" ").append(Optional.ofNullable(sgPos.getStargateType()).map(t -> t.name).orElse("UNKNOWN")).append(" ").append(Component.literal("(" + Optional.ofNullable(sgPos.getStargateType()).map(t -> t.getId().toString()).orElse("UNKNOWN") + ")").withStyle(ChatFormatting.DARK_GRAY)),
-                        Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.dimension").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.dimension.location().toString())
+                        Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.dimension").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.dimension.identifier().toString())
                 );
                 var nameBox = new BiCallbackEditBoxWithTooltip(NetworkTab.this.baseGUI.getMinecraft().font, nameFieldX, 0, nameFieldWidth, ENTRY_HEIGHT, Component.empty(), (val) -> {
                 }, (val) -> {
@@ -282,7 +282,7 @@ public class NetworkTab extends AdminControllerTab {
 
 
         public class DialOptionsScreen extends SubScreen {
-            public static final ResourceLocation ICONS = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/controller_mode.png");
+            public static final Identifier ICONS = JSGMapping.rl(JSG.MOD_ID, "textures/gui/admin_controller/controller_mode.png");
 
             protected final Map.Entry<StargatePos, Map<SymbolType<?>, StargateAddress>> gateEntry;
             protected final List<Button> buttons;
@@ -351,7 +351,7 @@ public class NetworkTab extends AdminControllerTab {
             }
 
             @Override
-            protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+            protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
                 var sgPos = entry.getKey();
                 this.isHovered =
                         ((pMouseX - currentX - NetworkMap.this.getX()) >= this.getX() &&
@@ -386,7 +386,7 @@ public class NetworkTab extends AdminControllerTab {
             }
 
             @Override
-            public boolean renderTooltips(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick, boolean otherRendered) {
+            public boolean renderTooltips(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick, boolean otherRendered) {
                 if (otherRendered) return false;
                 if (isHovered()) {
                     var sgPos = entry.getKey();
@@ -396,7 +396,7 @@ public class NetworkTab extends AdminControllerTab {
                             Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.pos").withStyle(ChatFormatting.BOLD)).append(" ").append(posString),
                             Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.type").withStyle(ChatFormatting.BOLD)).append(" ").append(Optional.ofNullable(sgPos.getStargateType()).map(t -> t.name).orElse("UNKNOWN")).append(" ").append(Component.literal("(" + Optional.ofNullable(sgPos.getStargateType()).map(t -> t.getId().toString()).orElse("UNKNOWN") + ")").withStyle(ChatFormatting.DARK_GRAY)),
                             //Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.type").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.getStargateType().name),
-                            Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.dimension").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.dimension.location().toString())
+                            Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.dimension").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.dimension.identifier().toString())
                     ), pMouseX, pMouseY);
                     return true;
                 }
@@ -404,7 +404,7 @@ public class NetworkTab extends AdminControllerTab {
             }
 
             @Override
-            public boolean renderForeground(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick, boolean otherRendered) {
+            public boolean renderForeground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick, boolean otherRendered) {
                 if (otherRendered) return false;
                 if ((isHoveredOrFocused() && NetworkMap.this.isMouseInside(pMouseX, pMouseY)) || isNameFieldFocused()) {
                     graphics.renderOutline(getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, 0xffffffff);
@@ -492,7 +492,7 @@ public class NetworkTab extends AdminControllerTab {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        public void renderBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
             graphics.pose().translate((currentX) + getX(), (currentY) + getY(), 0);
             graphics.fillGradient((int) (minXY * scale) - 50, (int) (minXY * scale) - 50, (int) (maxXY * scale) + 50, (int) (maxXY * scale) + 50, 0xc52D2D2D, 0xc51D1D1D);
             //graphics.renderOutline((int) (minXY * scale) - 25, (int) (minXY * scale) - 25, (int) (maxXY * scale) - (int) (minXY * scale) + 50, (int) (maxXY * scale) - (int) (minXY * scale) + 50, 0xc5000000);
@@ -509,7 +509,7 @@ public class NetworkTab extends AdminControllerTab {
 
                 float outsideFactor = (x != xOriginal || y != yOriginal) ? (float) (0.8f - (Math.min(1f, Math.sqrt((float) (x - xOriginal) * (float) (x - xOriginal) + (float) (y - yOriginal) * (float) (y - yOriginal)) / 10000f) * 0.7f)) : 1f;
                 RenderSystem.setShaderColor(1, 1, 1, outsideFactor);
-                graphics.blitSprite(ResourceLocation.withDefaultNamespace("pending_invite/reject"), (int) x, (int) y, 10, 10);
+                graphics.blitSprite(Identifier.withDefaultNamespace("pending_invite/reject"), (int) x, (int) y, 10, 10);
                 RenderSystem.setShaderColor(1, 1, 1, 1);
                 if (outsideFactor >= 1f)
                     graphics.drawCenteredString(NetworkTab.this.baseGUI.getMinecraft().font, Component.translatable("gui.admincontroller.tab.network.map.you_are_here"), (int) (p.position().x() * scale), (int) (p.position().z() * scale) - 3 + 2 + 7, 0xffffff);
@@ -549,7 +549,7 @@ public class NetworkTab extends AdminControllerTab {
             moveCenterTo(gate.gatePos.getX(), gate.gatePos.getZ(), false);
         }
 
-        protected void renderRaster(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        protected void renderRaster(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
             //graphics.fill(-5, -1, 5, 1, 0x445A97AE);
             //graphics.fill(-1, -5, 1, 5, 0x445A97AE);
             // TODO: Optimize to render only things visible - this is causing lags when there are gates far apart

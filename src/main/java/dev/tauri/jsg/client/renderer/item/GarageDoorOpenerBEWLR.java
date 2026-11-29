@@ -15,12 +15,9 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import static dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer.drawModalRectWithCustomSizedTexture;
 
-@OnlyIn(Dist.CLIENT)
 public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
 
     @Override
@@ -69,13 +66,13 @@ public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
         var compound = ItemNBT.getTag(itemStack);
         if (compound != null) {
             if (compound.contains("battery_percentage")) {
-                battery = compound.getDouble("battery_percentage");
+                battery = compound.getDoubleOr("battery_percentage", 0);
                 if (battery < 0) battery = 0;
                 if (battery > 1) battery = 1;
             }
             if (compound.contains("linked_gate_pos")) {
                 if (compound.contains("signal_strength")) {
-                    signal = compound.getDouble("signal_strength");
+                    signal = compound.getDoubleOr("signal_strength", 0);
                     if (signal < 0) signal = 0;
                     if (signal > 1) signal = 1;
                 }
@@ -117,7 +114,7 @@ public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
 
         var code = "";
         if (compound != null && compound.contains("entered_code"))
-            code = compound.getString("entered_code");
+            code = compound.getStringOr("entered_code", "");
 
         HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, 0, I18n.format("item.jsg.gdo.operator"), 0, true);
         HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, -0.4f, I18n.format("item.jsg.gdo.code") + " " + code, 0, false);

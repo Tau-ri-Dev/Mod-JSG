@@ -72,7 +72,7 @@ public class StargateOrlinMemberBlock extends StargateAbstractMemberBlock implem
             CompoundTag compound = ItemNBT.getTag(itemStack);
 
             if (compound != null && compound.contains("openCount")) {
-                components.add(Component.translatable("block.jsg.stargate_orlin_base_block.open_count", compound.getInt("openCount"), JSGConfig.Stargate.stargateOrlinMaxOpenCount.get()));
+                components.add(Component.translatable("block.jsg.stargate_orlin_base_block.open_count", compound.getIntOr("openCount", 0), JSGConfig.Stargate.stargateOrlinMaxOpenCount.get()));
             }
         }
         super.appendHoverText(itemStack, context, components, tooltipFlag);

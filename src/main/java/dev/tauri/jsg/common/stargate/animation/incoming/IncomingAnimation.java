@@ -2,13 +2,13 @@ package dev.tauri.jsg.common.stargate.animation.incoming;
 
 import dev.tauri.jsg.common.stargate.manager.dialing.StargateAbstractDialingManager;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 // holds instance of incoming animation on the server
-public class IncomingAnimation<D extends StargateAbstractDialingManager<?>> implements LegacyNBTSerializable, ITickable {
+public class IncomingAnimation<D extends StargateAbstractDialingManager<?>> implements INBTSerializable, ITickable {
     protected final D dialer;
     protected long started;
     protected int addressLength;
@@ -62,7 +62,7 @@ public class IncomingAnimation<D extends StargateAbstractDialingManager<?>> impl
 
     @Override
     public void tick(@NotNull Level level) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (finished) return;
         var ticks = level.getGameTime();
         if (lastRun < -1) {
@@ -96,10 +96,10 @@ public class IncomingAnimation<D extends StargateAbstractDialingManager<?>> impl
 
     @Override
     public void deserializeNBT(CompoundTag compoundTag) {
-        started = compoundTag.getLong("started");
-        lastRun = compoundTag.getInt("lastRun");
-        duration = compoundTag.getInt("duration");
-        finished = compoundTag.getBoolean("finished");
-        addressLength = compoundTag.getInt("addressLength");
+        started = compoundTag.getLongOr("started", 0);
+        lastRun = compoundTag.getIntOr("lastRun", 0);
+        duration = compoundTag.getIntOr("duration", 0);
+        finished = compoundTag.getBooleanOr("finished", false);
+        addressLength = compoundTag.getIntOr("addressLength", 0);
     }
 }

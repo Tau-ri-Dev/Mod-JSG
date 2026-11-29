@@ -7,7 +7,7 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 @JeiPlugin
@@ -19,7 +19,7 @@ public final class JEIIntegration implements IModPlugin {
     }
 
     @Override
-    public @NotNull ResourceLocation getPluginUid() {
+    public @NotNull Identifier getPluginUid() {
         return JSGMapping.rl(JSG.MOD_ID, "jei_plugin");
     }
 }

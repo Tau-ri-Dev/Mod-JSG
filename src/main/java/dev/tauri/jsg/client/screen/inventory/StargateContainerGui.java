@@ -10,6 +10,7 @@ import dev.tauri.jsg.api.stargate.StargateUpgrade;
 import dev.tauri.jsg.client.screen.element.TabIris;
 import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
 import dev.tauri.jsg.common.container.StargateContainer;
+import dev.tauri.jsg.common.helpers.ItemEnergyHelper;
 import dev.tauri.jsg.common.packet.JSGPacketHandler;
 import dev.tauri.jsg.common.packet.packets.stargate.SaveIrisCodeToServer;
 import dev.tauri.jsg.common.registry.JSGItems;
@@ -33,14 +34,13 @@ import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.common.util.I18n;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
@@ -50,9 +50,9 @@ import java.util.*;
 import static dev.tauri.jsgcore.client.screen.util.GuiHelper.*;
 
 public class StargateContainerGui extends TabbedContainerScreen<StargateContainer> {
-    public static final ResourceLocation BACKGROUND_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/container/stargate/gui.png");
-    public static final ResourceLocation IRIS_TAB_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/container/stargate/iris_tab.png");
-    public static final ResourceLocation GENERAL_TABS_TEXTURE = JSGMapping.rl(JSGCore.MOD_ID, "textures/gui/tabs_general.png");
+    public static final Identifier BACKGROUND_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/container/stargate/gui.png");
+    public static final Identifier IRIS_TAB_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/gui/container/stargate/iris_tab.png");
+    public static final Identifier GENERAL_TABS_TEXTURE = JSGMapping.rl(JSGCore.MOD_ID, "textures/gui/tabs_general.png");
     private final Map<SymbolType<?>, TabAddress> addressTabs = new LinkedHashMap<>();
     private TabIris irisTab;
     private TabConfig configTab;
@@ -171,7 +171,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(@NotNull GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
         RenderSystem.disableDepthTest();
         GuiHelper.currentStack = graphics.pose();
         if (irisTab.isVisible() && !irisTab.isOpen()) {
@@ -197,7 +197,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
         int energyBarMaxWidth = 156;
         int currentIndex = 3;
         for (int i = 4; i < 7; i++) {
-            Optional<IEnergyStorage> energyStorage = Optional.ofNullable(menu.getSlot(i).getItem().getCapability(Capabilities.EnergyStorage.ITEM));
+            Optional<IEnergyStorage> energyStorage = Optional.ofNullable(ItemEnergyHelper.getStorage(menu.getSlot(i).getItem()));
             if (energyStorage.isPresent())
                 continue;
             energyBarMaxWidth -= 39;
@@ -279,7 +279,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         RenderSystem.disableDepthTest();
         if (infoTab != null) {
             infoTab.clearStrings();
@@ -367,7 +367,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
         energyStoredInternally = energyStorageInternal.getTrueEnergyStored();
 
         for (int i = 4; i < 7; i++) {
-            Optional<IEnergyStorage> energyStorage = Optional.ofNullable(menu.getSlot(i).getItem().getCapability(Capabilities.EnergyStorage.ITEM));
+            Optional<IEnergyStorage> energyStorage = Optional.ofNullable(ItemEnergyHelper.getStorage(menu.getSlot(i).getItem()));
 
             if (energyStorage.isEmpty())
                 continue;
@@ -392,7 +392,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         RenderSystem.disableDepthTest();
         String caps = I18n.format("gui.stargate.energy_crystals");
         graphics.drawString(font, caps, this.imageWidth - 8 - font.width(caps), 16, 4210752, false);

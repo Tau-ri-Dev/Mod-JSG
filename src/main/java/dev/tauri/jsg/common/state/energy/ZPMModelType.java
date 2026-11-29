@@ -33,7 +33,7 @@ public enum ZPMModelType {
             return CREATIVE;
 
         var tag = ItemNBT.getTag(stack);
-        if (tag != null && tag.getBoolean("corrupted"))
+        if (tag != null && tag.getBooleanOr("corrupted", false))
             return EXPLOSIVE;
 
         return NORMAL;

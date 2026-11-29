@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -39,7 +38,7 @@ public class AbydosUpdateHandler {
                 if (proceed) {
                     var abydosDimFolder = Path.of(e.getLevelDirectory().path().toString(), "/dimensions/jsg/abydos/").toFile();
                     if (abydosDimFolder.exists() && abydosDimFolder.isDirectory()) {
-                        Minecraft.getInstance().forceSetScreen(new GenericMessageScreen(Component.literal("joinWorld.jsg.abydos_update.deleting_world")));
+                        Minecraft.getInstance().setScreenAndShow(new GenericMessageScreen(Component.literal("joinWorld.jsg.abydos_update.deleting_world")));
                         JSG.logger.warn("Deleting {}", abydosDimFolder.getAbsolutePath());
                         try {
                             FileUtils.deleteDirectory(abydosDimFolder);
@@ -51,20 +50,20 @@ public class AbydosUpdateHandler {
                     try {
                         JSG.logger.info("Rewriting {}", Path.of(e.getLevelDirectory().path().toString(), "/level.dat").toString());
                         var levelDat = NbtIo.readCompressed(Path.of(e.getLevelDirectory().path().toString(), "/level.dat"), net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-                        var data = levelDat.getCompound("Data");
-                        var wgs = data.getCompound("WorldGenSettings");
-                        var dims = wgs.getCompound("dimensions");
-                        dims.remove(JSGDimensions.ABYDOS.location().toString());
+                        var data = levelDat.getCompoundOrEmpty("Data");
+                        var wgs = data.getCompoundOrEmpty("WorldGenSettings");
+                        var dims = wgs.getCompoundOrEmpty("dimensions");
+                        dims.remove(JSGDimensions.ABYDOS.identifier().toString());
                         wgs.put("dimensions", dims);
                         data.put("WorldGenSettings", wgs);
                         levelDat.put("Data", data);
 
-                        var fml = levelDat.getCompound("fml");
-                        var lml = levelDat.getList("LoadingModList", Tag.TAG_COMPOUND);
+                        var fml = levelDat.getCompoundOrEmpty("fml");
+                        var lml = levelDat.getListOrEmpty("LoadingModList");
                         var newList = new ListTag();
                         for (var m : lml) {
-                            var id = ((CompoundTag) m).getString("ModId");
-                            var version = ((CompoundTag) m).getString("ModVersion");
+                            var id = ((CompoundTag) m).getStringOr("ModId", "");
+                            var version = ((CompoundTag) m).getStringOr("ModVersion", "");
                             var newCompound = new CompoundTag();
                             newCompound.putString("ModId", id);
                             newCompound.putString("ModVersion", version);
@@ -80,7 +79,7 @@ public class AbydosUpdateHandler {
                     }
                     e.markResolved(JSG.MOD_ID);
                 }
-                Minecraft.getInstance().forceSetScreen(new SelectWorldScreen(null));
+                Minecraft.getInstance().setScreenAndShow(new SelectWorldScreen(null));
         });
     }
 }

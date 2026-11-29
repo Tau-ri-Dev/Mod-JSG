@@ -4,13 +4,13 @@ import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.common.util.JSGColorUtil;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,14 +39,14 @@ public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
     }
 
     @Override
-    protected void renderGateAssembly(@NotNull GuiGraphics graphics, int mouseX, int mouseY, double ticks) {
+    protected void renderGateAssembly(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, double ticks) {
         int x = this.width / 2;
         int y = this.height / 2;
         renderChunks(graphics, progressListener, x, y - 20, 4, 0, mouseX, mouseY, true);
     }
 
     @Override
-    protected void renderProgress(@NotNull GuiGraphics graphics, int x, int y, int progressSize, int mouseX, int mouseY, double ticks) {
+    protected void renderProgress(@NotNull GuiGraphicsExtractor graphics, int x, int y, int progressSize, int mouseX, int mouseY, double ticks) {
         graphics.renderOutline(x, y, progressSize, 10, 0xffffffff);
 
         var loaderCoef = (ticks % 100) / 100.0;
@@ -73,7 +73,7 @@ public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
     });
 
     @SuppressWarnings("deprecation")
-    public void renderChunks(GuiGraphics graphics, StoringChunkProgressListener pProgressListener, int pX, int pY, int tileSize, int offset, int mouseX, int mouseY, boolean renderTooltip) {
+    public void renderChunks(GuiGraphicsExtractor graphics, StoringChunkProgressListener pProgressListener, int pX, int pY, int tileSize, int offset, int mouseX, int mouseY, boolean renderTooltip) {
         int i = tileSize + offset;
         int j = pProgressListener.getFullDiameter();
         int k = j * i - offset;

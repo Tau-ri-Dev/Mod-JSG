@@ -438,7 +438,7 @@ public class JSGLanguageProvider extends CoreLanguageProvider {
         add("gui.admincontroller.response.stargate.close.error.blocked_by_event", "Closing blocked by an error (Check logs)");
 
         //CONFIG
-        add("key.categories." + JSG.MOD_ID, "Just Stargate Mod");
+        add("key.category." + JSG.MOD_ID + "." + JSG.MOD_ID, "Just Stargate Mod");
         add("config." + JSG.MOD_ID + ".address_down", "Universe dialer address down");
         add("config." + JSG.MOD_ID + ".address_scroll", "Universe dialer address scroll");
         add("config." + JSG.MOD_ID + ".address_up", "Universe dialer address up");

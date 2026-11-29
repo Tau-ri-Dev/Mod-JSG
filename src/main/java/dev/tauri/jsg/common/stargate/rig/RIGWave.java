@@ -9,6 +9,7 @@ import dev.tauri.jsgcore.common.util.ParameterReplacer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
@@ -33,7 +34,7 @@ public class RIGWave implements IRIGWave {
             RIGEntity.CODEC.listOf().fieldOf("entities").forGetter((wave) -> wave.entities),
             Codec.BOOL.fieldOf("selectRandomMobs").forGetter((wave) -> wave.selectRandomMobs),
             Codec.DOUBLE.fieldOf("shouldOpenIrisChance").forGetter((wave) -> wave.shouldOpenIrisChance),
-            IntProvider.CODEC.optionalFieldOf("randomMobsCount").forGetter((wave) -> Optional.ofNullable(wave.randomMobsCount))
+            IntProviders.CODEC.optionalFieldOf("randomMobsCount").forGetter((wave) -> Optional.ofNullable(wave.randomMobsCount))
     ).apply(rigWaveInstance, RIGWave::new));
 
     public boolean isActive;

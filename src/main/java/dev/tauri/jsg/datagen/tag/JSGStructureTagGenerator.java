@@ -7,15 +7,13 @@ import dev.tauri.jsgcore.datagen.tag.CoreStructureTagGenerator;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.StructureTags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.concurrent.CompletableFuture;
 
 public class JSGStructureTagGenerator extends CoreStructureTagGenerator {
-    public JSGStructureTagGenerator(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(pOutput, pProvider, JSG.MOD_ID, existingFileHelper);
+    public JSGStructureTagGenerator(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider) {
+        super(pOutput, pProvider, JSG.MOD_ID);
     }
 
     @Override

@@ -8,32 +8,30 @@ import dev.tauri.jsgcore.JSGCore;
 import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.registry.helper.RegistryObjectWrapper;
 import dev.tauri.jsgcore.datagen.CoreBlockStateProvider;
+import dev.tauri.jsgcore.datagen.model.ConfiguredModel;
+import dev.tauri.jsgcore.datagen.model.ModelBuilder;
+import dev.tauri.jsgcore.datagen.model.ModelFile;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.List;
 import java.util.Map;
 
 public class JSGBlockStateProvider extends CoreBlockStateProvider {
-    public JSGBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
-        super(output, JSG.MOD_ID, exFileHelper);
+    public JSGBlockStateProvider(PackOutput output) {
+        super(output, JSG.MOD_ID);
     }
 
     @Override
     protected void registerStatesAndModels() {
 
         //SIMPLE BLOCKS
-        simpleBlock(JSGBlocks.IRIS_BLOCK.get(), models().getExistingFile(JSGMapping.rl("minecraft", "block/air")));
+        simpleBlock(JSGBlocks.IRIS_BLOCK.get(), new ModelFile(JSGMapping.rl("minecraft", "block/air")));
         itemModels().withExistingParent(JSGBlocks.IRIS_BLOCK.getId().getPath(), "item/generated").texture("layer0", JSGMapping.rl(JSG.MOD_ID, "block/wip"));
 
         createSimpleVanillaTextureBlock(JSGBlocks.ABYDOS_SAND, Blocks.SAND);
@@ -64,7 +62,7 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
     protected void createRotatableJsonModel(RegistryObjectWrapper<Block> blockObj) {
         var blockName = blockObj.getId().getPath();
         var blockLoc = JSGMapping.rl(JSG.MOD_ID, "block/" + blockName);
-        var blockModel = new ModelFile.UncheckedModelFile(blockLoc);
+        var blockModel = new ModelFile(blockLoc);
 
         var builder = getVariantBuilder(blockObj.get());
 
@@ -80,8 +78,8 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
         var blockName = blockObj.getId().getPath();
         var blockLoc = JSGMapping.rl(JSG.MOD_ID, "block/" + blockName + "_off");
         var blockLitLoc = JSGMapping.rl(JSG.MOD_ID, "block/" + blockName + "_on");
-        var blockModel = new ModelFile.UncheckedModelFile(blockLoc);
-        var blockLitModel = new ModelFile.UncheckedModelFile(blockLitLoc);
+        var blockModel = new ModelFile(blockLoc);
+        var blockLitModel = new ModelFile(blockLitLoc);
 
         var builder = getVariantBuilder(blockObj.get());
 
@@ -118,12 +116,12 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
         buildClassicStargateBlock(chevronBlock, chevronFront, sides);
     }
 
-    protected void buildClassicStargateBlock(RegistryObjectWrapper<? extends Block> blockObj, ResourceLocation frontTexture, ResourceLocation sidesTexture) {
+    protected void buildClassicStargateBlock(RegistryObjectWrapper<? extends Block> blockObj, Identifier frontTexture, Identifier sidesTexture) {
         var modID = blockObj.getId().getNamespace();
         var block = blockObj.get();
         var blockName = blockObj.getId().getPath();
 
-        BlockModelBuilder model = models().withExistingParent(blockName, "block/cube")
+        ModelBuilder model = models().withExistingParent(blockName, "block/cube")
                 .texture("particle", sidesTexture)
                 .texture("north", frontTexture)
                 .texture("south", sidesTexture)
@@ -132,7 +130,7 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
                 .texture("up", sidesTexture)
                 .texture("down", sidesTexture);
 
-        VariantBlockStateBuilder builder = getVariantBuilder(block);
+        var builder = getVariantBuilder(block);
 
         Map<Direction, Integer> yRotations = Map.of(
                 Direction.NORTH, 0,

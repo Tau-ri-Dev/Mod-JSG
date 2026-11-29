@@ -10,7 +10,7 @@ import dev.tauri.jsgcore.common.registry.CoreTabs;
 import dev.tauri.jsgcore.common.registry.helper.RegistryObjectWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +35,7 @@ public abstract class StargateMilkyWayMemberBlock extends StargateClassicMemberB
 
     @Override
     @ParametersAreNonnullByDefault
-    protected @NotNull ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected @NotNull InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         var be = level.getBlockEntity(pos);
         if (be instanceof StargateMemberBE memberBe) {
             var sg = memberBe.getBaseTile(level);
@@ -46,7 +46,7 @@ public abstract class StargateMilkyWayMemberBlock extends StargateClassicMemberB
                         var result = dm.updateManualDialingByHand(player, heldStack, hand);
                         //JSG.logger.info("Manual dialing update result: " + result.name());
                     }
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
             }
         }

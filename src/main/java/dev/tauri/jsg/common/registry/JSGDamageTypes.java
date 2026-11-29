@@ -19,6 +19,6 @@ public class JSGDamageTypes {
     }
 
     public static void hurtEntity(Entity e, ResourceKey<DamageType> source, float amount) {
-        e.hurt(new DamageSource(e.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(source), e), amount);
+        e.hurt(new DamageSource(e.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(source), e), amount);
     }
 }

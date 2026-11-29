@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import dev.tauri.jsgcore.common.blockentity.IBELogManager;
 import dev.tauri.jsgcore.common.util.CurrentRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -54,9 +56,9 @@ public class StargateLogManager implements IBELogManager {
     public void deserializeNBT(CompoundTag compound) {
         synchronized (logs) {
             logs.clear();
-            var size = compound.getInt("size");
+            var size = compound.getIntOr("size", 0);
             for (int i = 0; i < size; i++) {
-                logs.addLast(new LogLine(compound.getCompound("line" + i)));
+                logs.addLast(new LogLine(compound.getCompoundOrEmpty("line" + i)));
             }
             while (logs.size() > MAX_SIZE) {
                 logs.removeFirst();
@@ -124,15 +126,15 @@ public class StargateLogManager implements IBELogManager {
             var compound = new CompoundTag();
             compound.putLong("time", time);
             compound.putString("level", level.name());
-            compound.putString("component", Component.Serializer.toJson(component, CurrentRegistries.getOrThrow()));
+            compound.putString("component", ComponentSerialization.CODEC.encodeStart(CurrentRegistries.getOrThrow().createSerializationContext(JsonOps.INSTANCE), component).getOrThrow().toString());
             return compound;
         }
 
         @Override
         public void deserializeNBT(CompoundTag compound) {
-            time = compound.getLong("time");
-            level = Level.valueOf(compound.getString("level"));
-            component = Component.Serializer.fromJson(compound.getString("component"), CurrentRegistries.getOrThrow());
+            time = compound.getLongOr("time", 0);
+            level = Level.valueOf(compound.getStringOr("level", ""));
+            component = ComponentSerialization.CODEC.parse(CurrentRegistries.getOrThrow().createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(compound.getStringOr("component", ""))).getOrThrow();
         }
 
         @Override

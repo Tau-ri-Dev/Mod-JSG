@@ -4,7 +4,7 @@ import dev.tauri.jsg.api.stargate.traveler.IStargateTeleporter;
 import dev.tauri.jsg.api.stargate.traveler.IStargateTraveler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 
 import java.util.function.Consumer;
 
@@ -20,8 +20,8 @@ public class StargateTeleporter implements IStargateTeleporter {
     }
 
     @Override
-    public DimensionTransition createTransition(Entity entity, ServerLevel targetLevel) {
-        return new DimensionTransition(
+    public TeleportTransition createTransition(Entity entity, ServerLevel targetLevel) {
+        return new TeleportTransition(
                 targetLevel,
                 traveler.getDestinationPos(),
                 traveler.getDestinationMotion(),

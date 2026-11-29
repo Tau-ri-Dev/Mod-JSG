@@ -5,7 +5,7 @@ import dev.tauri.jsgcore.client.renderer.Activation;
 import dev.tauri.jsgcore.client.texture.ITextureLoader;
 import dev.tauri.jsgcore.common.entity.BiomeOverlayInstance;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -26,9 +26,9 @@ public class ChevronTextureList {
     public Map<ChevronEnum, Integer> CHEVRON_STATE_MAP = new HashMap<>(9);
     private final List<Activation<ChevronEnum>> activationList = new ArrayList<>();
 
-    private final Map<BiomeOverlayInstance, ResourceLocation> CHEVRON_RESOURCE_MAP = new HashMap<>();
-    private final Map<BiomeOverlayInstance, ResourceLocation> CHEVRON_LIGHT_RESOURCE_MAP = new HashMap<>();
-    private final Map<BiomeOverlayInstance, ResourceLocation> CHEVRON_LIGHT_RESOURCE_MAP_OFF = new HashMap<>();
+    private final Map<BiomeOverlayInstance, Identifier> CHEVRON_RESOURCE_MAP = new HashMap<>();
+    private final Map<BiomeOverlayInstance, Identifier> CHEVRON_LIGHT_RESOURCE_MAP = new HashMap<>();
+    private final Map<BiomeOverlayInstance, Identifier> CHEVRON_LIGHT_RESOURCE_MAP_OFF = new HashMap<>();
 
     public ChevronTextureList(ITextureLoader textureLoader, String chevronTextureBase) {
         for (BiomeOverlayInstance biomeOverlay : BiomeOverlayInstance.values()) {
@@ -59,7 +59,7 @@ public class ChevronTextureList {
         Activation.iterate(activationList, world.getGameTime(), partialTicks, (index, stage) -> CHEVRON_STATE_MAP.put(index, Math.round(stage)));
     }
 
-    public ResourceLocation get(BiomeOverlayInstance overlayEnum, ChevronEnum chevron, boolean onlyLight) {
+    public Identifier get(BiomeOverlayInstance overlayEnum, ChevronEnum chevron, boolean onlyLight) {
         if (onlyLight) {
             if (getState(chevron) < 1)
                 return CHEVRON_LIGHT_RESOURCE_MAP_OFF.get(overlayEnum);

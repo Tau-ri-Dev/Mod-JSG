@@ -25,9 +25,9 @@ import dev.tauri.jsgcore.JSGCore;
 import dev.tauri.jsgcore.LoggerWrapper;
 import dev.tauri.jsgcore.common.integration.Integrations;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -60,7 +60,7 @@ public class JSG implements JSGAddon {
 
     public static long memoryTotal = 0;
 
-    public static ResourceLocation rl(String path) {
+    public static Identifier rl(String path) {
         return JSGMapping.rl(JSG.MOD_ID, path);
     }
 
@@ -76,11 +76,11 @@ public class JSG implements JSGAddon {
         JSGApi.logger = logger;
         JSGApi.jsgModMainClass = this.getClass();
         JSGApi.SGNGetter = (level) -> level.getDataStorage().computeIfAbsent(
-                new net.minecraft.world.level.saveddata.SavedData.Factory<>(StargateNetwork::new, (tag, registries) -> {
+                StargateNetwork.createType(StargateNetwork::new, tag -> {
                     var sgn = new StargateNetwork();
                     sgn.load(tag);
                     return sgn;
-                }, null), StargateNetwork.DATA_NAME);
+                }));
         StargateTypesLoader.load();
         // ----------
 
@@ -95,7 +95,7 @@ public class JSG implements JSGAddon {
         JSG.logger.info("Mods directory: {}", JSGCore.modConfigDir.getAbsolutePath());
         JSG.logger.info("Loading JSG version {}", JSG.MOD_VERSION);
 
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             try {
                 var clazz = Class.forName("dev.tauri.jsg.JSGServer");
                 ModList.get().getModContainerById(getId()).ifPresentOrElse(jsgMod -> {
@@ -164,9 +164,9 @@ public class JSG implements JSGAddon {
 
     public static void shutDown() {
         JSG.logger.info("Good bye! Thank you for using Just Stargate Mod :)");
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             if (JSGConfig.C_GENERAL.builtSpec == null || !JSGConfig.C_GENERAL.builtSpec.isLoaded()) return;
-            if (!FMLEnvironment.production) return;
+            if (!FMLEnvironment.isProduction()) return;
             JSGConfig.General.mainMenuMusicVolume.set(GuiCustomMainMenu.musicVolume.doubleValue());
         }
     }

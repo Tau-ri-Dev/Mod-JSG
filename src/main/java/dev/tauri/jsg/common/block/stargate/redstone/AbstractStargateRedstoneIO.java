@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.redstone.Orientation;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -62,7 +63,7 @@ public abstract class AbstractStargateRedstoneIO extends JSGBlock implements ITa
         if (state == null) return null;
         if (pos == null) return null;
         var facing = state.getValue(JSGProperties.FACING_HORIZONTAL_PROPERTY).getOpposite();
-        var tile = level.getBlockEntity(pos.offset(facing.getNormal()));
+        var tile = level.getBlockEntity(pos.offset(facing.getUnitVec3i()));
         if (tile instanceof StargateClassicBaseBE<?> sg)
             return sg;
         if (tile instanceof StargateClassicMemberBE member && member.basePos != null && level.getBlockEntity(member.basePos) instanceof StargateClassicBaseBE<?> sg)
@@ -144,8 +145,8 @@ public abstract class AbstractStargateRedstoneIO extends JSGBlock implements ITa
 
     @Override
     @ParametersAreNonnullByDefault
-    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
-        super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, @Nullable Orientation pOrientation, boolean pIsMoving) {
+        super.neighborChanged(pState, pLevel, pPos, pBlock, pOrientation, pIsMoving);
         var gateTile = getGate(pLevel, pPos, pState);
         if (gateTile == null) return;
         var blockDirection = pState.getValue(JSGProperties.FACING_HORIZONTAL_PROPERTY);
@@ -153,7 +154,7 @@ public abstract class AbstractStargateRedstoneIO extends JSGBlock implements ITa
         for (var direction : Direction.values()) {
             var directionRotated = Direction.fromYRot(blockDirection.toYRot() + direction.toYRot());
             if (blockDirection.getAxis() == Direction.Axis.Z) directionRotated = directionRotated.getOpposite();
-            signals.put(direction.getAxis() == Direction.Axis.Y ? direction : directionRotated, pLevel.getSignal(pPos.offset(direction.getNormal()), direction));
+            signals.put(direction.getAxis() == Direction.Axis.Y ? direction : directionRotated, pLevel.getSignal(pPos.offset(direction.getUnitVec3i()), direction));
         }
         processInputSignal(pState, pLevel, pPos, pFromPos, signals, gateTile);
     }

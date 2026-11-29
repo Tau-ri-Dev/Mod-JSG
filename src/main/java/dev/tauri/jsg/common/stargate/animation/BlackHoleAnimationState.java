@@ -46,7 +46,7 @@ public class BlackHoleAnimationState extends AbstractBlackHoleAnimationState {
 
     public void tick(@NotNull Level level) {
         if (!isConnectedToBlackHole) return;
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (!stargate.getDialingManager().getStargateState().engaged() && !stargate.getDialingManager().getStargateState().unstable()) {
             setConnectedToBlackHole(false, false);
             return;
@@ -83,7 +83,7 @@ public class BlackHoleAnimationState extends AbstractBlackHoleAnimationState {
         var gateCenter = stargate.getGateCenterPos();
         var strength = getGravitationalFieldStrength();
         if (stargate instanceof StargateWithIris<?> irisCapable && irisCapable.getIrisManager().isIrisClosed()) {
-            if (irisCapable.getIrisManager().hasPhysicalIris() && strength >= 0.5f && level.random.nextFloat() < (strength - 0.5f)) {
+            if (irisCapable.getIrisManager().hasPhysicalIris() && strength >= 0.5f && level.getRandom().nextFloat() < (strength - 0.5f)) {
                 // TODO(Mine): Refactor to send proper event to CC when iris is damaged
                 irisCapable.getIrisManager().hitIris();
             }
@@ -125,13 +125,13 @@ public class BlackHoleAnimationState extends AbstractBlackHoleAnimationState {
 
     @ParametersAreNonnullByDefault
     protected void suckBlock(ServerLevel level, BlockPos pos, Vec3 forceVector) {
-        if (level.random.nextFloat() * 3f > forceVector.length()) return;
-        var forceScalar = Math.abs(forceVector.length() * 10f + (level.random.nextFloat() - level.random.nextFloat()) * 2f);
+        if (level.getRandom().nextFloat() * 3f > forceVector.length()) return;
+        var forceScalar = Math.abs(forceVector.length() * 10f + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 2f);
         var blockstate = level.getBlockState(pos);
         if (blockstate.isAir()) return;
         if (!JSGConfigUtil.canBlackHoleDestroyBlock(blockstate)) return;
         var strength = blockstate.getDestroySpeed(level, pos);
-        if ((strength * Math.min(1f, level.random.nextFloat() * 1.5f)) > forceScalar) return;
+        if ((strength * Math.min(1f, level.getRandom().nextFloat() * 1.5f)) > forceScalar) return;
         level.destroyBlock(pos, true);
     }
 
@@ -182,8 +182,8 @@ public class BlackHoleAnimationState extends AbstractBlackHoleAnimationState {
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        isConnectedToBlackHole = compound.getBoolean("isConnectedToBlackHole");
-        isConnectedToBlackHoleFrom = compound.getLong("isConnectedToBlackHoleFrom");
-        isSource = compound.getBoolean("isIncoming");
+        isConnectedToBlackHole = compound.getBooleanOr("isConnectedToBlackHole", false);
+        isConnectedToBlackHoleFrom = compound.getLongOr("isConnectedToBlackHoleFrom", 0);
+        isSource = compound.getBooleanOr("isIncoming", false);
     }
 }

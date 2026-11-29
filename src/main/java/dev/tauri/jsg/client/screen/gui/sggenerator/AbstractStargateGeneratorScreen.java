@@ -7,13 +7,11 @@ import dev.tauri.jsg.client.screen.gui.mainmenu.MainMenuGateRenderer;
 import dev.tauri.jsg.common.worldgen.generator.StargateDimensionStatusHolder;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.common.util.JSGColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -22,7 +20,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
-@OnlyIn(Dist.CLIENT)
 public abstract class AbstractStargateGeneratorScreen extends GenericMessageScreen {
     final Supplier<String> step;
     final Supplier<Component> message;
@@ -53,7 +50,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         var ticks = (System.currentTimeMillis() / 1000.0 * 20.0) - initTick;
         renderMenuBackground(graphics);
         graphics.pose().pushPose();
@@ -79,7 +76,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
         graphics.pose().popPose();
     }
 
-    protected void renderProgress(@NotNull GuiGraphics graphics, int x, int y, int progressSize, int mouseX, int mouseY, double ticks) {
+    protected void renderProgress(@NotNull GuiGraphicsExtractor graphics, int x, int y, int progressSize, int mouseX, int mouseY, double ticks) {
         graphics.renderOutline(x, y, progressSize, 10, 0xffffffff);
 
         var loaderCoef = (ticks % 100) / 100.0;
@@ -110,7 +107,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
                 }
                 graphics.fill(pX, pY, pXMax, pYMax, color);
                 if (hover) {
-                    graphics.renderTooltip(font, List.of(Component.literal(dim.location().toString()), stepStatus.status().getMessage()), Optional.empty(), mouseX, mouseY);
+                    graphics.renderTooltip(font, List.of(Component.literal(dim.identifier().toString()), stepStatus.status().getMessage()), Optional.empty(), mouseX, mouseY);
                 }
                 i.incrementAndGet();
             });
@@ -119,7 +116,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
 
     protected static final double ASSEMBLY_DURATION = 20 * 20;
 
-    protected void renderGateAssembly(@NotNull GuiGraphics graphics, int mouseX, int mouseY, double ticks) {
+    protected void renderGateAssembly(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, double ticks) {
         var x = (width / 4);
         var y = (height / 2);
         graphics.pose().pushPose();
@@ -181,7 +178,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
         graphics.pose().popPose();
     }
 
-    protected void drawPartTooltip(@NotNull GuiGraphics graphics, int stringX, int stringY, int partX, int partY, Component text, int color) {
+    protected void drawPartTooltip(@NotNull GuiGraphicsExtractor graphics, int stringX, int stringY, int partX, int partY, Component text, int color) {
         var underlinedY = (partY < stringY ? -3 : 10);
         if (partY > stringY && (partY - stringY) < 11) partY = stringY + 11;
 

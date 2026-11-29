@@ -15,10 +15,10 @@ import dev.tauri.jsgcore.common.util.math.MathFunctionImpl;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
@@ -49,8 +49,8 @@ public abstract class StargateClassicRenderer<S extends StargateClassicRendererS
 
             // emissive layer
             int chevronLight = (int) (state.getState() * 1.5f);
-            float maxLight = Math.max(combinedLight, LightTexture.pack(chevronLight, chevronLight));
-            renderChevron(chevron, state, (state.isLocked() ? maxLight / LightTexture.FULL_BRIGHT : 1f), true);
+            float maxLight = Math.max(combinedLight, LightCoordsUtil.pack(chevronLight, chevronLight));
+            renderChevron(chevron, state, (state.isLocked() ? maxLight / LightCoordsUtil.FULL_BRIGHT : 1f), true);
             stack.popPose();
         }
     }
@@ -58,7 +58,7 @@ public abstract class StargateClassicRenderer<S extends StargateClassicRendererS
     // ----------------------------------------------------------------------------------------
     // Iris rendering
 
-    protected static final ResourceLocation SHIELD_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/iris/shield.jpg");
+    protected static final Identifier SHIELD_TEXTURE = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/iris/shield.jpg");
 
     public static final int PHYSICAL_IRIS_ANIMATION_LENGTH = 65;
     public static final int SHIELD_IRIS_ANIMATION_LENGTH = 10;
@@ -128,7 +128,7 @@ public abstract class StargateClassicRenderer<S extends StargateClassicRendererS
                 translateIrisBlade();
                 var tiltCoef = (float) MathHelper.clampedLerp(0, 1f, (irisAnimationStage - 0.2f) / 0.8f);
                 rotateAround(stack, Axis.YP.rotationDegrees(-0.6f + ((irisImpactOffset / 3f) + getIrisBladeTilt()) * tiltCoef), irisPivot);
-                rotateAround(stack, Axis.ZP.rotationDegrees(irisAnimationStage * (getIrisCloseAngle() - irisImpactOffset * 1.5f * (level.random.nextFloat() * 0.7f + 0.3f))), irisPivot);
+                rotateAround(stack, Axis.ZP.rotationDegrees(irisAnimationStage * (getIrisCloseAngle() - irisImpactOffset * 1.5f * (level.getRandom().nextFloat() * 0.7f + 0.3f))), irisPivot);
                 getIrisModel().bindTexture().render(stack, source, combinedLight, OverlayTexture.NO_OVERLAY, false, irisColor.x, irisColor.y, irisColor.z, 1f, false);
                 stack.popPose();
             }

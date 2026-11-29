@@ -84,7 +84,7 @@ public class StargateAutoCloseManager extends AbstractStargateManager<Stargate<?
         if (compound == null)
             return;
 
-        secondsPassed = compound.getInt("secondsPassed");
-        playersPassed = compound.getInt("playersPassed");
+        secondsPassed = compound.getIntOr("secondsPassed", 0);
+        playersPassed = compound.getIntOr("playersPassed", 0);
     }
 }

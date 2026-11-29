@@ -1,6 +1,8 @@
 package dev.tauri.jsg.common.stargate.manager;
 
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.api.stargate.Stargate;
@@ -9,8 +11,6 @@ import dev.tauri.jsg.api.stargate.network.IStargateConnection;
 import dev.tauri.jsg.api.stargate.network.StargatePos;
 import dev.tauri.jsg.api.stargate.result.StargateConnectionStatus;
 import dev.tauri.jsg.common.stargate.manager.dialing.StargateAbstractDialingManager;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -174,13 +174,13 @@ public class StargateConnection implements IStargateConnection {
 
     // client only
     public void setStatusSince(long time) {
-        if (sourceGate.getStargateLevel() != null && !sourceGate.getStargateLevel().isClientSide) return;
+        if (sourceGate.getStargateLevel() != null && !sourceGate.getStargateLevel().isClientSide()) return;
         this.since = time;
     }
 
     // client only
     public void setStatusUnsafe(StargateConnectionStatus status) {
-        if (sourceGate.getStargateLevel() != null && !sourceGate.getStargateLevel().isClientSide) return;
+        if (sourceGate.getStargateLevel() != null && !sourceGate.getStargateLevel().isClientSide()) return;
         this.status = status;
     }
 
@@ -275,15 +275,15 @@ public class StargateConnection implements IStargateConnection {
     @Override
     public void deserializeNBT(CompoundTag compound) {
         targetGate = Optional.empty();
-        status = StargateConnectionStatus.values()[compound.getInt("status")];
-        since = compound.getLong("since");
-        initiating = compound.getBoolean("initiating");
-        isNox = compound.getBoolean("isNox");
-        noEnergy = compound.getBoolean("noEnergy");
-        isRIGConnection = compound.getBoolean("isRIGConnection");
-        wasFully = compound.getBoolean("wasFully");
+        status = StargateConnectionStatus.values()[compound.getIntOr("status", 0)];
+        since = compound.getLongOr("since", 0);
+        initiating = compound.getBooleanOr("initiating", false);
+        isNox = compound.getBooleanOr("isNox", false);
+        noEnergy = compound.getBooleanOr("noEnergy", false);
+        isRIGConnection = compound.getBooleanOr("isRIGConnection", false);
+        wasFully = compound.getBooleanOr("wasFully", false);
         if (compound.contains("target"))
-            targetGate = Optional.of(new StargatePos(compound.getCompound("target")));
+            targetGate = Optional.of(new StargatePos(compound.getCompoundOrEmpty("target")));
 
         if (!isRIGConnection && targetGate.isEmpty() && status != StargateConnectionStatus.NONE && status != StargateConnectionStatus.CLOSING) {
             JSG.logger.error("Target gate is null while connection is not NONE, this is a bug! Correcting...");
@@ -321,7 +321,7 @@ public class StargateConnection implements IStargateConnection {
 
     @Override
     public void tick(@NotNull Level level) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         runWatchDog((ServerLevel) level);
     }
 

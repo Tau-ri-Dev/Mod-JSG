@@ -82,7 +82,7 @@ public class MastadgeEntity extends Camel {
     @Override
     @ParametersAreNonnullByDefault
     public MastadgeEntity getBreedOffspring(ServerLevel pLevel, AgeableMob pOtherParent) {
-        return JSGEntities.MASTADGE.get().create(pLevel);
+        return JSGEntities.MASTADGE.get().create(pLevel, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class MastadgeEntity extends Camel {
         return super.checkSpawnObstruction(level);
     }
 
-    public static boolean checkSpawnRules(EntityType<?> pAnimal, LevelAccessor pLevel, MobSpawnType pSpawnType, BlockPos pPos, RandomSource pRandom) {
+    public static boolean checkSpawnRules(EntityType<?> pAnimal, LevelAccessor pLevel, EntitySpawnReason pSpawnType, BlockPos pPos, RandomSource pRandom) {
         return pLevel.getBlockState(pPos.below()).is(JSGBlockTags.MASTADGE_SPAWNABLE_ON) && isBrightEnoughToSpawn(pLevel, pPos);
     }
 }

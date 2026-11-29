@@ -1,22 +1,19 @@
 package dev.tauri.jsg.common.entity.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.tauri.jsg.common.entity.animal.MastadgeEntity;
 import dev.tauri.jsg.common.entity.animations.MastadgeAnimations;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.CamelRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MastadgeModel<T extends Entity> extends HierarchicalModel<T> {
+public class MastadgeModel extends EntityModel<CamelRenderState> {
     private final ModelPart mastadge;
     private final ModelPart legs;
     private final ModelPart front_legs;
@@ -35,7 +32,14 @@ public class MastadgeModel<T extends Entity> extends HierarchicalModel<T> {
     private final List<ModelPart> saddleParts = new ArrayList<>();
     private final List<ModelPart> ridingParts = new ArrayList<>();
 
+    private final KeyframeAnimation walkAnimation;
+    private final KeyframeAnimation sitAnimation;
+    private final KeyframeAnimation sitUpAnimation;
+    private final KeyframeAnimation idleAnimation;
+    private final KeyframeAnimation eatAnimation;
+
     public MastadgeModel(ModelPart root) {
+        super(root.getChild("model"));
         this.mastadge = root.getChild("model");
         this.legs = mastadge.getChild("legs");
         this.front_legs = legs.getChild("front_legs");
@@ -55,6 +59,12 @@ public class MastadgeModel<T extends Entity> extends HierarchicalModel<T> {
         this.ridingParts.add(head.getChild("acces_r1"));
         this.ridingParts.add(head.getChild("acces_r2"));
         this.ridingParts.add(head.getChild("acces_r3"));
+
+        this.walkAnimation = MastadgeAnimations.WALK.bake(mastadge);
+        this.sitAnimation = MastadgeAnimations.SIT.bake(mastadge);
+        this.sitUpAnimation = MastadgeAnimations.SIT_UP.bake(mastadge);
+        this.idleAnimation = MastadgeAnimations.IDLE.bake(mastadge);
+        this.eatAnimation = MastadgeAnimations.EAT.bake(mastadge);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -117,11 +127,10 @@ public class MastadgeModel<T extends Entity> extends HierarchicalModel<T> {
 
     @Override
     @ParametersAreNonnullByDefault
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        var pEntity = (MastadgeEntity) entity;
-
-        boolean isSaddled = pEntity.isSaddled();
-        boolean isRidden = pEntity.isVehicle();
+    public void setupAnim(CamelRenderState state) {
+        super.setupAnim(state);
+        boolean isSaddled = !state.saddle.isEmpty();
+        boolean isRidden = state.isRidden;
 
         for (ModelPart s : this.saddleParts) {
             s.visible = isSaddled;
@@ -131,14 +140,13 @@ public class MastadgeModel<T extends Entity> extends HierarchicalModel<T> {
             r.visible = isRidden && isSaddled;
         }
 
-        this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.applyHeadRotation(netHeadYaw, headPitch, ageInTicks);
+        this.applyHeadRotation(state.yRot, state.xRot, state.ageInTicks);
 
-        this.animateWalk(MastadgeAnimations.WALK, limbSwing, limbSwingAmount, 2f, 2.5f);
-        this.animate(pEntity.sitPoseAnimationState, MastadgeAnimations.SIT, ageInTicks, 1.0F);
-        this.animate(pEntity.sitUpAnimationState, MastadgeAnimations.SIT_UP, ageInTicks, 1.0F);
-        this.animate(pEntity.idleAnimationState, MastadgeAnimations.IDLE, ageInTicks, 1.0F);
-        this.animate(pEntity.dashAnimationState, MastadgeAnimations.EAT, ageInTicks, 1.0F);
+        this.walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+        this.sitAnimation.apply(state.sitPoseAnimationState, state.ageInTicks);
+        this.sitUpAnimation.apply(state.sitUpAnimationState, state.ageInTicks);
+        this.idleAnimation.apply(state.idleAnimationState, state.ageInTicks);
+        this.eatAnimation.apply(state.dashAnimationState, state.ageInTicks);
     }
 
     private void applyHeadRotation(float pNetHeadYaw, float pHeadPitch, float pAgeInTicks) {
@@ -147,16 +155,5 @@ public class MastadgeModel<T extends Entity> extends HierarchicalModel<T> {
 
         this.head.yRot = pNetHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = pHeadPitch * ((float) Math.PI / 180F);
-    }
-
-    @Override
-    @ParametersAreNonnullByDefault
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        mastadge.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
-
-    @Override
-    public @NotNull ModelPart root() {
-        return mastadge;
     }
 }

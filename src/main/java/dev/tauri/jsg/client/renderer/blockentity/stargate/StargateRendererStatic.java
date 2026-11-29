@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -151,9 +151,9 @@ public class StargateRendererStatic {
                     float yTex = -0.5f;
 
                     if (coloredBackground)
-                        b.addVertex(matrix, 0, 0, 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                        b.addVertex(matrix, 0, 0, 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                     else
-                        b.addVertex(matrix, 0, 0, 0).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                        b.addVertex(matrix, 0, 0, 0).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                     int index;
                     for (int i = SECTIONS; i >= 0; i--) {
                         if (i == SECTIONS)
@@ -171,9 +171,9 @@ public class StargateRendererStatic {
                         yTex = -ty.get(index);
 
                         if (coloredBackground)
-                            b.addVertex(matrix, x.get(index), y.get(index), getOffset(index, tick * mul, mul, 0)).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                            b.addVertex(matrix, x.get(index), y.get(index), getOffset(index, tick * mul, mul, 0)).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                         else
-                            b.addVertex(matrix, x.get(index), y.get(index), getOffset(index, tick * mul, mul, 0)).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
+                            b.addVertex(matrix, x.get(index), y.get(index), getOffset(index, tick * mul, mul, 0)).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
                     }
 
                     com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
@@ -194,7 +194,7 @@ public class StargateRendererStatic {
                 float xTex = 0.5f;
                 float yTex = -0.5f;
 
-                b.addVertex(matrix, 0, 0, 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                b.addVertex(matrix, 0, 0, 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
 
                 int index;
                 for (int i = SECTIONS; i >= 0; i--) {
@@ -206,7 +206,7 @@ public class StargateRendererStatic {
                     xTex = tx.get(index);
                     yTex = -ty.get(index);
 
-                    b.addVertex(matrix, x.get(index), y.get(index), 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    b.addVertex(matrix, x.get(index), y.get(index), 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                 }
 
                 com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
@@ -302,7 +302,7 @@ public class StargateRendererStatic {
             for (int k = 0; k < 2; k++) {
                 final boolean coloredBackground = (k == 0);
                 final float a = (alpha != null ? alpha : 1f) * (coloredBackground ? (c.getAlpha() / 255f) : 1f);
-                EmissiveRenderer.renderWithLightOverlay(currentStack, LightTexture.FULL_BRIGHT, !coloredBackground, () -> {
+                EmissiveRenderer.renderWithLightOverlay(currentStack, LightCoordsUtil.FULL_BRIGHT, !coloredBackground, () -> {
                 }, () -> {
                     Tesselator t = Tesselator.getInstance();
                     Matrix4f matrix = currentStack.last().pose();
@@ -335,9 +335,9 @@ public class StargateRendererStatic {
                         float yTex = -ty.get(index);
 
                         if (coloredBackground)
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                         else
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
 
 
                         index = index + SECTIONS;
@@ -349,9 +349,9 @@ public class StargateRendererStatic {
                         else z = getOffset(index + SECTIONS * quadStripIndex, tick * mul, mul, quadStripIndex + 1);
 
                         if (coloredBackground)
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                         else
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
                     }
 
                     com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
@@ -372,7 +372,7 @@ public class StargateRendererStatic {
             for (int k = 0; k < 2; k++) {
                 final boolean coloredBackground = (k == 0);
                 final float a = (alpha != null ? alpha : 1f) * (coloredBackground ? (c.getAlpha() / 255f) : 1f);
-                EmissiveRenderer.renderWithLightOverlay(currentStack, LightTexture.FULL_BRIGHT, !coloredBackground, () -> {
+                EmissiveRenderer.renderWithLightOverlay(currentStack, LightCoordsUtil.FULL_BRIGHT, !coloredBackground, () -> {
                 }, () -> {
                     Tesselator t = Tesselator.getInstance();
                     Matrix4f matrix = currentStack.last().pose();
@@ -397,9 +397,9 @@ public class StargateRendererStatic {
                         float yTex = -ty.get(index);
 
                         if (coloredBackground)
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                         else
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
 
 
                         index = index + SECTIONS;
@@ -410,9 +410,9 @@ public class StargateRendererStatic {
                         z = z5;
 
                         if (coloredBackground)
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                         else
-                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
+                            b.addVertex(matrix, x.get(index), y.get(index), z).setColor((innerC.getRed() / 255f), (innerC.getGreen() / 255f), (innerC.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(currentStack.last(), cache.x, cache.y, cache.z);
                     }
 
                     com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
@@ -424,7 +424,7 @@ public class StargateRendererStatic {
             var c = new Color(color, true);
 
             final float a = (alpha != null ? alpha : 1f) * (c.getAlpha() / 255f);
-            EmissiveRenderer.renderWithLightOverlay(currentStack, LightTexture.FULL_BRIGHT, true, () -> {
+            EmissiveRenderer.renderWithLightOverlay(currentStack, LightCoordsUtil.FULL_BRIGHT, true, () -> {
             }, () -> {
                 Tesselator t = Tesselator.getInstance();
                 Matrix4f matrix = currentStack.last().pose();
@@ -441,14 +441,14 @@ public class StargateRendererStatic {
                     float xTex = tx.get(index);
                     float yTex = -ty.get(index);
 
-                    b.addVertex(matrix, x.get(index), y.get(index), 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    b.addVertex(matrix, x.get(index), y.get(index), 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
 
                     index = index + SECTIONS;
 
                     xTex = tx.get(index);
                     yTex = -ty.get(index);
 
-                    b.addVertex(matrix, x.get(index), y.get(index), 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    b.addVertex(matrix, x.get(index), y.get(index), 0).setColor((c.getRed() / 255f), (c.getGreen() / 255f), (c.getBlue() / 255f), a).setUv(xTex, yTex).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
                 }
                 com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
             });

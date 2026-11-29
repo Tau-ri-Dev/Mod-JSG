@@ -8,11 +8,12 @@ import dev.tauri.jsgcore.common.blockentity.CamouflageBE;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
 import dev.tauri.jsgcore.common.packet.TargetPoint;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -76,16 +77,15 @@ public abstract class StargateAbstractMemberBE extends CamouflageBE implements I
      *         NBT DATA SAVING
      * -----------------------------------
      */
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        if (compound.contains("basePos"))
-            basePos = BlockPos.of(compound.getLong("basePos"));
-        super.loadAdditional(compound, registries);
+    protected void loadAdditional(ValueInput compound) {
+        compound.getLong("basePos").ifPresent(value -> basePos = BlockPos.of(value));
+        super.loadAdditional(compound);
     }
 
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+    public void saveAdditional(ValueOutput compound) {
         if (basePos != null)
             compound.putLong("basePos", basePos.asLong());
-        super.saveAdditional(compound, registries);
+        super.saveAdditional(compound);
     }
 
     @Override

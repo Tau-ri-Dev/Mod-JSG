@@ -13,7 +13,7 @@ import dev.tauri.jsgcore.common.entity.StateType;
 import dev.tauri.jsgcore.common.packet.TargetPoint;
 import dev.tauri.jsgcore.common.registry.CoreStateTypes;
 import dev.tauri.jsgcore.common.state.BiomeOverrideState;
-import dev.tauri.jsgcore.common.util.CurrentRegistries;
+import dev.tauri.jsgcore.common.util.ItemNBT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -164,7 +164,7 @@ public abstract class DHDAbstractStateManager<DHD extends DHDAbstractBE, S exten
     @Override
     public void tick(@NotNull Level level) {
         getButtonsState().tick(level);
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (getRendererStateClient() == null) {
                 requestState(CoreStateTypes.RENDERER_STATE.get());
             }
@@ -190,7 +190,7 @@ public abstract class DHDAbstractStateManager<DHD extends DHDAbstractBE, S exten
             var isAssembled = isDHDPartAssembled(part);
             partCompound.putBoolean("assembled", isAssembled);
             if (isAssembled)
-                partCompound.put("itemStack", assembledParts.get(part).save(CurrentRegistries.getOrThrow()));
+                partCompound.put("itemStack", ItemNBT.saveStack(assembledParts.get(part)));
             compound.put(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())).toString(), partCompound);
         });
         return compound;
@@ -202,10 +202,10 @@ public abstract class DHDAbstractStateManager<DHD extends DHDAbstractBE, S exten
             if (compound == null) compound = new CompoundTag();
             @NotNull var finalCompound = compound;
             dhd.getAllParts().forEach(part -> {
-                var partNBT = finalCompound.getCompound(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())).toString());
-                var isAssembled = (partNBT.isEmpty() || partNBT.getBoolean("assembled"));
+                var partNBT = finalCompound.getCompoundOrEmpty(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())).toString());
+                var isAssembled = (partNBT.isEmpty() || partNBT.getBooleanOr("assembled", false));
                 if (isAssembled) {
-                    assembledParts.put(part, (partNBT.isEmpty() ? new ItemStack(part.self()) : ItemStack.parseOptional(CurrentRegistries.getOrThrow(), partNBT.getCompound("itemStack"))));
+                    assembledParts.put(part, (partNBT.isEmpty() ? new ItemStack(part.self()) : ItemNBT.stackOf(partNBT.getCompoundOrEmpty("itemStack"))));
                 }
             });
         }
@@ -225,7 +225,7 @@ public abstract class DHDAbstractStateManager<DHD extends DHDAbstractBE, S exten
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        buttonsState.deserializeNBT(compound.getCompound("buttonsState"));
-        deserializeAssemblyFromNBT(compound.contains("parts") ? compound.getCompound("parts") : null);
+        buttonsState.deserializeNBT(compound.getCompoundOrEmpty("buttonsState"));
+        deserializeAssemblyFromNBT(compound.contains("parts") ? compound.getCompoundOrEmpty("parts") : null);
     }
 }

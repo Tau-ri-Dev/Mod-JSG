@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
@@ -23,8 +25,6 @@ import dev.tauri.jsgcore.common.chunkloader.ChunkManager;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -208,26 +208,26 @@ public class StargateUniverseDialingManager extends StargateClassicDialingManage
     @Override
     public void executeTask(ScheduledTaskType scheduledTask, CompoundTag customData) {
         if (scheduledTask == JSGScheduledTaskTypes.BEGIN_SPIN.get()) {
-            if (customData.getBoolean("freely")) {
+            if (customData.getBooleanOr("freely", false)) {
                 getSpinHelper().rotateFreely(EnumSpinDirection.random(new Random()));
             }
             if (customData.contains("litAfterSpin")) {
-                lightUpSymbol(stargate.getSymbolType().valueOf(customData.getInt("litAfterSpin")));
+                lightUpSymbol(stargate.getSymbolType().valueOf(customData.getIntOr("litAfterSpin", 0)));
                 getSpinHelper().rotateFreely(EnumSpinDirection.random(new Random()));
                 if (customData.contains("stopData"))
-                    getSpinHelper().setSpinStopData(customData.getCompound("stopData"));
+                    getSpinHelper().setSpinStopData(customData.getCompoundOrEmpty("stopData"));
             }
             if (customData.contains("symbol")) {
-                var symbol = stargate.getSymbolType().valueOf(customData.getInt("symbol"));
-                if (customData.getBoolean("engage")) {
-                    if (customData.getBoolean("usingRemote"))
-                        engageSymbolByRemote(symbol, customData.getBoolean("noEnergy"), customData.getBoolean("ignoreMaxChevrons"));
+                var symbol = stargate.getSymbolType().valueOf(customData.getIntOr("symbol", 0));
+                if (customData.getBooleanOr("engage", false)) {
+                    if (customData.getBooleanOr("usingRemote", false))
+                        engageSymbolByRemote(symbol, customData.getBooleanOr("noEnergy", false), customData.getBooleanOr("ignoreMaxChevrons", false));
                     else
-                        engageSymbolBySpin(symbol, customData.getBoolean("noEnergy"), customData.getBoolean("ignoreMaxChevrons"));
+                        engageSymbolBySpin(symbol, customData.getBooleanOr("noEnergy", false), customData.getBooleanOr("ignoreMaxChevrons", false));
                 } else {
                     getSpinHelper().moveTo(symbol);
                     if (customData.contains("stopData"))
-                        getSpinHelper().setSpinStopData(customData.getCompound("stopData"));
+                        getSpinHelper().setSpinStopData(customData.getCompoundOrEmpty("stopData"));
                 }
             }
         } else if (scheduledTask == JSGScheduledTaskTypes.STARGATE_RESET.get()) {
@@ -279,26 +279,26 @@ public class StargateUniverseDialingManager extends StargateClassicDialingManage
     protected void onRingStopSpinning(CompoundTag stopSpinData) {
         if (stargate.getStargateLevel() == null || stargate.getStargateLevel().isClientSide()) return;
         if (stopSpinData.contains("symbol")) {
-            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getInt("symbol"));
-            var result = engageSymbolInternal(symbol, false, stopSpinData.getBoolean("noEnergy"), stopSpinData.getBoolean("ignoreMaxChevrons"));
+            var symbol = stargate.getSymbolType().valueOf(stopSpinData.getIntOr("symbol", 0));
+            var result = engageSymbolInternal(symbol, false, stopSpinData.getBooleanOr("noEnergy", false), stopSpinData.getBooleanOr("ignoreMaxChevrons", false));
             if (result.ok()) {
                 if (getStargateState().dialingComputer())
                     setStargateState(EnumStargateState.IDLE);
                 lightUpSymbol(symbol);
-                StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, stopSpinData.getBoolean("ignoreMaxChevrons")), getDialedAddressSize()).sendVia(stargate);
+                StargateComputerEvents.CHEVRON_ENGAGED.apply(StargateComputerEvents.ChevronEvent.Source.BY_SPIN, stargate.getPointOfOrigin(), symbol, getNextChevron(symbol, true, stopSpinData.getBooleanOr("ignoreMaxChevrons", false)), getDialedAddressSize()).sendVia(stargate);
             } else {
                 stargate.getStateManager().getChevronsState().scheduleChevronFail(40, ChevronEnum.getFinal(), true);
             }
         } else if (getStargateState().dialingComputer())
             setStargateState(EnumStargateState.IDLE);
-        if (stopSpinData.getBoolean("isResetting")) {
+        if (stopSpinData.getBooleanOr("isResetting", false)) {
             setStargateState(EnumStargateState.IDLE);
             addressDialSequence = null;
             stargate.getListenerHandler().gateReset();
             stargate.setChanged();
             ChunkManager.unforceChunk(stargate.getStargateLevel(), stargate.blockPosition());
         }
-        if (stopSpinData.getBoolean("openGate")) {
+        if (stopSpinData.getBooleanOr("openGate", false)) {
             attemptOpenDialed();
         }
     }

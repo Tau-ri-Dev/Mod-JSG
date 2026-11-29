@@ -2,8 +2,8 @@ package dev.tauri.jsg.api.stargate;
 
 import dev.tauri.jsg.api.stargate.manager.IStargateIrisManager;
 import dev.tauri.jsgcore.common.power.JSGEnergyStorage;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 

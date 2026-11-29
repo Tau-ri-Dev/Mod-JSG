@@ -7,7 +7,7 @@ import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
 
@@ -141,7 +141,7 @@ public class AbydosSkyEffects extends AbstractSkyEffects {
     }
 
     @Override
-    public @Nullable ResourceLocation getCustomCloudsTexture() {
+    public @Nullable Identifier getCustomCloudsTexture() {
         return JSGMapping.rl(JSG.MOD_ID, "textures/environment/abydos/clouds.png");
     }
 

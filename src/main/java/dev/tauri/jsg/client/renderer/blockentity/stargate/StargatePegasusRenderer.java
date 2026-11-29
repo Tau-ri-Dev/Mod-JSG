@@ -18,9 +18,9 @@ import dev.tauri.jsgcore.common.util.math.NumberUtils;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nonnull;
@@ -167,28 +167,28 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
                     .setColor(1f, 1f, 1f, 1f)
                     .setUv(0, 0)
                     .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(0, 0, 1)
                     ;
             buffer.addVertex(-tileSize, 0, tileSize)
                     .setColor(1f, 1f, 1f, 1f)
                     .setUv(0, 1)
                     .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(0, 0, 1)
                     ;
             buffer.addVertex(tileSize, 0, tileSize)
                     .setColor(1f, 1f, 1f, 1f)
                     .setUv(1, 1)
                     .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(0, 0, 1)
                     ;
             buffer.addVertex(tileSize, 0, -tileSize)
                     .setColor(1f, 1f, 1f, 1f)
                     .setUv(1, 0)
                     .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(0, 0, 1)
                     ;
 
@@ -200,7 +200,7 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
 
         VertexBuffer finalVertexBuffer = vertexBuffer;
         double[] slotPos = getPositionInRingAtIndex(GLYPHS_RING_RADIUS, slot + 1);
-        EmissiveRenderer.renderWithLightOverlay(stack, LightTexture.FULL_BRIGHT, true, () -> {
+        EmissiveRenderer.renderWithLightOverlay(stack, LightCoordsUtil.FULL_BRIGHT, true, () -> {
             var variant = (deactivated ? StargatePointOfOriginsDefaults.VARIANT_GATE_OFF_PNG : StargatePointOfOriginsDefaults.VARIANT_GATE_PNG);
             bindSymbolTextureForRing(glyph, variant);
             finalVertexBuffer.bind();

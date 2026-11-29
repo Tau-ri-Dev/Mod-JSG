@@ -4,7 +4,7 @@ import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsgcore.client.IModelsHolder;
 import dev.tauri.jsgcore.client.LoadersHolder;
 import dev.tauri.jsgcore.common.entity.BiomeOverlayInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -126,8 +126,8 @@ public enum ElementEnum implements IModelsHolder {
 
     ;
 
-    public final ResourceLocation model;
-    public final Map<BiomeOverlayInstance, ResourceLocation> biomeTextureResourceMap = new HashMap<>();
+    public final Identifier model;
+    public final Map<BiomeOverlayInstance, Identifier> biomeTextureResourceMap = new HashMap<>();
     private final List<BiomeOverlayInstance> nonExistingReported = new ArrayList<>();
 
     ElementEnum(String modelPath, String texturePath, boolean byOverlay) {
@@ -141,12 +141,12 @@ public enum ElementEnum implements IModelsHolder {
     }
 
     @Override
-    public @NotNull ResourceLocation getModelLocation() {
+    public @NotNull Identifier getModelLocation() {
         return model;
     }
 
     @Override
-    public @NotNull Map<BiomeOverlayInstance, ResourceLocation> getBiomeTextureResourceMap() {
+    public @NotNull Map<BiomeOverlayInstance, Identifier> getBiomeTextureResourceMap() {
         return biomeTextureResourceMap;
     }
 

@@ -2,11 +2,7 @@ package dev.tauri.jsg.common.registry;
 
 import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsg.client.screen.inventory.StargateContainerGui;
-import dev.tauri.jsg.client.screen.inventory.ZPMHubContainerGui;
-import dev.tauri.jsg.client.screen.inventory.ZPMSlotContainerGui;
 import dev.tauri.jsg.common.container.StargateContainer;
-import dev.tauri.jsg.common.container.ZPMHubContainer;
-import dev.tauri.jsg.common.container.ZPMSlotContainer;
 import dev.tauri.jsgcore.common.registry.helper.RegistryHelper;
 import dev.tauri.jsgcore.common.registry.helper.RegistryObjectWrapper;
 import net.minecraft.world.inventory.MenuType;

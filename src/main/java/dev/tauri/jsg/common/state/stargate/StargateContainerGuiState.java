@@ -33,7 +33,7 @@ public class StargateContainerGuiState extends State {
         var size = types.size();
         buf.writeInt(size);
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
-            buf.writeResourceLocation(symbolType.getId());
+            buf.writeIdentifier(symbolType.getId());
             gateAddressMap.get(symbolType).toBytes(buf);
             gateAddressMapStatic.get(symbolType).toBytes(buf);
         }
@@ -49,7 +49,7 @@ public class StargateContainerGuiState extends State {
 
         var size = buf.readInt();
         for(var i = 0; i < size; i++){
-            var symbolType = SymbolType.byId(buf.readResourceLocation());
+            var symbolType = SymbolType.byId(buf.readIdentifier());
             StargateAddress address = new StargateAddress(symbolType);
             address.fromBytes(buf);
             gateAddressMap.put(symbolType, address);

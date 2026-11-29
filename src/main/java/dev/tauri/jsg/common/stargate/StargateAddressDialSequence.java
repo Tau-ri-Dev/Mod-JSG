@@ -70,10 +70,10 @@ public class StargateAddressDialSequence implements IAddressDialSequence {
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        originalAddress = new StargateAddressDynamic(compound.getCompound("originalAddress"));
-        address = new StargateAddressDynamic(compound.getCompound("address"));
-        dialingType = EnumDialingType.values()[compound.getInt("dialingType")];
-        noEnergy = compound.getBoolean("noEnergy");
-        ignoreMaxChevrons = compound.getBoolean("ignoreMaxChevrons");
+        originalAddress = new StargateAddressDynamic(compound.getCompoundOrEmpty("originalAddress"));
+        address = new StargateAddressDynamic(compound.getCompoundOrEmpty("address"));
+        dialingType = EnumDialingType.values()[compound.getIntOr("dialingType", 0)];
+        noEnergy = compound.getBooleanOr("noEnergy", false);
+        ignoreMaxChevrons = compound.getBooleanOr("ignoreMaxChevrons", false);
     }
 }

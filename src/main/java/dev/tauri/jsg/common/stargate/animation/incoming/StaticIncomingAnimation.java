@@ -2,8 +2,8 @@ package dev.tauri.jsg.common.stargate.animation.incoming;
 
 import dev.tauri.jsg.api.stargate.ChevronEnum;
 import dev.tauri.jsg.common.stargate.manager.dialing.StargateAbstractDialingManager;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 

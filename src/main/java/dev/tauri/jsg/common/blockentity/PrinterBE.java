@@ -1,6 +1,8 @@
 package dev.tauri.jsg.common.blockentity;
 
 import com.google.common.collect.Maps;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import dev.tauri.jsg.api.entity.StargateAddressData;
 import dev.tauri.jsg.api.registry.JSGNotebookPageTypes;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
@@ -31,6 +33,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,6 +41,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,7 +54,7 @@ import java.util.List;
 public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceProvider, BEStateProvider {
     public PrinterBE(BlockPos pPos, BlockState pBlockState) {
         super(JSGBlockEntities.PRINTER.get(), pPos, pBlockState);
-        if (level != null && !level.isClientSide)
+        if (level != null && !level.isClientSide())
             createDeviceHolder();
     }
 
@@ -77,7 +82,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
         if (!ItemNBT.hasTag(stack)) return 1;
         var tag = ItemNBT.getOrCreateTag(stack);
         if (!tag.contains("inkStatus")) return 1;
-        return tag.getDouble("inkStatus");
+        return tag.getDoubleOr("inkStatus", 0);
     }
 
     public void shrinkInk() {
@@ -114,7 +119,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
             if (!ItemNBT.hasTag(c)) return false;
             var tag = ItemNBT.getOrCreateTag(c);
             var item = (CartridgeItem) c.getItem();
-            return (tag.getDouble("inkStatus") < item.inkPerPage);
+            return (tag.getDoubleOr("inkStatus", 0) < item.inkPerPage);
         }).toList();
         if (empties.isEmpty()) return null;
         var stack = empties.get(0);
@@ -150,7 +155,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
 
     @Override
     public void tick(@NotNull Level level) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (targetPoint == null) {
                 targetPoint = new TargetPoint(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ(), 512, level.dimension());
                 setChanged();
@@ -217,7 +222,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
             var lines = new ListTag();
             for (var line : printCustomText) {
                 var lineTag = new CompoundTag();
-                lineTag.putString("component", Component.Serializer.toJson(line, CurrentRegistries.getOrThrow()));
+                lineTag.putString("component", ComponentSerialization.CODEC.encodeStart(CurrentRegistries.getOrThrow().createSerializationContext(JsonOps.INSTANCE), line).getOrThrow().toString());
                 lines.add(lineTag);
             }
             customText.put("lines", lines);
@@ -241,7 +246,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
     public void onLoad() {
         super.onLoad();
         if (level == null) return;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             targetPoint = new TargetPoint(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ(), 512, level.dimension());
             getAndSendState(CoreStateTypes.RENDERER_UPDATE.get());
         } else {
@@ -254,54 +259,52 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
     // NBT
     @Override
     @ParametersAreNonnullByDefault
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.saveAdditional(compound, registries);
-        compound.put("inputItem", dev.tauri.jsgcore.common.util.ItemNBT.saveStack(inputPages));
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
+        compound.store("inputItem", CompoundTag.CODEC, dev.tauri.jsgcore.common.util.ItemNBT.saveStack(inputPages));
         var size = outputPages.size();
         compound.putInt("outputPagesSize", size);
         for (var i = 0; i < size; i++) {
-            compound.put("outputItem" + i, dev.tauri.jsgcore.common.util.ItemNBT.saveStack(outputPages.get(i)));
+            compound.store("outputItem" + i, CompoundTag.CODEC, dev.tauri.jsgcore.common.util.ItemNBT.saveStack(outputPages.get(i)));
         }
         compound.putLong("printStarted", printStarted);
-        compound.putIntArray("symbolsToPrint", symbolsToPrint);
+        compound.putIntArray("symbolsToPrint", symbolsToPrint.stream().mapToInt(Integer::intValue).toArray());
         if (origin != null)
-            compound.put("origin", origin.serializeNBT());
+            compound.store("origin", CompoundTag.CODEC, origin.serializeNBT());
         compound.putInt("originPos", originPos);
         if (address != null)
-            compound.put("address", address.serializeNBT());
+            compound.store("address", CompoundTag.CODEC, address.serializeNBT());
         compound.putInt("inksCount", cartridges.size());
         var i = 0;
         for (var cartridge : cartridges) {
-            compound.put("cartridge" + i, dev.tauri.jsgcore.common.util.ItemNBT.saveStack(cartridge));
+            compound.store("cartridge" + i, CompoundTag.CODEC, dev.tauri.jsgcore.common.util.ItemNBT.saveStack(cartridge));
             i++;
         }
     }
 
     @Override
     @ParametersAreNonnullByDefault
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         cartridges.clear();
         outputPages.clear();
-        inputPages = dev.tauri.jsgcore.common.util.ItemNBT.stackOf(compound.getCompound("inputItem"));
-        var size = compound.getInt("outputPagesSize");
+        inputPages = dev.tauri.jsgcore.common.util.ItemNBT.stackOf(compound.read("inputItem", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        var size = compound.getIntOr("outputPagesSize", 0);
         for (int i = 0; i < size; i++) {
-            outputPages.addLast(dev.tauri.jsgcore.common.util.ItemNBT.stackOf(compound.getCompound("outputItem" + i)));
+            outputPages.addLast(dev.tauri.jsgcore.common.util.ItemNBT.stackOf(compound.read("outputItem" + i, CompoundTag.CODEC).orElseGet(CompoundTag::new)));
         }
-        printStarted = compound.getLong("printStarted");
-        var array = compound.getIntArray("symbolsToPrint");
+        printStarted = compound.getLongOr("printStarted", 0);
+        var array = compound.getIntArray("symbolsToPrint").orElse(new int[0]);
         symbolsToPrint.clear();
         for (var s : array) {
             symbolsToPrint.add(s);
         }
-        if (compound.contains("origin"))
-            origin = PointOfOrigin.fromNBT(compound.getCompound("origin"), null);
-        originPos = compound.getInt("originPos");
-        if (compound.contains("address"))
-            address = new StargateAddressDynamic(compound.getCompound("address"));
-        var inksCount = compound.getInt("inksCount");
+        compound.read("origin", CompoundTag.CODEC).ifPresent(value -> origin = PointOfOrigin.fromNBT(value, null));
+        originPos = compound.getIntOr("originPos", 0);
+        compound.read("address", CompoundTag.CODEC).ifPresent(value -> address = new StargateAddressDynamic(value));
+        var inksCount = compound.getIntOr("inksCount", 0);
         for (var i = 0; i < inksCount; i++) {
-            cartridges.add(dev.tauri.jsgcore.common.util.ItemNBT.stackOf(compound.getCompound("cartridge" + i)));
+            cartridges.add(dev.tauri.jsgcore.common.util.ItemNBT.stackOf(compound.read("cartridge" + i, CompoundTag.CODEC).orElseGet(CompoundTag::new)));
         }
     }
 
@@ -391,7 +394,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
         lastActivated = level.getGameTime();
 
         if (printStarted > 0) {
-            player.displayClientMessage(Component.translatable("block.jsg.printer.busy"), true);
+            player.sendOverlayMessage(Component.translatable("block.jsg.printer.busy"));
             return;
         }
 
@@ -450,12 +453,12 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
         } else if (button == 3) {
             // enter
             if (inputPages.isEmpty()) {
-                player.displayClientMessage(Component.translatable("block.jsg.printer.empty_input"), true);
+                player.sendOverlayMessage(Component.translatable("block.jsg.printer.empty_input"));
                 return;
             }
 
             if (outputPages.size() >= 10) {
-                player.displayClientMessage(Component.translatable("block.jsg.printer.full_output"), true);
+                player.sendOverlayMessage(Component.translatable("block.jsg.printer.full_output"));
                 return;
             }
 
@@ -467,11 +470,11 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
                         if (c.getKey() == Color.BLACK) color = "black";
                         else if (c.getKey() == Color.YELLOW) color = "yellow";
                         else if (c.getKey() == Color.CYAN) color = "cyan";
-                        player.displayClientMessage(Component.translatable("block.jsg.printer.no_ink." + color), true);
+                        player.sendOverlayMessage(Component.translatable("block.jsg.printer.no_ink." + color));
                         return;
                     }
                 }
-                player.displayClientMessage(Component.translatable("block.jsg.printer.no_ink.general"), true);
+                player.sendOverlayMessage(Component.translatable("block.jsg.printer.no_ink.general"));
                 return;
             }
             createOutputAndPrint();
@@ -660,7 +663,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
                     if (!lineStr.startsWith("{") && !lineStr.startsWith("[") && !lineStr.startsWith("\"")) {
                         lineStr = ("\"" + lineStr + "\"");
                     }
-                    var line = lineStr.startsWith("\"") ? Component.literal(lineStr.substring(1, lineStr.length() - 1)) : Component.Serializer.fromJson(lineStr, CurrentRegistries.getOrThrow());
+                    var line = lineStr.startsWith("\"") ? Component.literal(lineStr.substring(1, lineStr.length() - 1)) : ComponentSerialization.CODEC.parse(CurrentRegistries.getOrThrow().createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(lineStr)).getOrThrow();
                     printCustomText.addLast(line);
                 }
                 if (customTexts.size() == 1) {

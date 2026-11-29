@@ -1,12 +1,12 @@
 package dev.tauri.jsg.api.stargate.manager;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisMode;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisState;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisType;
 import dev.tauri.jsg.api.stargate.iris.codesender.CodeSender;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,7 +15,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public interface IStargateIrisManager extends LegacyNBTSerializable, ITickable {
+public interface IStargateIrisManager extends INBTSerializable, ITickable {
     @Nullable
     CodeSender getCodeSender();
 

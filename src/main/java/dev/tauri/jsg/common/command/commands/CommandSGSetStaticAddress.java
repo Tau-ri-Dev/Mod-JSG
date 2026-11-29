@@ -7,7 +7,7 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.symbol.SymbolUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -30,7 +30,7 @@ public class CommandSGSetStaticAddress extends CommandSGSetAddress {
     }
 
     @Override
-    protected int setAddress(@Nullable BlockPos position, ResourceLocation map, List<String> glyphs, @NotNull CommandContext<CommandSourceStack> ctx) {
+    protected int setAddress(@Nullable BlockPos position, Identifier map, List<String> glyphs, @NotNull CommandContext<CommandSourceStack> ctx) {
         var stargate = getStargate(position, ctx);
         if (stargate == null) return 0;
 

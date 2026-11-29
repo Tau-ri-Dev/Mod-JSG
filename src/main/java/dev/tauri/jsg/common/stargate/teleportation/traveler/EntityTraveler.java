@@ -66,7 +66,7 @@ public class EntityTraveler<E extends Entity> extends AbstractTraveler<E> {
 
     @Override
     public boolean canBeSendToTarget() {
-        return !get().getType().is(JSGEntitiesTags.STARGATE_UNTRANSPORTABLE_ENTITIES);
+        return !get().is(JSGEntitiesTags.STARGATE_UNTRANSPORTABLE_ENTITIES);
     }
 
     @Override
@@ -147,7 +147,7 @@ public class EntityTraveler<E extends Entity> extends AbstractTraveler<E> {
     public void place() {
         super.place();
         if (vehicle != null)
-            get().startRiding(vehicle, true);
+            get().startRiding(vehicle, true, true);
     }
 
     @Override
@@ -159,28 +159,28 @@ public class EntityTraveler<E extends Entity> extends AbstractTraveler<E> {
     public void killWrongTravel() {
         ((StargateEventHorizonManager) getTransmitter().getEventHorizonManager()).remove(this);
         get().setDeltaMovement(0, 0, 0);
-        get().kill();
+        get().kill((ServerLevel) get().level());
         passengers.forEach(IStargateTraveler::killWrongTravel);
     }
 
     @Override
     public void killIris() {
         get().setDeltaMovement(0, 0, 0);
-        get().kill();
+        get().kill((ServerLevel) get().level());
         passengers.forEach(IStargateTraveler::killIris);
     }
 
     @Override
     public void killKawoosh() {
         get().setDeltaMovement(0, 0, 0);
-        get().kill();
+        get().kill((ServerLevel) get().level());
         passengers.forEach(IStargateTraveler::killKawoosh);
     }
 
     @Override
     public void killUnstable() {
         get().setDeltaMovement(0, 0, 0);
-        get().kill();
+        get().kill((ServerLevel) get().level());
         passengers.forEach(IStargateTraveler::killUnstable);
     }
 

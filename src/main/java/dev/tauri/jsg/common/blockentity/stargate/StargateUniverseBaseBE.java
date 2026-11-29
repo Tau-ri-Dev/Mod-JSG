@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
@@ -31,15 +32,15 @@ import dev.tauri.jsgcore.common.sound.PositionedSound;
 import dev.tauri.jsgcore.common.sound.SoundEvent;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -212,25 +213,24 @@ public class StargateUniverseBaseBE extends StargateClassicBaseBE<StargateUniver
     // NBTs
 
     @Override
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+    public void saveAdditional(ValueOutput compound) {
         if (fakePos != null) {
             compound.putInt("fakeX", fakePos.getX());
             compound.putInt("fakeY", fakePos.getY());
             compound.putInt("fakeZ", fakePos.getY());
         }
         if (fakeWorld != null)
-            compound.putString("fakeWorld", fakeWorld.location().toString());
+            compound.putString("fakeWorld", fakeWorld.identifier().toString());
 
-        super.saveAdditional(compound, registries);
+        super.saveAdditional(compound);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
-        if (compound.contains("fakeX"))
-            this.fakePos = new BlockPos(compound.getInt("fakeX"), compound.getInt("fakeY"), compound.getInt("fakeZ"));
-        if (compound.contains("fakeWorld") && level != null && level.getServer() != null)
-            this.fakeWorld = ResourceKey.create(Registries.DIMENSION, (JSGMapping.rl(compound.getString("fakeWorld"))));
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        compound.getInt("fakeX").ifPresent(value -> this.fakePos = new BlockPos(value, compound.getIntOr("fakeY", 0), compound.getIntOr("fakeZ", 0)));
+        if (level != null && level.getServer() != null)
+            compound.getString("fakeWorld").ifPresent(value -> this.fakeWorld = ResourceKey.create(Registries.DIMENSION, (JSGMapping.rl(value))));
     }
 
     @SuppressWarnings("all")

@@ -23,17 +23,17 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.util.I18n;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -43,8 +43,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector2d;
@@ -165,8 +163,8 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
             list.add(Component.literal(rendererState.naquadahAmount + "mB/" + rendererState.naquadahMaxAmount + "mB"));
         }).forEach(component -> {
             var xOffset = font.width(component) / 2;
-            font.drawInBatch(component, -xOffset, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, backgroundOpacity, LightTexture.FULL_BRIGHT);
-            //font.drawInBatch(component, 0, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(component, -xOffset, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, backgroundOpacity, LightCoordsUtil.FULL_BRIGHT);
+            //font.drawInBatch(component, 0, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
             i.getAndIncrement();
         });
         stack.popPose();
@@ -244,7 +242,6 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         return compound;
     }
 
-    @OnlyIn(Dist.CLIENT)
     @ParametersAreNonnullByDefault
     public void renderTitle(PoseStack stack, MultiBufferSource bufferSource, String title) {
         var player = Minecraft.getInstance().player;
@@ -259,8 +256,8 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         int backgroundOpacity = (int) (backgroundOpacityConfig * 255.0f) << 24;
         Font font = Minecraft.getInstance().font;
         float x = (float) (-font.width(title) / 2);
-        font.drawInBatch(title, x, 0, 553648127, false, matrix4f, bufferSource, Font.DisplayMode.SEE_THROUGH, backgroundOpacity, LightTexture.FULL_BRIGHT);
-        font.drawInBatch(title, x, 0, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        font.drawInBatch(title, x, 0, 553648127, false, matrix4f, bufferSource, Font.DisplayMode.SEE_THROUGH, backgroundOpacity, LightCoordsUtil.FULL_BRIGHT);
+        font.drawInBatch(title, x, 0, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
         stack.popPose();
     }
 

@@ -13,7 +13,7 @@ import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -120,7 +120,7 @@ public class StargateWormholeEffect {
     }
 
     @SuppressWarnings("unused")
-    public static void render(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
         if (!isPlayingWhite && !isPlaying) return;
         PoseStack stack = graphics.pose();
         GuiHelper.currentStack = graphics.pose();
@@ -140,7 +140,7 @@ public class StargateWormholeEffect {
         stack.popPose();
     }
 
-    private static void renderWormholeFrame(GuiGraphics graphics, int frame) {
+    private static void renderWormholeFrame(GuiGraphicsExtractor graphics, int frame) {
         String introFrame;
         if (frame < 10) introFrame = "00" + frame;
         else if (frame < 100) introFrame = "0" + frame;
@@ -164,7 +164,7 @@ public class StargateWormholeEffect {
         return (float) Math.sin((1 - alphaCoef) * (1 - alphaCoef) * Math.PI);
     }
 
-    private static void renderWhiteFlash(GuiGraphics graphics, float alpha) {
+    private static void renderWhiteFlash(GuiGraphicsExtractor graphics, float alpha) {
         GuiHelper.currentStack = graphics.pose();
         GuiHelper.drawRect(0, 0, graphics.guiWidth(), graphics.guiHeight(), 0x00ffffff | ((int) (alpha * 0xff) << 24));
     }

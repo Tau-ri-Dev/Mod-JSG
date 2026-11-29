@@ -1,8 +1,8 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.client.screen.gui.admincontroller.AdminControllerGUI;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;

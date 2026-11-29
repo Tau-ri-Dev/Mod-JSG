@@ -31,12 +31,12 @@ public class JSGRegistries {
     public static final ResourceKey<Registry<ReservedStargateAddress>> RESERVED_ADDRESSES = ResourceKey.createRegistryKey(JSGMapping.rl(JSGApi.MOD_ID, "reserved_addresses"));
 
     public static final Supplier<Registry<StargateType<?>>> R_STARGATE_TYPE = create(STARGATE_TYPE);
-    public static final Function<RegistryAccess, Registry<RIGWave>> R_RIG_WAVES = (access) -> access.registryOrThrow(RIG_WAVES);
+    public static final Function<RegistryAccess, Registry<RIGWave>> R_RIG_WAVES = (access) -> access.lookupOrThrow(RIG_WAVES);
     public static final Supplier<Registry<UniverseDialerMode>> R_UNIVERSE_DIALER_MODES = create(UNIVERSE_DIALER_MODES);
-    public static final Function<RegistryAccess, Registry<ReservedStargateAddress>> R_RESERVED_ADDRESSES = (access) -> access.registryOrThrow(RESERVED_ADDRESSES);
+    public static final Function<RegistryAccess, Registry<ReservedStargateAddress>> R_RESERVED_ADDRESSES = (access) -> access.lookupOrThrow(RESERVED_ADDRESSES);
 
     private static <T> Supplier<Registry<T>> create(ResourceKey<Registry<T>> id) {
-        DeferredRegister<T> dr = DeferredRegister.create(id, id.location().getNamespace());
+        DeferredRegister<T> dr = DeferredRegister.create(id, id.identifier().getNamespace());
         REGISTERS.add(dr);
         // Forge custom registries were synced by default; NeoForge has no onBake -
         // UniverseDialerMode.calculateModesSequence() is invoked on FMLCommonSetupEvent instead (see JSG.java).

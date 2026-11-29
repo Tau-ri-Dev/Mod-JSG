@@ -1,5 +1,7 @@
 package dev.tauri.jsg.common.stargate.animation.chevron;
 
+import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.registry.JSGStateTypes;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
@@ -9,12 +11,10 @@ import dev.tauri.jsgcore.client.renderer.Activation;
 import dev.tauri.jsgcore.common.blockentity.ITickable;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.entity.State;
-import dev.tauri.jsgcore.common.nbt.LegacyNBTSerializable;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.NBTUtils;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
@@ -42,16 +42,16 @@ public abstract class StargateUniverseChevronsState extends StargateChevronsStat
         var stargate = stateManager.stargate;
         var dialingManager = stargate.getDialingManager();
         if (scheduledTask == JSGScheduledTaskTypes.STARGATE_SYMBOL_LOCK.get()) {
-            if (customData.getBoolean("setIdle"))
+            if (customData.getBooleanOr("setIdle", false))
                 dialingManager.setStargateState(EnumStargateState.IDLE);
 
-            if (customData.getBoolean("litAll")) {
+            if (customData.getBooleanOr("litAll", false)) {
                 lockAllSymbols();
-            } else if (customData.getBoolean("litAddress")) {
+            } else if (customData.getBooleanOr("litAddress", false)) {
                 for (var symbol : stateManager.stargate.getDialingManager().getDialedAddress().subList(0, stateManager.stargate.getDialingManager().getDialedAddressSize()))
                     getSymbol(symbol).lock();
             } else {
-                var symbol = stargate.getSymbolType().valueOf(customData.getInt("symbol"));
+                var symbol = stargate.getSymbolType().valueOf(customData.getIntOr("symbol", 0));
                 getSymbol(symbol).lock();
             }
 
@@ -94,7 +94,7 @@ public abstract class StargateUniverseChevronsState extends StargateChevronsStat
     @Override
     public void tick(Level level) {
         super.tick(level);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         for (var s : symbolsStates.values())
             s.tick(level);
     }
@@ -109,7 +109,7 @@ public abstract class StargateUniverseChevronsState extends StargateChevronsStat
     @Override
     public void deserializeNBT(CompoundTag compound) {
         super.deserializeNBT(compound);
-        NBTUtils.deSerializeMap(symbolsStates, compound.getCompound("symbolsStates"), (c) -> stateManager.stargate.getSymbolType().valueOf(c.getInt("symbol")), (c) -> new SymbolState(stateManager, c.getCompound("state")));
+        NBTUtils.deSerializeMap(symbolsStates, compound.getCompoundOrEmpty("symbolsStates"), (c) -> stateManager.stargate.getSymbolType().valueOf(c.getIntOr("symbol", 0)), (c) -> new SymbolState(stateManager, c.getCompoundOrEmpty("state")));
     }
 
     @Override
@@ -124,7 +124,7 @@ public abstract class StargateUniverseChevronsState extends StargateChevronsStat
         NBTUtils.mapFromBytes(symbolsStates, buf, (b) -> stateManager.stargate.getSymbolType().valueOf(b.readInt()), (b) -> new SymbolState(stateManager, b));
     }
 
-    public static class SymbolState extends State implements LegacyNBTSerializable, ITickable {
+    public static class SymbolState extends State implements INBTSerializable, ITickable {
         protected final StargateAbstractStateManager<?, ?> stateManager;
         protected SymbolInterface symbol;
         protected float lightStage;
@@ -171,7 +171,7 @@ public abstract class StargateUniverseChevronsState extends StargateChevronsStat
         }
 
         public void send() {
-            if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide)
+            if (stateManager.stargate.getLevel() == null || stateManager.stargate.getLevel().isClientSide())
                 return; // only send state by server
             stateManager.getAndSendState(JSGStateTypes.CHEVRONS_STATE.get());
         }
@@ -222,7 +222,7 @@ public abstract class StargateUniverseChevronsState extends StargateChevronsStat
             if (buf.readBoolean()) {
                 activation = getActivation(buf);
                 if (activation.stateChange >= (stateManager.stargate.getTime() - getTickCompensation()))
-                    activation.stateChange = (long) Math.ceil(stateManager.stargate.getTime() + (double) Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
+                    activation.stateChange = (long) Math.ceil(stateManager.stargate.getTime() + (double) Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
             }
         }
     }

@@ -3,23 +3,25 @@ package dev.tauri.jsg.datagen;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.common.registry.JSGBlocks;
 import dev.tauri.jsg.common.registry.JSGItems;
-import dev.tauri.jsg.datagen.builder.NbtShapedRecipeBuilder;
 import dev.tauri.jsgcore.common.definition.crystal.CrystalType;
 import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.integration.Integrations;
 import dev.tauri.jsgcore.common.registry.CoreItems;
-import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.datagen.CoreRecipeProvider;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
@@ -30,16 +32,16 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.concurrent.CompletableFuture;
 
 public class JSGRecipeProvider extends CoreRecipeProvider {
-    public JSGRecipeProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> registries) {
-        super(pOutput, registries);
+    public JSGRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
     @Override
     @ParametersAreNonnullByDefault
-    protected void buildRecipes(net.minecraft.data.recipes.RecipeOutput pWriter) {
+    protected void buildRecipes() {
 
         //Machine and Devices
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGBlocks.TOASTER.get())
+        shaped(RecipeCategory.MISC, JSGBlocks.TOASTER.get())
                 .group(JSG.MOD_ID + ":toaster")
                 .pattern("###")
                 .pattern("SCS")
@@ -54,9 +56,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_copper_ingot", has(Tags.Items.INGOTS_COPPER))
                 .unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
                 .unlockedBy("has_titanium_ingot", has(MaterialType.TITANIUM.forgeTags().ingots()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGBlocks.PRINTER.get())
+        shaped(RecipeCategory.MISC, JSGBlocks.PRINTER.get())
                 .group(JSG.MOD_ID + ":printer")
                 .pattern("PGP")
                 .pattern("RHT")
@@ -75,10 +77,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_gear", has(MaterialType.TITANIUM.forgeTags().gears()))
                 .unlockedBy("has_cyan_dye", has(Tags.Items.DYES_CYAN))
                 .unlockedBy("has_gray_dye", has(Tags.Items.DYES_GRAY))
-                .save(pWriter);
+                .save(output);
 
         //Cartridges
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_BLACK.get())
+        shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_BLACK.get())
                 .group(JSG.MOD_ID + ":cartridge")
                 .pattern(" X ")
                 .pattern("XBX")
@@ -91,9 +93,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_bottle", has(Items.GLASS_BOTTLE))
                 .unlockedBy("has_nugget", has(Tags.Items.NUGGETS_GOLD))
                 .unlockedBy("has_redstone", has(Tags.Items.DUSTS_REDSTONE))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_CYAN.get())
+        shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_CYAN.get())
                 .group(JSG.MOD_ID + ":cartridge")
                 .pattern(" X ")
                 .pattern("XBX")
@@ -106,9 +108,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_bottle", has(Items.GLASS_BOTTLE))
                 .unlockedBy("has_nugget", has(Tags.Items.NUGGETS_GOLD))
                 .unlockedBy("has_redstone", has(Tags.Items.DUSTS_REDSTONE))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_MAGENTA.get())
+        shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_MAGENTA.get())
                 .group(JSG.MOD_ID + ":cartridge")
                 .pattern(" X ")
                 .pattern("XBX")
@@ -121,9 +123,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_bottle", has(Items.GLASS_BOTTLE))
                 .unlockedBy("has_nugget", has(Tags.Items.NUGGETS_GOLD))
                 .unlockedBy("has_redstone", has(Tags.Items.DUSTS_REDSTONE))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_YELLOW.get())
+        shaped(RecipeCategory.MISC, JSGItems.CARTRIDGE_YELLOW.get())
                 .group(JSG.MOD_ID + ":cartridge")
                 .pattern(" X ")
                 .pattern("XBX")
@@ -136,10 +138,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_bottle", has(Items.GLASS_BOTTLE))
                 .unlockedBy("has_nugget", has(Tags.Items.NUGGETS_GOLD))
                 .unlockedBy("has_redstone", has(Tags.Items.DUSTS_REDSTONE))
-                .save(pWriter);
+                .save(output);
 
         //Stargate blocks
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get())
                 .group(JSG.MOD_ID + ":orlin_member_block")
                 .pattern("PCP")
                 .pattern("CRC")
@@ -150,10 +152,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .unlockedBy("has_copper", has(Tags.Items.INGOTS_COPPER))
                 .unlockedBy("has_redstone", has(Tags.Items.STORAGE_BLOCKS_REDSTONE))
-                .save(pWriter);
+                .save(output);
 
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MILKYWAY_BASE_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MILKYWAY_BASE_BLOCK.get())
                 .group(JSG.MOD_ID + ":milkyway_base_block")
                 .pattern("RFE")
                 .pattern("NBC")
@@ -172,9 +174,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_capacitor", has(CoreItems.CRYSTAL_ENERGY_BASIC.get()))
                 .unlockedBy("has_circuit_crystal", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
                 .unlockedBy("has_gear", has(MaterialType.NAQUADAH_ALLOY.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MILKYWAY_CHEVRON_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MILKYWAY_CHEVRON_BLOCK.get())
                 .group(JSG.MOD_ID + ":milkyway_chevron_block")
                 .pattern("CGC")
                 .pattern("CPC")
@@ -185,9 +187,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal", has(CrystalType.RED.forgeTags().gems()))
                 .unlockedBy("has_glass", has(Items.RED_STAINED_GLASS))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MILKYWAY_RING_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MILKYWAY_RING_BLOCK.get())
                 .group(JSG.MOD_ID + ":milkyway_ring_block")
                 .pattern("###")
                 .pattern("PPP")
@@ -196,9 +198,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('P', MaterialType.NAQUADAH_ALLOY.forgeTags().plates())
                 .unlockedBy("has_fragment", has(JSGItems.FRAGMENT_MILKYWAY.get()))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_PEGASUS_BASE_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_PEGASUS_BASE_BLOCK.get())
                 .group(JSG.MOD_ID + ":pegasus_base_block")
                 .pattern("PFE")
                 .pattern("NBC")
@@ -217,9 +219,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_capacitor", has(CoreItems.CRYSTAL_ENERGY_BASIC.get()))
                 .unlockedBy("has_circuit_crystal", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
                 .unlockedBy("has_gear", has(MaterialType.NAQUADAH_ALLOY.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_PEGASUS_CHEVRON_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_PEGASUS_CHEVRON_BLOCK.get())
                 .group(JSG.MOD_ID + ":pegasus_chevron_block")
                 .pattern("CGC")
                 .pattern("CPC")
@@ -230,9 +232,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal", has(CrystalType.PEGASUS.forgeTags().gems()))
                 .unlockedBy("has_glass", has(Items.LIGHT_BLUE_STAINED_GLASS))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_PEGASUS_RING_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_PEGASUS_RING_BLOCK.get())
                 .group(JSG.MOD_ID + ":pegasus_ring_block")
                 .pattern("###")
                 .pattern("PPP")
@@ -241,9 +243,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('P', MaterialType.NAQUADAH_ALLOY.forgeTags().plates())
                 .unlockedBy("has_fragment", has(JSGItems.FRAGMENT_PEGASUS.get()))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_UNIVERSE_BASE_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_UNIVERSE_BASE_BLOCK.get())
                 .group(JSG.MOD_ID + ":universe_base_block")
                 .pattern("WFE")
                 .pattern("NBC")
@@ -262,9 +264,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_capacitor", has(CoreItems.CRYSTAL_ENERGY_BASIC.get()))
                 .unlockedBy("has_circuit_crystal", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
                 .unlockedBy("has_gear", has(MaterialType.NAQUADAH.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_UNIVERSE_CHEVRON_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_UNIVERSE_CHEVRON_BLOCK.get())
                 .group(JSG.MOD_ID + ":universe_chevron_block")
                 .pattern("CGC")
                 .pattern("CNC")
@@ -277,9 +279,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_glass", has(Items.WHITE_STAINED_GLASS))
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
                 .unlockedBy("has_titanium_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_UNIVERSE_RING_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_UNIVERSE_RING_BLOCK.get())
                 .group(JSG.MOD_ID + ":universe_ring_block")
                 .pattern("###")
                 .pattern("PCP")
@@ -290,9 +292,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_fragment", has(JSGItems.FRAGMENT_UNIVERSE.get()))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
                 .unlockedBy("has_crystal", has(CrystalType.WHITE.forgeTags().gems()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_TOLLAN_BASE_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_TOLLAN_BASE_BLOCK.get())
                 .group(JSG.MOD_ID + ":tollan_base_block")
                 .pattern("LFE")
                 .pattern("NBC")
@@ -311,9 +313,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_capacitor", has(CoreItems.CRYSTAL_ENERGY_BASIC.get()))
                 .unlockedBy("has_circuit_crystal", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
                 .unlockedBy("has_gear", has(MaterialType.TITANIUM.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_TOLLAN_CHEVRON_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_TOLLAN_CHEVRON_BLOCK.get())
                 .group(JSG.MOD_ID + ":tollan_chevron_block")
                 .pattern("#B#")
                 .pattern("#B#")
@@ -322,9 +324,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('B', MaterialType.TITANIUM.forgeTags().plates())
                 .unlockedBy("has_crystal", has(CrystalType.WHITE.forgeTags().gems()))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_TOLLAN_RING_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_TOLLAN_RING_BLOCK.get())
                 .group(JSG.MOD_ID + ":tollan_ring_block")
                 .pattern("###")
                 .pattern("PPP")
@@ -333,10 +335,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('P', MaterialType.NAQUADAH.forgeTags().plates())
                 .unlockedBy("has_fragment", has(JSGItems.FRAGMENT_TOLLAN.get()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MOVIE_BASE_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MOVIE_BASE_BLOCK.get())
                 .group(JSG.MOD_ID + ":movie_base_block")
                 .pattern("WFE")
                 .pattern("NBC")
@@ -355,9 +357,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_capacitor", has(CoreItems.CRYSTAL_ENERGY_BASIC.get()))
                 .unlockedBy("has_circuit_crystal", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
                 .unlockedBy("has_gear", has(MaterialType.NAQUADAH.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MOVIE_CHEVRON_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MOVIE_CHEVRON_BLOCK.get())
                 .group(JSG.MOD_ID + ":movie_chevron_block")
                 .pattern("RGR")
                 .pattern("RNR")
@@ -368,9 +370,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_glass", has(Tags.Items.GLASS_BLOCKS))
                 .unlockedBy("has_raw_naquadah_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MOVIE_RING_BLOCK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGBlocks.STARGATE_MOVIE_RING_BLOCK.get())
                 .group(JSG.MOD_ID + ":movie_ring_block")
                 .pattern("###")
                 .pattern("PPP")
@@ -379,10 +381,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('P', MaterialType.NAQUADAH.forgeTags().plates())
                 .unlockedBy("has_fragment", has(JSGItems.FRAGMENT_MILKYWAY.get()))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
         //Redstone IO
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, JSGBlocks.SG_REDSTONE_DIALER_I_BLOCK.get())
+        shaped(RecipeCategory.REDSTONE, JSGBlocks.SG_REDSTONE_DIALER_I_BLOCK.get())
                 .group(JSG.MOD_ID + ":redstone_stargate_input")
                 .pattern("SPS")
                 .pattern("PCP")
@@ -399,9 +401,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal_circuit", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
                 .unlockedBy("has_comparator", has(Items.COMPARATOR))
                 .unlockedBy("has_naquadah_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, JSGBlocks.SG_REDSTONE_STATE_O_BLOCK.get())
+        shaped(RecipeCategory.REDSTONE, JSGBlocks.SG_REDSTONE_STATE_O_BLOCK.get())
                 .group(JSG.MOD_ID + ":redstone_stargate_output")
                 .pattern(" E ")
                 .pattern("RCY")
@@ -413,12 +415,12 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_red_crystal", has(CrystalType.RED.forgeTags().gemsSmall()))
                 .unlockedBy("has_yellow_crystal", has(CrystalType.YELLOW.forgeTags().gemsSmall()))
                 .unlockedBy("has_comparator", has(Items.COMPARATOR))
-                .save(pWriter);
+                .save(output);
 
         //DHDs
         //NEW Component System
         //TODO: TANK TIERS RECIPES?
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.DHD_NAQUADAH_TANK.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.DHD_NAQUADAH_TANK.get())
                 .group(JSG.MOD_ID + ":universal_dhd_elements")
                 .pattern("PPP")
                 .pattern("GGG")
@@ -427,9 +429,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('G', Tags.Items.GLASS_PANES_COLORLESS)
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_glass", has(Tags.Items.GLASS_PANES_COLORLESS))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.MILKYWAY_DHD_UPGRADES_COVER.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.MILKYWAY_DHD_UPGRADES_COVER.get())
                 .group(JSG.MOD_ID + ":milkyway_dhd_elements")
                 .pattern("N N")
                 .pattern("NTN")
@@ -438,9 +440,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('T', MaterialType.TITANIUM.forgeTags().plates())
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_titanium_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.PEGASUS_DHD_UPGRADES_COVER.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.PEGASUS_DHD_UPGRADES_COVER.get())
                 .group(JSG.MOD_ID + ":pegasus_dhd_elements")
                 .pattern("N N")
                 .pattern("NTN")
@@ -449,9 +451,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('T', MaterialType.TRINIUM.forgeTags().plates())
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_trinium_plate", has(MaterialType.TRINIUM.forgeTags().plates()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.MILKYWAY_DHD_CONTROL_CRYSTALS.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.MILKYWAY_DHD_CONTROL_CRYSTALS.get())
                 .group(JSG.MOD_ID + ":milkyway_dhd_elements")
                 .pattern(" R ")
                 .pattern("YBE")
@@ -468,9 +470,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_ender_crystal", has(CrystalType.ENDER.forgeTags().gems()))
                 .unlockedBy("has_crystal_holder", has(JSGItems.HOLDER_CRYSTAL.get()))
                 .unlockedBy("has_control_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.PEGASUS_DHD_CONTROL_CRYSTALS.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.PEGASUS_DHD_CONTROL_CRYSTALS.get())
                 .group(JSG.MOD_ID + ":pegasus_dhd_elements")
                 .pattern(" P ")
                 .pattern("WBE")
@@ -487,9 +489,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_ender_crystal", has(CrystalType.ENDER.forgeTags().gems()))
                 .unlockedBy("has_crystal_holder", has(JSGItems.HOLDER_CRYSTAL_PEGASUS.get()))
                 .unlockedBy("has_control_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.MILKYWAY_DHD_BUTTONS_CONSOLE.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.MILKYWAY_DHD_BUTTONS_CONSOLE.get())
                 .group(JSG.MOD_ID + ":milkyway_dhd_elements")
                 .pattern("BPB")
                 .pattern("PCP")
@@ -500,9 +502,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_titanium_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_control_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, JSGItems.PEGASUS_DHD_BUTTONS_CONSOLE.get())
+        shaped(RecipeCategory.TRANSPORTATION, JSGItems.PEGASUS_DHD_BUTTONS_CONSOLE.get())
                 .group(JSG.MOD_ID + ":pegasus_dhd_elements")
                 .pattern("BPB")
                 .pattern("PCP")
@@ -513,9 +515,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_white_pane", has(Items.WHITE_STAINED_GLASS_PANE))
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_control_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.MILKYWAY_DHD_MAIN_CRYSTAL.get())
+        shaped(RecipeCategory.MISC, JSGItems.MILKYWAY_DHD_MAIN_CRYSTAL.get())
                 .group(JSG.MOD_ID + ":milkyway_dhd_elements")
                 .pattern(" BS")
                 .pattern("BCB")
@@ -526,9 +528,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_small_crystal", has(CrystalType.RED.forgeTags().gemsSmall()))
                 .unlockedBy("has_crystal", has(CrystalType.RED.forgeTags().gems()))
                 .unlockedBy("has_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.PEGASUS_DHD_MAIN_CRYSTAL.get())
+        shaped(RecipeCategory.MISC, JSGItems.PEGASUS_DHD_MAIN_CRYSTAL.get())
                 .group(JSG.MOD_ID + ":pegasus_dhd_elements")
                 .pattern(" BS")
                 .pattern("BCB")
@@ -539,13 +541,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_small_crystal", has(CrystalType.PEGASUS.forgeTags().gemsSmall()))
                 .unlockedBy("has_crystal", has(CrystalType.PEGASUS.forgeTags().gems()))
                 .unlockedBy("has_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
-                .save(pWriter);
+                .save(output);
 
-        NbtShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Util.make(new ItemStack(JSGBlocks.DHD_MILKYWAY.get()), dhd -> {
-                    var tag = ItemNBT.getOrCreateTag(dhd);
-                    tag.put("parts", new CompoundTag());
-                    ItemNBT.setTag(dhd, tag);
-                }), 1)
+        shaped(RecipeCategory.TRANSPORTATION, createEmptyDHD(JSGBlocks.DHD_MILKYWAY.get()))
                 .group(JSG.MOD_ID + ":milkyway_dhd_elements")
                 .pattern("N N")
                 .pattern("CHC")
@@ -560,13 +558,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal_holder", has(JSGItems.HOLDER_CRYSTAL.get()))
                 .unlockedBy("has_titanium_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_naquadah_block", has(MaterialType.NAQUADAH_ALLOY.forgeTags().storagesItem()))
-                .save(pWriter);
+                .save(output);
 
-        NbtShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Util.make(new ItemStack(JSGBlocks.DHD_PEGASUS.get()), dhd -> {
-                    var tag = ItemNBT.getOrCreateTag(dhd);
-                    tag.put("parts", new CompoundTag());
-                    ItemNBT.setTag(dhd, tag);
-                }), 1)
+        shaped(RecipeCategory.TRANSPORTATION, createEmptyDHD(JSGBlocks.DHD_PEGASUS.get()))
                 .group(JSG.MOD_ID + ":pegasus_dhd_elements")
                 .pattern("N N")
                 .pattern("CHC")
@@ -581,10 +575,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal_holder", has(JSGItems.HOLDER_CRYSTAL_PEGASUS.get()))
                 .unlockedBy("has_trinium_plate", has(MaterialType.TRINIUM.forgeTags().plates()))
                 .unlockedBy("has_naquadah_block", has(MaterialType.NAQUADAH_ALLOY.forgeTags().storagesItem()))
-                .save(pWriter);
+                .save(output);
 
         //Handheld devices
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, JSGItems.UNIVERSE_DIALER.get())
+        shaped(RecipeCategory.TOOLS, JSGItems.UNIVERSE_DIALER.get())
                 .group(JSG.MOD_ID + ":universe_dialer")
                 .pattern("21B")
                 .pattern("3PB")
@@ -601,9 +595,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_pane", has(Items.BLACK_STAINED_GLASS_PANE))
                 .unlockedBy("has_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
                 .unlockedBy("has_button", has(Items.STONE_BUTTON))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, JSGItems.GDO.get())
+        shaped(RecipeCategory.TOOLS, JSGItems.GDO.get())
                 .group(JSG.MOD_ID + ":gdo")
                 .pattern("IDL")
                 .pattern("BPI")
@@ -620,9 +614,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_button", has(Items.STONE_BUTTON))
                 .unlockedBy("has_pane", has(Tags.Items.GLASS_PANES_COLORLESS))
                 .unlockedBy("has_repeater", has(Items.REPEATER))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.DIALING_GLOVES.get())
+        shaped(RecipeCategory.MISC, JSGItems.DIALING_GLOVES.get())
                 .group(JSG.MOD_ID + ":dialing_gloves")
                 .pattern("LLL")
                 .pattern("LWL")
@@ -633,9 +627,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_leather", has(Tags.Items.LEATHERS))
                 .unlockedBy("has_wool", has(ItemTags.WOOL))
                 .unlockedBy("has_dye", has(Tags.Items.DYES_BLACK))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, JSGItems.SHIELD_EMITTER.get())
+        shaped(RecipeCategory.TOOLS, JSGItems.SHIELD_EMITTER.get())
                 .group(JSG.MOD_ID + ":shield_emitter")
                 .pattern(" P ")
                 .pattern("PBS")
@@ -650,10 +644,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_blue_crystal", has(CrystalType.BLUE.forgeTags().gems()))
                 .unlockedBy("has_prgasus_small_crystal", has(CrystalType.PEGASUS.forgeTags().gemsSmall()))
                 .unlockedBy("has_circuit", has(CoreItems.CIRCUIT_CONTROL_CRYSTAL.get()))
-                .save(pWriter);
+                .save(output);
 
         //upgrades
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_ADDRESS_DIALING_EXTENDED.get())
+        shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_ADDRESS_DIALING_EXTENDED.get())
                 .group(JSG.MOD_ID + ":crystal_glyph_dhd")
                 .pattern("# #")
                 .pattern("PRE")
@@ -666,9 +660,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_pegasus_crystal", has(CrystalType.PEGASUS.forgeTags().gemsSmall()))
                 .unlockedBy("has_red_crystal", has(CrystalType.RED.forgeTags().gemsSmall()))
                 .unlockedBy("has_ender_crystal", has(CrystalType.ENDER.forgeTags().gemsSmall()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_ADDRESS_STATIC.get())
+        shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_ADDRESS_STATIC.get())
                 .group(JSG.MOD_ID + ":stargate_glyph_crystal")
                 .pattern("#P#")
                 .pattern("CUC")
@@ -681,9 +675,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_ender_pearl", has(Tags.Items.ENDER_PEARLS))
                 .unlockedBy("has_ender_crystal", has(CrystalType.ENDER.forgeTags().gems()))
                 .unlockedBy("has_extended_upgrade", has(JSGItems.CRYSTAL_ADDRESS_EXTENDED.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_ADDRESS_EXTENDED.get())
+        shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_ADDRESS_EXTENDED.get())
                 .group(JSG.MOD_ID + ":stargate_glyph_crystal")
                 .pattern("#B#")
                 .pattern("YRE")
@@ -698,9 +692,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_yellow_crystal", has(CrystalType.YELLOW.forgeTags().gems()))
                 .unlockedBy("has_red_crystal", has(CrystalType.RED.forgeTags().gemsSmall()))
                 .unlockedBy("has_ender_crystal", has(CrystalType.ENDER.forgeTags().gems()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_GLYPH_MILKYWAY.get())
+        shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_GLYPH_MILKYWAY.get())
                 .group(JSG.MOD_ID + ":stargate_milkyway_glyph_crystal")
                 .pattern("#S#")
                 .pattern("BSB")
@@ -711,9 +705,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_pane", has(Tags.Items.GLASS_PANES_COLORLESS))
                 .unlockedBy("has_small_red_crystal", has(CrystalType.RED.forgeTags().gemsSmall()))
                 .unlockedBy("has_red_crystal", has(CrystalType.RED.forgeTags().gems()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_GLYPH_PEGASUS.get())
+        shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_GLYPH_PEGASUS.get())
                 .group(JSG.MOD_ID + ":stargate_pegasus_glyph_crystal")
                 .pattern("#S#")
                 .pattern("BML")
@@ -728,9 +722,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_blue_crystal", has(CrystalType.BLUE.forgeTags().gems()))
                 .unlockedBy("has_small_pegasus_crystal", has(CrystalType.PEGASUS.forgeTags().gemsSmall()))
                 .unlockedBy("has_pegasus_crystal", has(CrystalType.PEGASUS.forgeTags().gems()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_GLYPH_UNIVERSE.get())
+        shaped(RecipeCategory.MISC, JSGItems.CRYSTAL_GLYPH_UNIVERSE.get())
                 .group(JSG.MOD_ID + ":stargate_universe_glyph_crystal")
                 .pattern("#S#")
                 .pattern("BSB")
@@ -741,10 +735,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_pane", has(Tags.Items.GLASS_PANES_COLORLESS))
                 .unlockedBy("has_small_white_crystal", has(CrystalType.WHITE.forgeTags().gemsSmall()))
                 .unlockedBy("has_white_crystal", has(CrystalType.WHITE.forgeTags().gems()))
-                .save(pWriter);
+                .save(output);
 
         //IRIS
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.UPGRADE_IRIS.get())
+        shaped(RecipeCategory.MISC, JSGItems.UPGRADE_IRIS.get())
                 .group(JSG.MOD_ID + ":iris_upgrade")
                 .pattern("#X#")
                 .pattern("X X")
@@ -753,9 +747,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', JSGItems.QUAD_IRIS_BLADE.get())
                 .unlockedBy("has_gear", has(MaterialType.TITANIUM.forgeTags().gears()))
                 .unlockedBy("has_quad_blade", has(JSGItems.QUAD_IRIS_BLADE.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.UPGRADE_IRIS_TRINIUM.get())
+        shaped(RecipeCategory.MISC, JSGItems.UPGRADE_IRIS_TRINIUM.get())
                 .group(JSG.MOD_ID + ":iris_upgrade")
                 .pattern("#X#")
                 .pattern("X X")
@@ -764,9 +758,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', JSGItems.QUAD_IRIS_BLADE_TRINIUM.get())
                 .unlockedBy("has_gear", has(MaterialType.TRINIUM.forgeTags().gears()))
                 .unlockedBy("has_quad_blade", has(JSGItems.QUAD_IRIS_BLADE_TRINIUM.get()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.UPGRADE_SHIELD.get())
+        shaped(RecipeCategory.MISC, JSGItems.UPGRADE_SHIELD.get())
                 .group(JSG.MOD_ID + ":iris_upgrade")
                 .pattern("IEI")
                 .pattern("CSN")
@@ -785,10 +779,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_circuit_naquadah", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
                 .unlockedBy("has_comparator", has(Items.COMPARATOR))
                 .unlockedBy("has_echo_shard", has(Items.ECHO_SHARD))
-                .save(pWriter);
+                .save(output);
 
         //Crafting elements
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_MILKYWAY.get())
+        shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_MILKYWAY.get())
                 .group(JSG.MOD_ID + ":stargate_fragments")
                 .pattern("###")
                 .pattern("XXX")
@@ -797,9 +791,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.NAQUADAH_ALLOY.forgeTags().ingots())
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_ingot", has(MaterialType.NAQUADAH_ALLOY.forgeTags().ingots()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_PEGASUS.get())
+        shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_PEGASUS.get())
                 .group(JSG.MOD_ID + ":stargate_fragments")
                 .pattern("###")
                 .pattern("XXX")
@@ -808,9 +802,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.TRINIUM.forgeTags().ingots())
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_ingot", has(MaterialType.TRINIUM.forgeTags().ingots()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_UNIVERSE.get())
+        shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_UNIVERSE.get())
                 .group(JSG.MOD_ID + ":stargate_fragments")
                 .pattern("###")
                 .pattern("XXX")
@@ -819,9 +813,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.TITANIUM.forgeTags().ingots())
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
                 .unlockedBy("has_ingot", has(MaterialType.TITANIUM.forgeTags().ingots()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_TOLLAN.get())
+        shaped(RecipeCategory.MISC, JSGItems.FRAGMENT_TOLLAN.get())
                 .group(JSG.MOD_ID + ":stargate_fragments")
                 .pattern("###")
                 .pattern("XXX")
@@ -830,9 +824,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', Tags.Items.INGOTS_IRON)
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_ingot", has(Tags.Items.INGOTS_IRON))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.IRIS_BLADE.get())
+        shaped(RecipeCategory.MISC, JSGItems.IRIS_BLADE.get())
                 .group(JSG.MOD_ID + ":iris_blades")
                 .pattern("#X ")
                 .pattern(" # ")
@@ -841,9 +835,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.TITANIUM.forgeTags().nuggets())
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.QUAD_IRIS_BLADE.get())
+        shaped(RecipeCategory.MISC, JSGItems.QUAD_IRIS_BLADE.get())
                 .group(JSG.MOD_ID + ":iris_quad_blades")
                 .pattern(" # ")
                 .pattern("#X#")
@@ -852,9 +846,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.TITANIUM.forgeTags().gears())
                 .unlockedBy("has_blade", has(JSGItems.IRIS_BLADE.get()))
                 .unlockedBy("has_gear", has(MaterialType.TITANIUM.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.IRIS_BLADE_TRINIUM.get())
+        shaped(RecipeCategory.MISC, JSGItems.IRIS_BLADE_TRINIUM.get())
                 .group(JSG.MOD_ID + ":iris_blades")
                 .pattern("#X ")
                 .pattern(" # ")
@@ -863,9 +857,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.TRINIUM.forgeTags().nuggets())
                 .unlockedBy("has_plate", has(MaterialType.TRINIUM.forgeTags().plates()))
                 .unlockedBy("has_nugget", has(MaterialType.TRINIUM.forgeTags().nuggets()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.QUAD_IRIS_BLADE_TRINIUM.get())
+        shaped(RecipeCategory.MISC, JSGItems.QUAD_IRIS_BLADE_TRINIUM.get())
                 .group(JSG.MOD_ID + ":iris_quad_blades")
                 .pattern(" # ")
                 .pattern("#X#")
@@ -874,9 +868,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('X', MaterialType.TRINIUM.forgeTags().gears())
                 .unlockedBy("has_blade", has(JSGItems.IRIS_BLADE_TRINIUM.get()))
                 .unlockedBy("has_gear", has(MaterialType.TRINIUM.forgeTags().gears()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.HOLDER_CRYSTAL.get())
+        shaped(RecipeCategory.MISC, JSGItems.HOLDER_CRYSTAL.get())
                 .group(JSG.MOD_ID + ":crystal_holder")
                 .pattern("NCN")
                 .pattern("PIP")
@@ -889,9 +883,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal", has(CrystalType.RED.forgeTags().gems()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_ingot", has(MaterialType.NAQUADAH_ALLOY.forgeTags().ingots()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.HOLDER_CRYSTAL_PEGASUS.get())
+        shaped(RecipeCategory.MISC, JSGItems.HOLDER_CRYSTAL_PEGASUS.get())
                 .group(JSG.MOD_ID + ":crystal_holder")
                 .pattern("NCN")
                 .pattern("PIP")
@@ -904,9 +898,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_crystal", has(CrystalType.PEGASUS.forgeTags().gems()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_ingot", has(MaterialType.NAQUADAH_ALLOY.forgeTags().ingots()))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.MILKYWAY_DHD_ACTIVATION_BUTTON.get())
+        shaped(RecipeCategory.MISC, JSGItems.MILKYWAY_DHD_ACTIVATION_BUTTON.get())
                 .group(JSG.MOD_ID + ":dhd_main_buttons")
                 .pattern("X#X")
                 .pattern("#G#")
@@ -917,9 +911,9 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_pane", has(Items.RED_STAINED_GLASS_PANE))
-                .save(pWriter);
+                .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, JSGItems.PEGASUS_DHD_ACTIVATION_BUTTON.get())
+        shaped(RecipeCategory.MISC, JSGItems.PEGASUS_DHD_ACTIVATION_BUTTON.get())
                 .group(JSG.MOD_ID + ":dhd_main_buttons")
                 .pattern("X#X")
                 .pattern("#G#")
@@ -930,12 +924,12 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_pane", has(Items.CYAN_STAINED_GLASS_PANE))
-                .save(pWriter);
+                .save(output);
 
         //Food
         var modNotLoadedCondition = new NotCondition(new ModLoadedCondition(Integrations.CREATE.modNames.getFirst()));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, JSGItems.FOOD_CHOCOLATE_BAR.get())
+        shaped(RecipeCategory.FOOD, JSGItems.FOOD_CHOCOLATE_BAR.get())
                 .group(JSG.MOD_ID + ":chocolate_bar")
                 .pattern("###")
                 .pattern("COC")
@@ -946,6 +940,29 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .unlockedBy("has_cocoa", has(Items.COCOA_BEANS))
                 .unlockedBy("has_cookie", has(Items.COOKIE))
-                .save(pWriter.withConditions(modNotLoadedCondition));
+                .save(output.withConditions(modNotLoadedCondition));
+    }
+
+    protected ItemStackTemplate createEmptyDHD(Block dhd) {
+        var tag = new CompoundTag();
+        tag.put("parts", new CompoundTag());
+        return new ItemStackTemplate(dhd.asItem(), DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(tag)).build());
+    }
+
+    public static class Runner extends CoreRecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        @Override
+        @ParametersAreNonnullByDefault
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+            return new JSGRecipeProvider(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "Recipes: " + JSG.MOD_ID;
+        }
     }
 }

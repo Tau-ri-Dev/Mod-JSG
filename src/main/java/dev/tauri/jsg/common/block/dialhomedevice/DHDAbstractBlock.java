@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.block.dialhomedevice;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
 import dev.tauri.jsgcore.JSGCore;
 import dev.tauri.jsgcore.common.block.TickableBEBlock;
@@ -10,9 +11,9 @@ import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.helper.BlockPosHelper;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -79,7 +80,7 @@ public abstract class DHDAbstractBlock extends TickableBEBlock implements IHighl
     @ParametersAreNonnullByDefault
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         // Server side
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof DHDAbstractBE dhd) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof DHDAbstractBE dhd) {
             if (itemStack.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA) == null)
                 dhd.updateFromItemStack(itemStack);
             dhd.updateLinkStatus(level, pos);
@@ -129,8 +130,8 @@ public abstract class DHDAbstractBlock extends TickableBEBlock implements IHighl
 
         // Check if 4 adjacent blocks are snow layers
         for (Direction facing : JSGProperties.FACING_HORIZONTAL_PROPERTY.getPossibleValues()) {
-            BlockPos pos = inPos.offset(facing.getNormal());
-            if (!SNOW_MATCHER.test(world.getBlockState(pos), world.random)) {
+            BlockPos pos = inPos.offset(facing.getUnitVec3i());
+            if (!SNOW_MATCHER.test(world.getBlockState(pos), world.getRandom())) {
                 return false;
             }
         }
@@ -153,7 +154,7 @@ public abstract class DHDAbstractBlock extends TickableBEBlock implements IHighl
 
     @Override
     @ParametersAreNonnullByDefault
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
+    public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
         super.wasExploded(level, pos, explosion);
         if (!level.isClientSide()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -167,7 +168,7 @@ public abstract class DHDAbstractBlock extends TickableBEBlock implements IHighl
     @ParametersAreNonnullByDefault
     @Nonnull
     public RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override

@@ -3,18 +3,17 @@ package dev.tauri.jsg.api.entity;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
 import dev.tauri.jsgcore.common.entity.IAddressNotebookPageData;
 import dev.tauri.jsgcore.common.entity.INotebookPageData;
+import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.address.IAddress;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
 
-public class StargateAddressData implements INBTSerializable<CompoundTag>, IAddressNotebookPageData {
+public class StargateAddressData implements INBTSerializable, IAddressNotebookPageData {
     public StargateAddressDynamic address;
     public int[] symbolsToDisplay;
     public @Nullable PointOfOrigin pointOfOrigin;
@@ -38,13 +37,13 @@ public class StargateAddressData implements INBTSerializable<CompoundTag>, IAddr
         this.pointOfOrigin = null;
     }
 
-    public StargateAddressData(HolderLookup.Provider registries, CompoundTag compound) {
-        deserializeNBT(registries, compound);
+    public StargateAddressData(CompoundTag compound) {
+        deserializeNBT(compound);
     }
 
     @Override
     @ParametersAreNonnullByDefault
-    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
+    public CompoundTag serializeNBT() {
         var compound = new CompoundTag();
         compound.put("address", new StargateAddressDynamic(address).serializeNBT());
         compound.putIntArray("symbolsToDisplay", symbolsToDisplay);
@@ -55,11 +54,11 @@ public class StargateAddressData implements INBTSerializable<CompoundTag>, IAddr
 
     @Override
     @ParametersAreNonnullByDefault
-    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag compound) {
-        address = new StargateAddressDynamic(compound.getCompound("address"));
-        symbolsToDisplay = compound.getIntArray("symbolsToDisplay");
+    public void deserializeNBT(CompoundTag compound) {
+        address = new StargateAddressDynamic(compound.getCompoundOrEmpty("address"));
+        symbolsToDisplay = compound.getIntArray("symbolsToDisplay").orElse(new int[0]);
         if (compound.contains("pointOfOrigin"))
-            pointOfOrigin = PointOfOrigin.fromNBT(compound.getCompound("pointOfOrigin"), () -> null);
+            pointOfOrigin = PointOfOrigin.fromNBT(compound.getCompoundOrEmpty("pointOfOrigin"), () -> null);
     }
 
     @Override

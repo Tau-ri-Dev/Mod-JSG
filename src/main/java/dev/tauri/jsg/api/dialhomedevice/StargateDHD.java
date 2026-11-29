@@ -14,11 +14,14 @@ import dev.tauri.jsgcore.common.util.CurrentRegistries;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -126,15 +129,17 @@ public interface StargateDHD extends ILinkableBE<Stargate<?>>, ITickable, IPrepa
         var stack = new ItemStack(blockState.getBlock());
         var tag = ItemNBT.getOrCreateTag(stack);
         tag.put("parts", getStateManager().serializeAssemblyToNBT());
-        tag.put("itemHandler", getItemStackHandler().serializeNBT(CurrentRegistries.getOrThrow()));
+        var itemHandlerOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, CurrentRegistries.getOrThrow());
+        getItemStackHandler().serialize(itemHandlerOutput);
+        tag.put("itemHandler", itemHandlerOutput.buildResult());
         ItemNBT.setTag(stack, tag);
         return stack;
     }
 
     default void updateFromItemStack(ItemStack stack) {
         var tag = ItemNBT.getOrCreateTag(stack);
-        getStateManager().deserializeAssemblyFromNBT(tag.contains("parts") ? tag.getCompound("parts") : null);
-        getItemStackHandler().deserializeNBT(CurrentRegistries.getOrThrow(), tag.getCompound("itemHandler"));
+        getStateManager().deserializeAssemblyFromNBT(tag.contains("parts") ? tag.getCompoundOrEmpty("parts") : null);
+        getItemStackHandler().deserialize(TagValueInput.create(ProblemReporter.DISCARDING, CurrentRegistries.getOrThrow(), tag.getCompoundOrEmpty("itemHandler")));
         setDHDChanged();
     }
 
@@ -143,7 +148,7 @@ public interface StargateDHD extends ILinkableBE<Stargate<?>>, ITickable, IPrepa
         var tag = ItemNBT.getTag(stack);
         if (tag == null) return true;
         if (!tag.contains("parts")) return true;
-        return tag.getCompound("parts").getCompound(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())).toString())
-                .getBoolean("assembled");
+        return tag.getCompoundOrEmpty("parts").getCompoundOrEmpty(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(part.self())).toString())
+                .getBooleanOr("assembled", false);
     }
 }

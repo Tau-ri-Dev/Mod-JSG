@@ -5,10 +5,10 @@ import com.mojang.math.Axis;
 import dev.tauri.jsg.api.stargate.ChevronEnum;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
@@ -112,8 +112,8 @@ public class StargateOrlinRenderer extends StargateAbstractRenderer<StargateOrli
             var chevron = ChevronEnum.valueOf((i == 6 ? 8 : i));
             var chevronState = tileEntity.getStateManager().getChevronsState().get(chevron);
             int chevronLight = (int) (chevronState.getState() * 1.5f);
-            float maxLight = Math.max(combinedLight, LightTexture.pack(chevronLight, chevronLight));
-            getModelsLoader().getModel(getModelsLoader().getModelResource("orlin/orlin_gate_light.obj")).render(stack, source, combinedLight, chevronState.getState() > 2, maxLight / LightTexture.FULL_BRIGHT);
+            float maxLight = Math.max(combinedLight, LightCoordsUtil.pack(chevronLight, chevronLight));
+            getModelsLoader().getModel(getModelsLoader().getModelResource("orlin/orlin_gate_light.obj")).render(stack, source, combinedLight, chevronState.getState() > 2, maxLight / LightCoordsUtil.FULL_BRIGHT);
             stack.popPose();
         }
 

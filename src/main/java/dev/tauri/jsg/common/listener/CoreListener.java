@@ -24,7 +24,7 @@ public class CoreListener {
         event.registerField("lightingBoltChance", (ops) -> new Dynamic<>(ops, ops.createFloat(0)));
         event.registerField("isBlackHoleDim", (ops) -> new Dynamic<>(ops, ops.createBoolean(false)));
 
-        event.registerEntry(Level.OVERWORLD.location().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
+        event.registerEntry(Level.OVERWORLD.identifier().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
                 Pair.of("groups", (ops) -> new Dynamic<>(ops, ops.createList(Stream.of(ops.createString("milkyway"))))),
                 Pair.of("lightingBoltChance", (ops) -> new Dynamic<>(ops, ops.createFloat(1f))),
                 Pair.of("origins", (ops) -> new Dynamic<>(ops, ops.createMap(Map.of(
@@ -35,7 +35,7 @@ public class CoreListener {
                 )))))
         );
 
-        event.registerEntry(Level.NETHER.location().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
+        event.registerEntry(Level.NETHER.identifier().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
                 // TODO: Refactor when Core will be 1.1 / 2.1 and be using list of parameter instead of function in the registry
                 Pair.of("distance", ops -> new Dynamic<>(ops, ops.createInt(5))),
                 Pair.of("groups", (ops) -> new Dynamic<>(ops, ops.createList(Stream.of(ops.createString("milkyway"))))),
@@ -48,7 +48,7 @@ public class CoreListener {
                 )))))
         );
 
-        event.registerEntry(Level.END.location().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
+        event.registerEntry(Level.END.identifier().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
                 // TODO: Refactor when Core will be 1.1 / 2.1 and be using list of parameter instead of function in the registry
                 Pair.of("distance", ops -> new Dynamic<>(ops, ops.createInt(-95))),
                 Pair.of("generateStargates", (ops) -> new Dynamic<>(ops, ops.createInt(4))),
@@ -60,7 +60,7 @@ public class CoreListener {
                 )))))
         );
 
-        event.registerEntry(JSGDimensions.ABYDOS.location().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
+        event.registerEntry(JSGDimensions.ABYDOS.identifier().toString(), JSGDimensionConfig.Entry.createDefaultExcept(
                 Pair.of("distance", (ops) -> new Dynamic<>(ops, ops.createInt(13))),
                 Pair.of("groups", (ops) -> new Dynamic<>(ops, ops.createList(Stream.of(ops.createString("milkyway"))))),
                 Pair.of("origins", (ops) -> new Dynamic<>(ops, ops.createMap(Map.of(

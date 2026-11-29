@@ -162,7 +162,7 @@ public class StargateAddressDynamic extends StargateAddress implements Iterable<
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        addressSize = compound.getInt("size");
+        addressSize = compound.getIntOr("size", 0);
 
         super.deserializeNBT(compound);
     }

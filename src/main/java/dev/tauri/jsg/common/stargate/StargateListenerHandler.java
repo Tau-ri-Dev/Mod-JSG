@@ -55,10 +55,10 @@ public class StargateListenerHandler extends AbstractStargateManager<StargateAbs
     @Override
     public void deserializeNBT(CompoundTag compound) {
         LISTENERS.clear();
-        var ent = compound.getCompound("listeners");
-        var size = ent.getInt("size");
+        var ent = compound.getCompoundOrEmpty("listeners");
+        var size = ent.getIntOr("size", 0);
         for (int i = 0; i < size; i++) {
-            LISTENERS.add(BlockPos.of(ent.getLong("pos_" + i)));
+            LISTENERS.add(BlockPos.of(ent.getLongOr("pos_" + i, 0)));
         }
     }
 

@@ -5,7 +5,7 @@ import dev.tauri.jsgcore.common.block.TickableBEBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,15 +26,15 @@ public abstract class JUBDeviceBlock extends TickableBEBlock {
     @Override
     @NotNull
     @ParametersAreNonnullByDefault
-    protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!level.isClientSide) {
+    protected InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (!level.isClientSide()) {
             var deviceBE = level.getBlockEntity(pos);
             if (deviceBE != null) {
                 var deviceCapOpt = java.util.Optional.ofNullable(JSGCapabilities.getJUB(deviceBE));
                 deviceCapOpt.ifPresent(deviceCap -> player.sendSystemMessage(Component.literal(deviceCap.getBus().uuid.toString())));
             }
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

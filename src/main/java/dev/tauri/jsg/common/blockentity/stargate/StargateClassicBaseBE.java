@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
+import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.block.stargate.IStargateBlock;
 import dev.tauri.jsg.api.config.JSGConfig;
@@ -23,6 +24,7 @@ import dev.tauri.jsg.api.util.IStargateGenerator;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateClassicRendererState;
 import dev.tauri.jsg.common.block.stargate.redstone.AbstractStargateRedstoneIO;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
+import dev.tauri.jsg.common.helpers.ItemEnergyHelper;
 import dev.tauri.jsg.common.helpers.StargateLinkingHelper;
 import dev.tauri.jsg.common.helpers.StargateTemperatureHelper;
 import dev.tauri.jsg.common.item.stargate.IrisItem;
@@ -68,7 +70,6 @@ import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
 import dev.tauri.jsgcore.common.util.JSGItemStackHandler;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -76,6 +77,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.Item;
@@ -87,6 +90,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
@@ -192,7 +199,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     public void setLinkedDevice(@Nullable BlockPos dhdPos) {
         this.linkedDHD = dhdPos;
         setChanged();
-        if (getLevel() != null && !getLevel().isClientSide)
+        if (getLevel() != null && !getLevel().isClientSide())
             sendLinkedDeviceToClients(getBlockPos(), getStateManager().getTargetPoint());
     }
 
@@ -383,13 +390,13 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     @Override
     @Nullable
     public IAddress getAddress(SymbolType<?> symbolType) {
-        if (level == null || level.isClientSide) return gateAddressMapClient.get(symbolType);
+        if (level == null || level.isClientSide()) return gateAddressMapClient.get(symbolType);
         return getStargateAddress(symbolType);
     }
 
     @Nullable
     public IAddress getAddressStatic(SymbolType<?> symbolType) {
-        if (level == null || level.isClientSide) return gateAddressMapClientStatic.get(symbolType);
+        if (level == null || level.isClientSide()) return gateAddressMapClientStatic.get(symbolType);
         return getStargateAddressStatic(symbolType);
     }
 
@@ -400,8 +407,8 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     public void regenerateStargate(IStargateGenerator.PlacementConfig pConfig) {
         if (getLevel() == null) return;
         var world = getLevel();
-        if (world.isClientSide) return;
-        JSG.logger.info("Regenerating stargate at {} in {}", getBlockPos(), world.dimension().location());
+        if (world.isClientSide()) return;
+        JSG.logger.info("Regenerating stargate at {} in {}", getBlockPos(), world.dimension().identifier());
         updateLinkStatus();
 
         pConfig.world = world;
@@ -412,25 +419,25 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         pConfig.gateType = getStargateType();
         pConfig.overlay = getBiomeOverlayWithOverride();
 
-        if (world.random.nextFloat() < 0.3f)
+        if (world.getRandom().nextFloat() < 0.3f)
             pConfig.upgrades.add(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_TYPE);
 
         if (isLinked()) {
             pConfig.dhdPos = getLinkedPos();
-            if (world.random.nextFloat() < 0.04f)
+            if (world.getRandom().nextFloat() < 0.04f)
                 pConfig.upgrades.add(IStargateGenerator.StargateUpgradesEnum.DHD_DIALING_EXTENDED);
-            pConfig.dhdFluid = (int) (((JSGConfig.DialHomeDevice.fluidCapacity.get() - (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f)) * world.random.nextFloat()) + (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f));
+            pConfig.dhdFluid = (int) (((JSGConfig.DialHomeDevice.fluidCapacity.get() - (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f)) * world.getRandom().nextFloat()) + (JSGConfig.DialHomeDevice.fluidCapacity.get() * 0.1f));
         }
 
         var generator = new StargateGenerator();
-        generator.setStargateEnergyInternalSmart(pConfig, (int) (JSGConfig.Stargate.stargateEnergyStorage.get() * world.random.nextFloat()));
+        generator.setStargateEnergyInternalSmart(pConfig, (int) (JSGConfig.Stargate.stargateEnergyStorage.get() * world.getRandom().nextFloat()));
         generator.generateStargate(pConfig, false);
         generateAddresses(true);
         refreshStaticAddresses();
         updateLinkStatus();
 
         getLinkedDeviceOptional().ifPresent(dhd -> {
-            if (world.random.nextFloat() < 0.1f)
+            if (world.getRandom().nextFloat() < 0.1f)
                 dhd.getStateManager().disassemblePart((IDHDPartItem) dhd.getControlCrystal(), false);
         });
         setChanged();
@@ -440,14 +447,14 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     public void onStargateLoaded() {
         if (getLevel() == null) return;
         var world = getLevel();
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             JSGCorePacketHandler.sendToServer(new StateUpdateRequestToServer(getBlockPos(), CoreStateTypes.GUI_STATE.get()));
             requestLinkedDeviceFromServer(getBlockPos());
         }
         super.onStargateLoaded();
         updateItemHandlerSize();
         fixItemHandler();
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             updatePowerTier();
 
             getIrisManager().onLoad();
@@ -477,7 +484,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         if (lastFakeWorld == null) lastFakeWorld = getFakeWorld();
         if (lastFakePos == null) lastFakePos = getFakePos();
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             // Client -> request to update client config
             if (getConfig().getOptions().isEmpty()) {
                 JSGCorePacketHandler.sendToServer(new StateUpdateRequestToServer(getBlockPos(), CoreStateTypes.GUI_STATE.get()));
@@ -487,7 +494,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
 
 
         // Checking lastFakePos and lastFakeWorld (if changed, close the gate if its open (gate was probably warped))
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if ((lastFakePos != getFakePos() || lastFakeWorld != getFakeWorld())) {
                 if (!getDialingManager().getConnection().getStatus().none() && !getDialingManager().getConnection().getStatus().full()) {
                     getDialingManager().abortDialingSequence();
@@ -509,7 +516,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         }
 
         // Charging gate with lighting bold
-        if (!level.isClientSide && isMerged()) {
+        if (!level.isClientSide() && isMerged()) {
             BlockPos topBlock = getMergeHelper().getTopBlock();
             if (topBlock != null) {
                 if (level.isThundering() && level.isRaining() && level.isRainingAt(topBlock.above())) {
@@ -521,9 +528,9 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
                         long min = max / 6;
                         long energy = (int) ((rand.nextFloat() * (max - min)) + min);
                         getEnergyManager().getStorage().receiveLongEnergy(energy, false);
-                        LightningBolt lightningbolt = EntityType.LIGHTNING_BOLT.create(level);
+                        LightningBolt lightningbolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
                         if (lightningbolt != null) {
-                            lightningbolt.moveTo(Vec3.atBottomCenterOf(topBlock));
+                            lightningbolt.snapTo(Vec3.atBottomCenterOf(topBlock));
                             level.addFreshEntity(lightningbolt);
                         }
                     }
@@ -536,7 +543,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
          * =========================================================================
          * HEATING UP System
          */
-        if (!level.isClientSide && isMerged() && level.getGameTime() % 20 == 0) {
+        if (!level.isClientSide() && isMerged() && level.getGameTime() % 20 == 0) {
 
             double middleTemperature = getTemperatureAroundGate();
 
@@ -549,7 +556,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
             }
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
 
             if (!lastPos.equals(getBlockPos())) {
                 lastPos = getBlockPos();
@@ -641,14 +648,14 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     // NBT
 
     @Override
-    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        compound.put("irisManager", irisManager.serializeNBT());
+    public void saveAdditional(ValueOutput compound) {
+        compound.store("irisManager", CompoundTag.CODEC, irisManager.serializeNBT());
         if (isLinked(true)) {
             compound.putLong("linkedDHD", linkedDHD.asLong());
         }
-        compound.put("itemHandler", itemStackHandler.serializeNBT(CurrentRegistries.getOrThrow()));
+        itemStackHandler.serialize(compound.child("itemHandler"));
 
-        compound.put("config", getConfig().serializeNBT());
+        compound.store("config", CompoundTag.CODEC, getConfig().serializeNBT());
 
         compound.putDouble("irisHeat", irisHeat);
         compound.putDouble("lastIrisHeat", lastIrisHeat);
@@ -658,41 +665,38 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         if (lastFakePos != null)
             compound.putLong("lastFakePos", lastFakePos.asLong());
         if (lastFakeWorld != null)
-            compound.putString("lastFakeWorld", lastFakeWorld.location().toString());
+            compound.putString("lastFakeWorld", lastFakeWorld.identifier().toString());
 
         compound.putInt("redstoneIODevice_size", REDSTONE_IO_BLOCKS.size());
         for (int i = 0; i < REDSTONE_IO_BLOCKS.size(); i++) {
             compound.putLong("redstoneIODevice_pos" + i, REDSTONE_IO_BLOCKS.get(i).asLong());
         }
 
-        super.saveAdditional(compound, registries);
+        super.saveAdditional(compound);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
-        irisManager.deserializeNBT(compound.getCompound("irisManager"));
-        if (compound.contains("linkedDHD"))
-            linkedDHD = BlockPos.of(compound.getLong("linkedDHD"));
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        irisManager.deserializeNBT(compound.read("irisManager", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        compound.getLong("linkedDHD").ifPresent(value -> linkedDHD = BlockPos.of(value));
 
-        itemStackHandler.deserializeNBT(CurrentRegistries.getOrThrow(), compound.getCompound("itemHandler"));
+        itemStackHandler.deserialize(compound.childOrEmpty("itemHandler"));
 
-        getConfig().deserializeNBT(compound.getCompound("config"));
+        getConfig().deserializeNBT(compound.read("config", CompoundTag.CODEC).orElseGet(CompoundTag::new));
 
-        this.irisHeat = compound.getDouble("irisHeat");
-        this.lastIrisHeat = compound.getDouble("lastIrisHeat");
-        this.gateHeat = compound.getDouble("gateHeat");
-        this.lastGateHeat = compound.getDouble("lastGateHeat");
+        this.irisHeat = compound.getDoubleOr("irisHeat", 0);
+        this.lastIrisHeat = compound.getDoubleOr("lastIrisHeat", 0);
+        this.gateHeat = compound.getDoubleOr("gateHeat", 0);
+        this.lastGateHeat = compound.getDoubleOr("lastGateHeat", 0);
 
-        if (compound.contains("lastFakePos"))
-            this.lastFakePos = BlockPos.of(compound.getLong("lastFakePos"));
-        if (compound.contains("lastFakeWorld"))
-            this.lastFakeWorld = ResourceKey.create(Registries.DIMENSION, (JSGMapping.rl(compound.getString("lastFakeWorld"))));
+        compound.getLong("lastFakePos").ifPresent(value -> this.lastFakePos = BlockPos.of(value));
+        compound.getString("lastFakeWorld").ifPresent(value -> this.lastFakeWorld = ResourceKey.create(Registries.DIMENSION, (JSGMapping.rl(value))));
 
-        int size = compound.getInt("redstoneIODevice_size");
+        int size = compound.getIntOr("redstoneIODevice_size", 0);
         REDSTONE_IO_BLOCKS.clear();
         for (int i = 0; i < size; i++) {
-            REDSTONE_IO_BLOCKS.add(BlockPos.of(compound.getLong("redstoneIODevice_pos" + i)));
+            REDSTONE_IO_BLOCKS.add(BlockPos.of(compound.getLongOr("redstoneIODevice_pos" + i, 0)));
         }
         //updatePowerTier();
     }
@@ -770,10 +774,10 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         super.updateContainerItemsByItemStack(stack);
         var tag = ItemNBT.getOrCreateTag(stack);
         if (tag.contains("config"))
-            getConfig().deserializeNBT(tag.getCompound("config"));
+            getConfig().deserializeNBT(tag.getCompoundOrEmpty("config"));
         if (!tag.contains("itemHandler")) return;
         updateItemHandlerSize();
-        itemStackHandler.deserializeNBT(CurrentRegistries.getOrThrow(), tag.getCompound("itemHandler"));
+        itemStackHandler.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, CurrentRegistries.getOrThrow(), tag.getCompoundOrEmpty("itemHandler")));
         updatePowerTier();
         getIrisManager().updateIrisType();
         sendState(CoreStateTypes.BIOME_OVERRIDE_STATE.get(), new BiomeOverrideState(determineBiomeOverride()));
@@ -807,7 +811,9 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     public ItemStack getDropBaseBlock(ServerPlayer player) {
         var stack = super.getDropBaseBlock(player);
         var tag = ItemNBT.getOrCreateTag(stack);
-        tag.put("itemHandler", itemStackHandler.serializeNBT(CurrentRegistries.getOrThrow()));
+        var itemHandlerOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, CurrentRegistries.getOrThrow());
+        itemStackHandler.serialize(itemHandlerOutput);
+        tag.put("itemHandler", itemHandlerOutput.buildResult());
         tag.put("config", getConfig().serializeNBT());
         ItemNBT.setTag(stack, tag);
         return stack;
@@ -818,7 +824,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             Item item = stack.getItem();
-            boolean isItemCapacitor = stack.is(JSGItemTags.STARGATE_ENERGY_CRYSTALS) && (stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM) != null);
+            boolean isItemCapacitor = stack.is(JSGItemTags.STARGATE_ENERGY_CRYSTALS) && ItemEnergyHelper.getStorage(stack) != null;
             return switch (slot) {
                 case 0, 1, 2, 3 -> StargateUpgrade.contains(item) && !hasUpgrade(item);
                 case 4 -> isItemCapacitor && getSupportedCapacitors() >= 1;
@@ -941,7 +947,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
                 ItemStack stack = itemStackHandler.getStackInSlot(i);
 
                 if (!stack.isEmpty()) {
-                    var capCapability = java.util.Optional.ofNullable(stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM));
+                    var capCapability = java.util.Optional.ofNullable(ItemEnergyHelper.getStorage(stack));
                     capCapability.ifPresent(energyStorage::addStorage);
                 }
             }
@@ -1054,7 +1060,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     }
 
     public void updateDevices() {
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
         var level = (ServerLevel) this.level;
         for (var pos : REDSTONE_IO_BLOCKS) {
             var state = level.getBlockState(pos);

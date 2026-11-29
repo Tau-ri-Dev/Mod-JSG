@@ -9,8 +9,9 @@ import dev.tauri.jsgcore.common.helper.ItemHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -97,11 +98,11 @@ public abstract class StargateAbstractMemberBlock extends TickableBEBlock implem
     @Override
     @NotNull
     @ParametersAreNonnullByDefault
-    protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         boolean shift = player.isShiftKeyDown();
         boolean guiDisplayed = false;
         boolean camoChanged = false;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (!shift) {
                 if (level.getBlockEntity(pos) instanceof StargateAbstractMemberBE tile) {
                     if (tile.basePos != null && hand == InteractionHand.MAIN_HAND) {
@@ -113,13 +114,13 @@ public abstract class StargateAbstractMemberBlock extends TickableBEBlock implem
                     }
                 }
             }
-        } else return ItemInteractionResult.sidedSuccess(true);
-        return (!shift && (guiDisplayed || camoChanged)) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.FAIL;
+        } else return InteractionResult.SUCCESS;
+        return (!shift && (guiDisplayed || camoChanged)) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
     @Override
     @ParametersAreNonnullByDefault
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
+    public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
         super.wasExploded(level, pos, explosion);
         if (!level.isClientSide()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -147,7 +148,7 @@ public abstract class StargateAbstractMemberBlock extends TickableBEBlock implem
     @ParametersAreNonnullByDefault
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
         super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         BlockEntity e = level.getBlockEntity(blockPos);
         if (e instanceof StargateAbstractMemberBE) {
             ((StargateAbstractMemberBE) e).findBaseAndUpdateMergeState(null);
@@ -169,7 +170,7 @@ public abstract class StargateAbstractMemberBlock extends TickableBEBlock implem
 
     @Override
     @ParametersAreNonnullByDefault
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
         if (player.isCreative()) {
             if (!level.isClientSide()) {
                 if (level.getBlockEntity(pos) instanceof StargateAbstractMemberBE e) {
@@ -180,7 +181,7 @@ public abstract class StargateAbstractMemberBlock extends TickableBEBlock implem
                 }
             }
         }
-        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
     }
 
     @Override
@@ -239,7 +240,7 @@ public abstract class StargateAbstractMemberBlock extends TickableBEBlock implem
     @ParametersAreNonnullByDefault
     @Nonnull
     public RenderShape getRenderShape(BlockState blockState) {
-        return (blockState.getValue(dev.tauri.jsgcore.common.blockstate.JSGProperties.RENDER_BLOCK_PROPERTY) ? RenderShape.MODEL : RenderShape.ENTITYBLOCK_ANIMATED);
+        return (blockState.getValue(dev.tauri.jsgcore.common.blockstate.JSGProperties.RENDER_BLOCK_PROPERTY) ? RenderShape.MODEL : RenderShape.INVISIBLE);
     }
 
     @Override

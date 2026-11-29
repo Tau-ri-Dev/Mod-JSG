@@ -6,7 +6,7 @@ import dev.tauri.jsg.api.stargate.type.StargateTypes;
 import dev.tauri.jsg.common.registry.JSGBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -34,7 +34,7 @@ public class StargateMilkyWayBaseBlock extends StargateClassicBaseBlock {
 
     @Override
     @ParametersAreNonnullByDefault
-    protected @NotNull ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected @NotNull InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         var be = level.getBlockEntity(pos);
         if (be instanceof Stargate<?> sg) {
             var dm = sg.getDialingManager();
@@ -43,7 +43,7 @@ public class StargateMilkyWayBaseBlock extends StargateClassicBaseBlock {
                     var result = dm.updateManualDialingByHand(player, heldStack, hand);
                     //JSG.logger.info("Manual dialing update result: " + result.name());
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(heldStack, state, level, pos, player, hand, hitResult);
