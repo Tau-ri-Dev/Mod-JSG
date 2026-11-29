@@ -19,7 +19,7 @@ jobs:
       - name: Setup Java (JDK)
         uses: actions/setup-java@v5
         with:
-          java-version: '17'
+          java-version: '25'
           distribution: 'temurin'
           cache: 'gradle'
 
@@ -29,7 +29,7 @@ jobs:
       - name: Remove minecraft version from the mod version
         id: version
         run: |
-          CLEAN_VERSION="${GITHUB_REF_NAME#1.21.1-}"
+          CLEAN_VERSION="${GITHUB_REF_NAME#26.1.2-}"
           echo "clean_version=$CLEAN_VERSION" >> $GITHUB_OUTPUT
 
       - name: Run datagen
