@@ -3,26 +3,31 @@
   "downfall": 0,
   "has_precipitation": false,
   "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.badlands"
+      }
+    },
+    "minecraft:visual/sky_color": "#869bcf",
+    "minecraft:visual/fog_color": "#cdc199",
+    "minecraft:visual/water_fog_color": "#043975"
+  },
   "effects": {
-    "sky_color": 8821711,
-    "fog_color": 13484441,
     "water_color": 30719,
-    "water_fog_color": 276853,
     "grass_color": 13485178,
     "foliage_color": 13485178,
-    "grass_color_modifier": "none",
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2
-    },
-    "music": {
-      "max_delay": 24000,
-      "min_delay": 12000,
-      "replace_current_music": false,
-      "sound": "minecraft:music.overworld.badlands"
-    }
+    "grass_color_modifier": "none"
   },
   "spawn_costs": {},
   "spawners": {
@@ -67,12 +72,10 @@
       }
     ]
   },
-  "carvers": {
-    "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground"
-    ]
-  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground"
+  ],
   "features": [
     [],
     [
@@ -109,8 +112,6 @@
       "minecraft:disk_sand",
       "minecraft:disk_clay",
       "minecraft:disk_gravel"
-      
-
     ],
     [],
     [],

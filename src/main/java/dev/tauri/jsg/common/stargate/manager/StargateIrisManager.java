@@ -24,6 +24,7 @@ import dev.tauri.jsg.common.util.JSGAdvancementsUtil;
 import dev.tauri.jsgcore.common.blockentity.ScheduledTaskExecutorInterface;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
+import dev.tauri.jsgcore.common.helper.ItemHandlerHelper;
 import dev.tauri.jsgcore.common.sound.SoundEvent;
 import dev.tauri.jsgcore.common.util.EnumKeyInterface;
 import dev.tauri.jsgcore.common.util.EnumKeyMap;
@@ -35,6 +36,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -116,7 +118,7 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
     @NotNull
     @Override
     public ItemStack getIrisItem() {
-        return stargate.getItemHandler().getStackInSlot(8);
+        return ItemUtil.getStack(stargate.getItemHandler(), 8);
     }
 
     @Override
@@ -324,11 +326,11 @@ public class StargateIrisManager extends AbstractStargateManager<StargateClassic
 
             if (random > chance) {
                 irisItem.getItem().setDamage(irisItem, irisItem.getItem().getDamage(irisItem) + 1);
+                ItemHandlerHelper.setStack(stargate.getItemHandler(), 8, irisItem);
                 StargateComputerEvents.IRIS_DAMAGED.apply(IrisDamageSource.HIT, 1).sendVia(stargate);
             }
             if (irisItem.getCount() == 0) {
                 // iris broke
-                updateIrisType();
                 StargateComputerEvents.IRIS_DESTROYED.apply(IrisDestroyReason.COLLAPSED_UNDER_HIT).sendVia(stargate);
             }
             stargate.tryHeatUp(true, 2);

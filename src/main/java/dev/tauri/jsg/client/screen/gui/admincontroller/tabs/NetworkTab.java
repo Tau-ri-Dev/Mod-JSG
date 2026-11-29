@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.network.StargatePos;
@@ -24,9 +23,13 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -110,9 +113,8 @@ public class NetworkTab extends AdminControllerTab {
         var dims = baseGUI.sgNetwork.getAll().keySet().stream().map(k -> k.dimension).distinct().toList();
         var dimsList = dims.stream().map(DimensionWrapper::new).toList();
         DimensionWrapper allDims = new DimensionWrapper();
-        var dimBtn = new CycleButton.Builder<>(DimensionWrapper::getTitle)
+        var dimBtn = CycleButton.builder(DimensionWrapper::getTitle, allDims)
                 .withValues(Stream.concat(dimsList.stream(), Stream.of(allDims)).toList())
-                .withInitialValue(allDims)
                 .displayOnlyValue()
                 .create(0, 0, leftW, 20, Component.empty(), (btn, val) -> {
                     dimension = val.dimension;
@@ -129,6 +131,13 @@ public class NetworkTab extends AdminControllerTab {
                 .createRowHelper(4);
         helper.addChild(leftSide, 1);
         helper.addChild(networkMap, 3);
+    }
+
+    @Override
+    public void visitChildren(Consumer<AbstractWidget> widgetConsumer) {
+        // the map has to be rendered first, because dropdowns of the left side overlap it
+        widgetConsumer.accept(networkMap);
+        widgetConsumer.accept(leftSide);
     }
 
     public void updateSearch(String query) {
@@ -260,8 +269,8 @@ public class NetworkTab extends AdminControllerTab {
         }
 
         @Override
-        protected boolean isValidClickButton(int pButton) {
-            return pButton == 0 || pButton == 1 || pButton == 2;
+        protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
+            return buttonInfo.button() == 0 || buttonInfo.button() == 1 || buttonInfo.button() == 2;
         }
 
         @Override
@@ -351,7 +360,7 @@ public class NetworkTab extends AdminControllerTab {
             }
 
             @Override
-            protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
                 var sgPos = entry.getKey();
                 this.isHovered =
                         ((pMouseX - currentX - NetworkMap.this.getX()) >= this.getX() &&
@@ -370,15 +379,11 @@ public class NetworkTab extends AdminControllerTab {
 
                 float outsideFactor = (x != getX() || y != getY()) ? (float) (0.8f - (Math.min(1f, Math.sqrt((float) (x - getX()) * (float) (x - getX()) + (float) (y - getY()) * (float) (y - getY())) / 10000f) * 0.7f)) : 1f;
 
-                RenderSystem.enableBlend();
-                RenderSystem.setShaderColor(1, 1, 1, outsideFactor);
                 if (outsideFactor >= 1f && !entry.getKey().getName().isEmpty()) {
-                    graphics.drawCenteredString(NetworkTab.this.baseGUI.getMinecraft().font, entry.getKey().getName(), (int) (x + (wh / 2f)), (int) (y - 10), 0xffffff);
+                    graphics.centeredText(NetworkTab.this.baseGUI.getMinecraft().font, entry.getKey().getName(), (int) (x + (wh / 2f)), (int) (y - 10), 0xffffffff);
                 }
-                graphics.blit(Objects.requireNonNull(sgPos.getStargateType()).getAdminControllerIcon(),
-                        (int) x, (int) y, 0, 0.0F, 0.0F, wh, wh, wh, wh);
-                RenderSystem.setShaderColor(1, 1, 1, 1);
-                RenderSystem.disableBlend();
+                graphics.blit(RenderPipelines.GUI_TEXTURED, Objects.requireNonNull(sgPos.getStargateType()).getAdminControllerIcon(),
+                        (int) x, (int) y, 0.0F, 0.0F, wh, wh, wh, wh, ARGB.white(outsideFactor));
             }
 
             @Override
@@ -391,7 +396,7 @@ public class NetworkTab extends AdminControllerTab {
                 if (isHovered()) {
                     var sgPos = entry.getKey();
                     var posString = sgPos.gatePos.toShortString();
-                    graphics.renderComponentTooltip(NetworkTab.this.baseGUI.getMinecraft().font, List.of(
+                    graphics.setComponentTooltipForNextFrame(NetworkTab.this.baseGUI.getMinecraft().font, List.of(
                             Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.name").withStyle(ChatFormatting.BOLD)).append(" ").append(sgPos.getName()),
                             Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.pos").withStyle(ChatFormatting.BOLD)).append(" ").append(posString),
                             Component.empty().append(Component.translatable("gui.admincontroller.tab.network.map.stargate.type").withStyle(ChatFormatting.BOLD)).append(" ").append(Optional.ofNullable(sgPos.getStargateType()).map(t -> t.name).orElse("UNKNOWN")).append(" ").append(Component.literal("(" + Optional.ofNullable(sgPos.getStargateType()).map(t -> t.getId().toString()).orElse("UNKNOWN") + ")").withStyle(ChatFormatting.DARK_GRAY)),
@@ -407,20 +412,20 @@ public class NetworkTab extends AdminControllerTab {
             public boolean renderForeground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick, boolean otherRendered) {
                 if (otherRendered) return false;
                 if ((isHoveredOrFocused() && NetworkMap.this.isMouseInside(pMouseX, pMouseY)) || isNameFieldFocused()) {
-                    graphics.renderOutline(getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, 0xffffffff);
+                    graphics.outline(getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, 0xffffffff);
                     return true;
                 }
                 return false;
             }
 
             @Override
-            protected boolean clicked(double pMouseX, double pMouseY) {
+            public boolean isMouseOver(double pMouseX, double pMouseY) {
                 return isHovered();
             }
 
             @Override
-            public void onClick(double pMouseX, double pMouseY) {
-                super.onClick(pMouseX, pMouseY);
+            public void onClick(MouseButtonEvent event, boolean doubleClick) {
+                super.onClick(event, doubleClick);
                 select();
             }
 
@@ -493,37 +498,34 @@ public class NetworkTab extends AdminControllerTab {
 
         @Override
         public void renderBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-            graphics.pose().translate((currentX) + getX(), (currentY) + getY(), 0);
+            graphics.pose().translate((float) currentX + getX(), (float) currentY + getY());
             graphics.fillGradient((int) (minXY * scale) - 50, (int) (minXY * scale) - 50, (int) (maxXY * scale) + 50, (int) (maxXY * scale) + 50, 0xc52D2D2D, 0xc51D1D1D);
-            //graphics.renderOutline((int) (minXY * scale) - 25, (int) (minXY * scale) - 25, (int) (maxXY * scale) - (int) (minXY * scale) + 50, (int) (maxXY * scale) - (int) (minXY * scale) + 50, 0xc5000000);
+            //graphics.outline((int) (minXY * scale) - 25, (int) (minXY * scale) - 25, (int) (maxXY * scale) - (int) (minXY * scale) + 50, (int) (maxXY * scale) - (int) (minXY * scale) + 50, 0xc5000000);
             renderRaster(graphics, pMouseX, pMouseY, pPartialTick);
 
             var p = NetworkTab.this.baseGUI.player;
             if (dimension.isEmpty() || p.level().dimension() == dimension.get()) {
-                graphics.pose().pushPose();
-                graphics.pose().translate(0, 0, 5);
+                graphics.pose().pushMatrix();
                 var xOriginal = (int) (p.position().x() * scale) - 5;
                 var yOriginal = (int) (p.position().z() * scale) - 5;
                 var x = (Math.max(-currentX, Math.min(-currentX + NetworkMap.this.getWidth() - 14, xOriginal)));
                 var y = (Math.max(-currentY, Math.min(-currentY + NetworkMap.this.getHeight() - 14, yOriginal)));
 
                 float outsideFactor = (x != xOriginal || y != yOriginal) ? (float) (0.8f - (Math.min(1f, Math.sqrt((float) (x - xOriginal) * (float) (x - xOriginal) + (float) (y - yOriginal) * (float) (y - yOriginal)) / 10000f) * 0.7f)) : 1f;
-                RenderSystem.setShaderColor(1, 1, 1, outsideFactor);
-                graphics.blitSprite(Identifier.withDefaultNamespace("pending_invite/reject"), (int) x, (int) y, 10, 10);
-                RenderSystem.setShaderColor(1, 1, 1, 1);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("pending_invite/reject"), (int) x, (int) y, 10, 10, outsideFactor);
                 if (outsideFactor >= 1f)
-                    graphics.drawCenteredString(NetworkTab.this.baseGUI.getMinecraft().font, Component.translatable("gui.admincontroller.tab.network.map.you_are_here"), (int) (p.position().x() * scale), (int) (p.position().z() * scale) - 3 + 2 + 7, 0xffffff);
-                graphics.pose().popPose();
+                    graphics.centeredText(NetworkTab.this.baseGUI.getMinecraft().font, Component.translatable("gui.admincontroller.tab.network.map.you_are_here"), (int) (p.position().x() * scale), (int) (p.position().z() * scale) - 3 + 2 + 7, 0xffffffff);
+                graphics.pose().popMatrix();
             }
-            graphics.pose().pushPose();
-            graphics.pose().translate(-(currentX), -(currentY), 0);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate((float) -currentX, (float) -currentY);
             //.var i = 0;
-            //.graphics.drawString(Minecraft.getInstance().font, "currentX: " + currentX, 10, 10 * (++i), 0xffffff);
-            //.graphics.drawString(Minecraft.getInstance().font, "currentY: " + currentY, 10, 10 * (++i), 0xffffff);
-            //.graphics.drawString(Minecraft.getInstance().font, "scale: " + scale, 10, 10 * (++i), 0xffffff);
-            //.graphics.drawString(Minecraft.getInstance().font, "mouseX: " + ((pMouseX - getX() - currentX)) / scale, 10, 10 * (++i), 0xffffff);
-            //.graphics.drawString(Minecraft.getInstance().font, "mouseY: " + ((pMouseY - getY() - currentY)) / scale, 10, 10 * (++i), 0xffffff);
-            graphics.pose().popPose();
+            //.graphics.text(Minecraft.getInstance().font, "currentX: " + currentX, 10, 10 * (++i), 0xffffffff);
+            //.graphics.text(Minecraft.getInstance().font, "currentY: " + currentY, 10, 10 * (++i), 0xffffffff);
+            //.graphics.text(Minecraft.getInstance().font, "scale: " + scale, 10, 10 * (++i), 0xffffffff);
+            //.graphics.text(Minecraft.getInstance().font, "mouseX: " + ((pMouseX - getX() - currentX)) / scale, 10, 10 * (++i), 0xffffffff);
+            //.graphics.text(Minecraft.getInstance().font, "mouseY: " + ((pMouseY - getY() - currentY)) / scale, 10, 10 * (++i), 0xffffffff);
+            graphics.pose().popMatrix();
         }
 
         public void moveCenterTo(double x, double y, boolean scaleToFit) {
@@ -577,15 +579,15 @@ public class NetworkTab extends AdminControllerTab {
         }
 
         @Override
-        public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-            if (super.mouseClicked(pMouseX, pMouseY, pButton)) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            if (super.mouseClicked(event, doubleClick)) {
                 return true;
             }
-            if (isMouseInside(pMouseX, pMouseY) && this.active && this.visible) {
-                if (this.isValidClickButton(pButton)) {
-                    boolean flag = this.clicked(pMouseX, pMouseY);
+            if (isMouseInside(event.x(), event.y()) && this.active && this.visible) {
+                if (this.isValidClickButton(event.buttonInfo())) {
+                    boolean flag = this.isMouseOver(event.x(), event.y());
                     if (flag) {
-                        this.onClick(pMouseX, pMouseY);
+                        this.onClick(event, doubleClick);
                         return true;
                     }
                 }
@@ -595,7 +597,7 @@ public class NetworkTab extends AdminControllerTab {
         }
 
         @Override
-        public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
+        public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
             currentX = (int) (currentX + pDragX);
             currentY = (int) (currentY + pDragY);
             clampPosition();

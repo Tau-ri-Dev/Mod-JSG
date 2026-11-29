@@ -18,6 +18,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -114,54 +115,54 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
     }
 
     @Override
-    protected boolean clicked(double pMouseX, double pMouseY) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         return false;
     }
 
     @Override
-    protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         var font = Minecraft.getInstance().font;
         var data = baseGUI.stargateData;
         if (data == null || stargate.isEmpty()) {
-            graphics.pose().pushPose();
+            graphics.pose().pushMatrix();
             var c = Component.translatable("gui.admincontroller.tab.dialing.gate.not_linked").withStyle(ChatFormatting.RED);
             var cWidth = baseGUI.getMinecraft().font.width(c);
-            graphics.pose().translate(getX() + 205 + (float) (getWidth() - 205) / 2, getHeight() - 30, 0);
-            graphics.pose().scale(3, 3, 3);
-            graphics.pose().translate(-(float) cWidth / 2f, -5, 0);
-            graphics.drawString(baseGUI.getMinecraft().font, c, 0, 0, 0xffffff);
-            graphics.pose().popPose();
+            graphics.pose().translate(getX() + 205 + (float) (getWidth() - 205) / 2, getHeight() - 30);
+            graphics.pose().scale(3, 3);
+            graphics.pose().translate(-(float) cWidth / 2f, -5);
+            graphics.text(baseGUI.getMinecraft().font, c, 0, 0, 0xffffffff);
+            graphics.pose().popMatrix();
             return;
         }
         var x = getX() + 205;
         var y = getY() + 2;
-        graphics.drawString(font,
+        graphics.text(font,
                 getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.state"),
                         data.stargateState.name()
-                ), x, y, 0xffffff);
+                ), x, y, 0xffffffff);
         y += 10;
-        graphics.drawString(font,
+        graphics.text(font,
                 getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.subspace"),
                         data.stargateConnectionStatus.name()
-                ), x, y, 0xffffff);
+                ), x, y, 0xffffffff);
         y += 10;
-        graphics.drawString(font,
-                getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.energy"), JSGEnergyStorage.energyToString(data.energyBuffer)), x, y, 0xffffff);
+        graphics.text(font,
+                getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.energy"), JSGEnergyStorage.energyToString(data.energyBuffer)), x, y, 0xffffffff);
         y += 10;
-        graphics.drawString(font,
+        graphics.text(font,
                 getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.energy_consumption"),
                         String.format("%d", data.energyConsumption)
-                ), x, y, 0xffffff);
+                ), x, y, 0xffffffff);
         y += 10;
-        graphics.drawString(font,
+        graphics.text(font,
                 getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.seconds_open"),
                         data.secondsOpen == -1 ? "GATE CLOSED" : String.format("%d:%02d:%02d", (int) (data.secondsOpen / 3600), (int) ((data.secondsOpen % 3600) / 60), (data.secondsOpen % 60))
-                ), x, y, 0xffffff);
+                ), x, y, 0xffffffff);
         y += 10;
-        graphics.drawString(font,
+        graphics.text(font,
                 getStatusComponent(Component.translatable("gui.admincontroller.tab.diagnostics.seconds_to_close"),
                         data.secondsToClose == -1 ? "GATE CLOSED" : String.format("%d:%02d:%02.2f", (int) (data.secondsToClose / 3600), (int) ((data.secondsToClose % 3600) / 60), (data.secondsToClose % 60))
-                ), x, y, 0xffffff);
+                ), x, y, 0xffffffff);
     }
 
     protected Component getStatusComponent(MutableComponent title, String value) {
@@ -183,7 +184,7 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
             var lines = logs.get();
             GuiHelper.renderOutline(graphics, getX(), getY() - 2, getWidth() + 2, getHeight() + 4, 0xff9A9A9A, 1, true);
             graphics.fill(getX() + 1, getY() - 1, getX() + getWidth() + 1, getY() + getHeight() + 1, 0xff282828);
@@ -194,12 +195,12 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
             var isAtBottom = (s >= (m - font.lineHeight));
             ySize = 0;
             if (lines.isEmpty()) return;
-            graphics.pose().pushPose();
+            graphics.pose().pushMatrix();
             graphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
-            graphics.pose().pushPose();
+            graphics.pose().pushMatrix();
             var scale = 0.6f;
             var dateScale = 0.6f;
-            graphics.pose().scale(scale, scale, scale);
+            graphics.pose().scale(scale, scale);
             var y = (float) getY() + getHeight() - 1;
             y += (float) (m - s);
             y /= scale;
@@ -214,16 +215,16 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
                 var lineComponent = Component.empty().append(line.component()).withStyle(Style.EMPTY.withColor(line.color()));
                 var height = font.wordWrapHeight(lineComponent, maxWidth);
                 y -= height + 2;
-                graphics.pose().pushPose();
-                graphics.pose().scale(dateScale, dateScale, dateScale);
-                graphics.drawString(font, dateComponent, (int) (x / dateScale), (int) ((y + height / 2f) / dateScale - (font.lineHeight / 2f)), 0xffffff);
-                graphics.pose().popPose();
-                graphics.drawWordWrap(font, lineComponent, x + dateComponentWidth, (int) y, maxWidth, 0xffffff);
+                graphics.pose().pushMatrix();
+                graphics.pose().scale(dateScale, dateScale);
+                graphics.text(font, dateComponent, (int) (x / dateScale), (int) ((y + height / 2f) / dateScale - (font.lineHeight / 2f)), 0xffffffff);
+                graphics.pose().popMatrix();
+                graphics.textWithWordWrap(font, lineComponent, x + dateComponentWidth, (int) y, maxWidth, 0xffffffff);
                 ySize += (height + 2) * scale;
             }
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
             graphics.disableScissor();
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
 
             if (lastYSize != ySize && isAtBottom) {
                 setScrollAmount(getMaxScrollAmount());
@@ -240,11 +241,6 @@ public class DiagnosticsTab extends AdminControllerTabAsWidget {
         @Override
         public int innerPadding() {
             return 6;
-        }
-
-        @Override
-        protected boolean clicked(double pMouseX, double pMouseY) {
-            return false;
         }
 
         @Override

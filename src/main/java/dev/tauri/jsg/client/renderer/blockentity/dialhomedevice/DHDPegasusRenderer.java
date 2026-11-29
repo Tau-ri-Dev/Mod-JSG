@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.renderer.blockentity.dialhomedevice;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.api.JSGApi;
@@ -25,7 +24,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -147,23 +145,20 @@ public class DHDPegasusRenderer extends DHDAbstractRenderer<DHDPegasusRendererSt
                 ElementEnum.PEGASUS_DHD_FLUID_TANK_BASE
                         .bindTexture(rendererState.getBiomeOverlay())
                         .render(stack, bufferSource, combinedLight, combinedOverlay, false, r, g, b, a, false);
-                RenderSystem.enableBlend();
                 TextureAtlasSprite sprite = BlockRenderer.getFluidTexture(new FluidStack(MaterialType.REFINED_NAQUADAH.getFluid().get(), 1000), BlockRenderer.FluidTextureType.STILL);
                 if (sprite != null) {
                     stack.pushPose();
                     float height = assembled ? (rendererState.naquadahAmount / (float) rendererState.naquadahMaxAmount) : 1f;
                     stack.scale(1, height, 1);
                     ITexture.bindTextureWithMc(sprite.atlasLocation());
-                    var extension = IClientFluidTypeExtensions.of(MaterialType.REFINED_NAQUADAH.getFluid().type.get());
-                    var color = new Color(extension.getTintColor(), true);
+                    var color = new Color(BlockRenderer.getFluidTintColor(new FluidStack(MaterialType.REFINED_NAQUADAH.getFluid().get(), 1000)), true);
                     ElementEnum.PEGASUS_DHD_FLUID_TANK_FLUID
                             .render(stack, bufferSource, combinedLight, combinedOverlay, false, color.getRed() / 255f * r, color.getGreen() / 255f * g, color.getBlue() / 255f * b, color.getAlpha() / 255f * a, false, sprite);
                     stack.popPose();
                 }
                 ElementEnum.PEGASUS_DHD_FLUID_TANK_GLASS
                         .bindTexture(rendererState.getBiomeOverlay())
-                        .render(stack, bufferSource, combinedLight, combinedOverlay, false, r, g, b, a, false);
-                RenderSystem.disableBlend();
+                        .render(stack, bufferSource, combinedLight, combinedOverlay, false, r, g, b, a * 0.999f, false);
                 stack.popPose();
             };
         }

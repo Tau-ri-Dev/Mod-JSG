@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
@@ -37,11 +36,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
@@ -171,9 +171,9 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
-        RenderSystem.disableDepthTest();
-        GuiHelper.currentStack = graphics.pose();
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        GuiHelper.currentGraphics = graphics;
         if (irisTab.isVisible() && !irisTab.isOpen()) {
             if (irisTab.getIrisMode() != menu.gateTile.getIrisManager().getIrisMode())
                 irisTab.updateValue(menu.gateTile.getIrisManager().getIrisMode());
@@ -183,10 +183,9 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
         if (menu.gateTile.getConfig().getOptions().size() != configTab.getConfig().getOptions().size())
             configTab.updateConfig(menu.gateTile.getConfig(), true);
         renderTabsBg(graphics, mouseX, mouseY);
-        graphics.pose().translate(0, 0, 0.2f);
 
         ITexture.bindTextureWithMc(BACKGROUND_TEXTURE);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        GuiHelper.setColor(1, 1, 1, 1);
         drawModalRectWithCustomSizedTexture(leftPos, topPos, 0, 0, imageWidth, imageHeight, 512, 512);
 
         // Draw cross on inactive capacitors
@@ -197,7 +196,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
         int energyBarMaxWidth = 156;
         int currentIndex = 3;
         for (int i = 4; i < 7; i++) {
-            Optional<IEnergyStorage> energyStorage = Optional.ofNullable(ItemEnergyHelper.getStorage(menu.getSlot(i).getItem()));
+            Optional<EnergyHandler> energyStorage = Optional.ofNullable(ItemEnergyHelper.getStorage(menu.getSlot(i).getItem()));
             if (energyStorage.isPresent())
                 continue;
             energyBarMaxWidth -= 39;
@@ -206,22 +205,22 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
 
         int width = maxEnergyStored == 0 ? 0 : Math.round((JSGEnergyStorage.getEnergyPercent(energyStored, maxEnergyStored) * energyBarMaxWidth));
         int widthInternal = maxEnergyStored == 0 ? 0 : Math.round((JSGEnergyStorage.getEnergyPercent(energyStoredInternally, maxEnergyStored) * energyBarMaxWidth));
-        drawGradientRect(graphics.pose(), leftPos + 10, topPos + 69, leftPos + 10 + width, topPos + 69 + 6, 0xffcc2828, 0xff731616);
-        drawGradientRect(graphics.pose(), leftPos + 10, topPos + 69 + 3, leftPos + 10 + widthInternal, topPos + 69 + 6, 0xffCDBC29, 0xff707316);
+        drawGradientRect(leftPos + 10, topPos + 69, leftPos + 10 + width, topPos + 69 + 6, 0xffcc2828, 0xff731616);
+        drawGradientRect(leftPos + 10, topPos + 69 + 3, leftPos + 10 + widthInternal, topPos + 69 + 6, 0xffCDBC29, 0xff707316);
 
         // Draw ancient title
         //int[] pos = menu.gateTile.getSymbolType().getAncientTitlePos();
         //drawModalRectWithCustomSizedTexture(leftPos + 137, topPos + 4, pos[0], pos[1], 35, 8, 512, 512);
-        /*graphics.drawString(font, Component.literal("astria porta")
+        /*graphics.text(font, Component.literal("astria porta")
                 .withStyle(
                         Style.EMPTY.withFont(CoreFonts.ANCIENT_FONT).withColor(0xff404040)
-                ), leftPos + 50, topPos + 4, 0xffffff, false);*/
-        var title = Component.translatable("gui.stargate." + menu.gateTile.getStargateType().getId().toString().replace(':', '.') + ".title").withStyle(Style.EMPTY.withFont(CoreFonts.ANCIENT_FONT).withColor(0xff404040));
-        //GuiHelper.renderScrollingStringLeftAligned(graphics, font, title, leftPos + this.imageWidth - Math.min(font.width(title), 37) - 6, leftPos + this.imageWidth- 5, topPos + 5, 0xffffff, false);
-        graphics.drawString(font, title, leftPos + this.imageWidth - font.width(title) - 3, topPos + 5, 0xffffff, false);
+                ), leftPos + 50, topPos + 4, 0xffffffff, false);*/
+        var title = Component.translatable("gui.stargate." + menu.gateTile.getStargateType().getId().toString().replace(':', '.') + ".title").withStyle(Style.EMPTY.withFont(new FontDescription.Resource(CoreFonts.ANCIENT_FONT)).withColor(0xff404040));
+        //GuiHelper.renderScrollingStringLeftAligned(graphics, font, title, leftPos + this.imageWidth - Math.min(font.width(title), 37) - 6, leftPos + this.imageWidth- 5, topPos + 5, 0xffffffff, false);
+        graphics.text(font, title, leftPos + this.imageWidth - font.width(title) - 3, topPos + 5, 0xffffffff, false);
 
         ITexture.bindTextureWithMc(BACKGROUND_TEXTURE);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        GuiHelper.setColor(1, 1, 1, 1);
         boolean drawICFirstCable = false;
         boolean drawICSecondCable = false;
 
@@ -279,8 +278,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        RenderSystem.disableDepthTest();
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (infoTab != null) {
             infoTab.clearStrings();
             int y = 22;
@@ -328,8 +326,6 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
             }
         }
 
-        this.renderBackground(graphics, mouseX, mouseY, partialTicks);
-
         boolean hasAddressUpgrade = false;
         displayStaticAddresses = false;
         boolean hasIrisUpgrade = !menu.getSlot(8).getItem().isEmpty();
@@ -367,7 +363,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
         energyStoredInternally = energyStorageInternal.getTrueEnergyStored();
 
         for (int i = 4; i < 7; i++) {
-            Optional<IEnergyStorage> energyStorage = Optional.ofNullable(ItemEnergyHelper.getStorage(menu.getSlot(i).getItem()));
+            Optional<EnergyHandler> energyStorage = Optional.ofNullable(ItemEnergyHelper.getStorage(menu.getSlot(i).getItem()));
 
             if (energyStorage.isEmpty())
                 continue;
@@ -384,24 +380,19 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
             menu.slots.set(i, slot);
         }
 
-        graphics.pose().pushPose();
-        super.render(graphics, mouseX, mouseY, partialTicks);
-
-        renderTooltip(graphics, mouseX, mouseY);
-        graphics.pose().popPose();
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        RenderSystem.disableDepthTest();
+    protected void extractLabels(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         String caps = I18n.format("gui.stargate.energy_crystals");
-        graphics.drawString(font, caps, this.imageWidth - 8 - font.width(caps), 16, 4210752, false);
+        graphics.text(font, caps, this.imageWidth - 8 - font.width(caps), 16, 0xFF404040, false);
 
         String energyPercent = String.format("%.2f", JSGEnergyStorage.getEnergyPercent(energyStored, maxEnergyStored) * 100) + " %";
-        graphics.drawString(font, energyPercent, this.imageWidth - 8 - font.width(energyPercent), 79, 4210752, false);
+        graphics.text(font, energyPercent, this.imageWidth - 8 - font.width(energyPercent), 79, 0xFF404040, false);
 
-        graphics.drawString(font, I18n.format("gui.upgrades"), 8, 16, 4210752, false);
-        graphics.drawString(font, I18n.format("container.inventory"), 8, imageHeight - 96 + 2, 4210752, false);
+        graphics.text(font, I18n.format("gui.upgrades"), 8, 16, 0xFF404040, false);
+        graphics.text(font, I18n.format("container.inventory"), 8, imageHeight - 96 + 2, 0xFF404040, false);
 
         renderTabsFg(graphics, mouseX, mouseY);
 
@@ -435,7 +426,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
                 power.add(toCloseFormatting + String.format("%.2f s", toClose));
             }
 
-            drawHoveringText(graphics, font, power, mouseX - leftPos, mouseY - topPos);
+            drawHoveringText(graphics, font, power, mouseX, mouseY);
         }
     }
 

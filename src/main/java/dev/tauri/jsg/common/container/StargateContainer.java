@@ -27,7 +27,7 @@ import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
@@ -64,7 +64,7 @@ public class StargateContainer extends JSGContainer implements OpenTabHolderInte
         }
         this.gateTile = (StargateClassicBaseBE<?>) baseTile;
         this.pos = gateTile.getBlockPos();
-        IItemHandler itemHandler = gateTile.getItemHandler();
+        var itemHandler = gateTile.getItemHandler();
 
         for (int col = 0; col < 4; col++) {
             addSlot(new SlotHandler(itemHandler, col, 9 + 18 * col, 27));
@@ -144,7 +144,7 @@ public class StargateContainer extends JSGContainer implements OpenTabHolderInte
             var biomeSlotId = 7;
             var addressSlots = openedSlots.stream().filter(slot -> (
                     slot >= 9 && slot <= (8 + SymbolType.values(JSGSymbolUsages.STARGATES.get()).size())
-                            && gateTile.getItemHandler().isItemValid(slot, stack) && !getSlot(slot).hasItem()
+                            && gateTile.getItemHandler().isValid(slot, ItemResource.of(stack)) && !getSlot(slot).hasItem()
             )).toList();
 
             // Capacitors
@@ -186,7 +186,7 @@ public class StargateContainer extends JSGContainer implements OpenTabHolderInte
                 return ItemStack.EMPTY;
             }
             // Biome override blocks
-            else if (openedSlots.contains(biomeSlotId) && gateTile.getItemHandler().isItemValid(biomeSlotId, stack)) {
+            else if (openedSlots.contains(biomeSlotId) && gateTile.getItemHandler().isValid(biomeSlotId, ItemResource.of(stack))) {
                 if (!getSlot(biomeSlotId).hasItem()) {
                     ItemStack stack1 = stack.copy();
                     stack1.setCount(1);

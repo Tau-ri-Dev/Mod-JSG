@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.mainmenu;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.screen.widget.base.JSGButtonClassic;
@@ -8,6 +7,7 @@ import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nonnull;
@@ -47,9 +47,9 @@ public class MainMenuNotifications {
             int i = 0;
             for (String s : lines) {
                 if (parentScreen instanceof GuiCustomMainMenu)
-                    ((GuiCustomMainMenu) parentScreen).drawCenteredString(parentScreen.getMinecraft().font, s, centerX, rectY + 18 + (10 * i), 0x404040, false);
+                    ((GuiCustomMainMenu) parentScreen).drawCenteredString(parentScreen.getMinecraft().font, s, centerX, rectY + 18 + (10 * i), 0xff404040, false);
                 else
-                    GuiCustomMainMenu.graphics.text(parentScreen.getMinecraft().font, s, centerX - (parentScreen.getMinecraft().font.width(s) / 2), rectY + 18 + (10 * i), 0x404040);
+                    GuiCustomMainMenu.graphics.text(parentScreen.getMinecraft().font, s, centerX - (parentScreen.getMinecraft().font.width(s) / 2), rectY + 18 + (10 * i), 0xff404040);
                 i++;
             }
         }
@@ -111,8 +111,7 @@ public class MainMenuNotifications {
         this.width = winWidth;
         this.height = winHeight;
         if (currentDisplayed == null) return;
-        poseStack.pushPose();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        poseStack.pushMatrix();
 
         int[] center = getCenterPos(BACKGROUND_WIDTH, BACKGROUND_HEIGHT);
         int x = center[0];
@@ -125,15 +124,15 @@ public class MainMenuNotifications {
 
         currentDisplayed.render(mouseX, mouseY, width, height, x, y, parentScreen);
 
-        poseStack.popPose();
+        poseStack.popMatrix();
 
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (currentDisplayed == null) return false;
-        if (mouseButton != 0) return false;
+        if (event.button() != 0) return false;
         for (JSGButtonClassic guiButton : currentDisplayed.buttons) {
-            if (guiButton.mouseClicked(mouseX, mouseY, mouseButton)) {
+            if (guiButton.mouseClicked(event, doubleClick)) {
                 guiButton.playDownSound(mc.getSoundManager());
                 currentDisplayed.actionPerformed(guiButton);
                 return true;

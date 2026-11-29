@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.Stargate;
@@ -17,11 +16,12 @@ import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.ArrayList;
 import java.util.Optional;
 
 import static dev.tauri.jsgcore.client.screen.util.GuiHelper.drawModalRectWithCustomSizedTexture;
@@ -97,8 +98,8 @@ public class AdminControllerGUI extends Screen {
     }
 
     @Override
-    public void resize(Minecraft pMinecraft, int pWidth, int pHeight) {
-        super.resize(pMinecraft, pWidth, pHeight);
+    public void resize(int pWidth, int pHeight) {
+        super.resize(pWidth, pHeight);
         clearWidgets();
         init();
     }
@@ -129,18 +130,12 @@ public class AdminControllerGUI extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        GuiHelper.currentStack = pGuiGraphics.pose();
-        renderBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-    }
-
-    public void renderBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.renderBackground(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        GuiHelper.currentGraphics = graphics;
+        super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
         if (responseBar != null)
-            responseBar.render(graphics, pMouseX, pMouseY, pPartialTick);
+            responseBar.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
         ITexture.bindTextureWithMc(BACKGROUND_TEXTURE);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
         drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, 512, 512);
     }
 
@@ -154,14 +149,28 @@ public class AdminControllerGUI extends Screen {
         }
     }
 
+    /**
+     * The default implementation asks only the first widget under the cursor
+     */
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (tabNavigationBar != null && this.tabNavigationBar.keyPressed(pKeyCode)) {
-            return true;
-        } else if (super.keyPressed(pKeyCode, pScanCode, pModifiers)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        for (var child : new ArrayList<>(children())) {
+            if (!child.mouseClicked(event, doubleClick)) continue;
+            setFocused(child);
+            if (event.button() == 0) setDragging(true);
             return true;
         }
-        return pKeyCode == 257 || pKeyCode == 335;
+        return false;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (tabNavigationBar != null && this.tabNavigationBar.keyPressed(event.key())) {
+            return true;
+        } else if (super.keyPressed(event)) {
+            return true;
+        }
+        return event.key() == 257 || event.key() == 335;
     }
 
     public void handleResponsePacket(ACResponsePacketToClient packet) {

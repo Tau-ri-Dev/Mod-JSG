@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.renderer.item.dialer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.JSG;
@@ -16,7 +15,6 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.awt.*;
 
-import static dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer.drawTexturedRect;
 
 public class UDModesRenderUtils {
 
@@ -26,12 +24,9 @@ public class UDModesRenderUtils {
         stack.scale(1, -1, 1);
         stack.pushPose();
         stack.mulPose(Axis.ZP.rotationDegrees(180));
-        RenderSystem.enableDepthTest();
 
         ITexture.bindTextureWithMc(JSGMapping.rl(JSG.MOD_ID, "textures/gui/universe_warning.png"));
-        RenderSystem.setShaderColor(color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, color.getAlpha() / 255f);
-        drawTexturedRect(stack, source, light, 0, 0, 0, 0.24f, 0.24f);
-        RenderSystem.setShaderColor(1f, 1, 1f, 1f);
+        IUniverseDialerScreen.drawTexturedRect(stack, source, 0, 0, 0, 0.24f, 0.24f, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, color.getAlpha() / 255f);
         stack.popPose();
         stack.popPose();
     }

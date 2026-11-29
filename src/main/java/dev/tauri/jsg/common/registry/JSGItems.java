@@ -29,7 +29,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -137,13 +136,13 @@ public class JSGItems {
     public static final RegistryObjectWrapper<JSGItem> IRIS_BLADE = Constants.JSG_ITEM_HELPER.builder("titanium_iris_blade").clearTooltip().setInTabs(List.of(() -> CoreTabs.TAB_RESOURCES)).buildGeneric();
     public static final RegistryObjectWrapper<JSGItem> QUAD_IRIS_BLADE = Constants.JSG_ITEM_HELPER.builder("titanium_quad_iris_blade").clearTooltip().setInTabs(List.of(() -> CoreTabs.TAB_RESOURCES)).buildGeneric();
     public static final RegistryObjectWrapper<JSGItem> UPGRADE_IRIS = REGISTER.register("titanium_iris", () ->
-            IrisItem.createDurability(500, new ItemStack(MaterialType.TITANIUM.getItem(MaterialItemType.INGOT).get()), EnumIrisType.IRIS_TITANIUM)
+            IrisItem.createDurability(500, MaterialType.TITANIUM.getItem(MaterialItemType.INGOT).get(), EnumIrisType.IRIS_TITANIUM)
     );
 
     public static final RegistryObjectWrapper<JSGItem> IRIS_BLADE_TRINIUM = Constants.JSG_ITEM_HELPER.builder("trinium_iris_blade").clearTooltip().setInTabs(List.of(() -> CoreTabs.TAB_RESOURCES)).buildGeneric();
     public static final RegistryObjectWrapper<JSGItem> QUAD_IRIS_BLADE_TRINIUM = Constants.JSG_ITEM_HELPER.builder("trinium_quad_iris_blade").clearTooltip().setInTabs(List.of(() -> CoreTabs.TAB_RESOURCES)).buildGeneric();
     public static final RegistryObjectWrapper<JSGItem> UPGRADE_IRIS_TRINIUM = REGISTER.register("trinium_iris", () ->
-            IrisItem.createDurability(1000, new ItemStack(MaterialType.TRINIUM.getItem(MaterialItemType.INGOT).get()), EnumIrisType.IRIS_TRINIUM)
+            IrisItem.createDurability(1000, MaterialType.TRINIUM.getItem(MaterialItemType.INGOT).get(), EnumIrisType.IRIS_TRINIUM)
     );
 
     public static final RegistryObjectWrapper<JSGItem> UPGRADE_SHIELD = REGISTER.register("stargate_shield", IrisItem::createShield);

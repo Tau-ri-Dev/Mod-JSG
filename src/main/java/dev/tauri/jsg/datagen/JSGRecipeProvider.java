@@ -20,7 +20,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -509,7 +508,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("BPB")
                 .pattern("PCP")
                 .pattern("BPB")
-                .define('B', IntersectionIngredient.of(Ingredient.of(Tags.Items.GLASS_PANES), Ingredient.of(Tags.Items.DYED_WHITE)))
+                .define('B', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_WHITE)))
                 .define('P', MaterialType.NAQUADAH_ALLOY.forgeTags().plates())
                 .define('C', CoreItems.CIRCUIT_CONTROL_NAQUADAH.get())
                 .unlockedBy("has_white_pane", has(Items.WHITE_STAINED_GLASS_PANE))
@@ -586,7 +585,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('1', CoreItems.COPPER_INGOT_EXPOSED.get())
                 .define('2', CoreItems.COPPER_INGOT_WEATHERED.get())
                 .define('3', CoreItems.COPPER_INGOT_OXIDIZED.get())
-                .define('P', IntersectionIngredient.of(Ingredient.of(Tags.Items.GLASS_PANES), Ingredient.of(Tags.Items.DYED_BLACK)))
+                .define('P', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_BLACK)))
                 .define('C', CoreItems.CIRCUIT_CONTROL_NAQUADAH.get())
                 .define('B', Items.STONE_BUTTON)
                 .unlockedBy("has_exposed_copper", has(CoreItems.COPPER_INGOT_EXPOSED.get()))
@@ -907,7 +906,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("X#X")
                 .define('X', MaterialType.TITANIUM.forgeTags().nuggets())
                 .define('#', MaterialType.TITANIUM.forgeTags().plates())
-                .define('G', IntersectionIngredient.of(Ingredient.of(Tags.Items.GLASS_PANES), Ingredient.of(Tags.Items.DYED_RED)))
+                .define('G', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_RED)))
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_pane", has(Items.RED_STAINED_GLASS_PANE))
@@ -920,7 +919,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("X#X")
                 .define('X', MaterialType.TITANIUM.forgeTags().nuggets())
                 .define('#', MaterialType.TITANIUM.forgeTags().plates())
-                .define('G', IntersectionIngredient.of(Ingredient.of(Tags.Items.GLASS_PANES), Ingredient.of(Tags.Items.DYED_CYAN)))
+                .define('G', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_CYAN)))
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .unlockedBy("has_pane", has(Items.CYAN_STAINED_GLASS_PANE))

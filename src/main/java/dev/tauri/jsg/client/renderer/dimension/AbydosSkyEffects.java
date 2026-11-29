@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.*;
@@ -27,7 +28,7 @@ public class AbydosSkyEffects extends AbstractSkyEffects {
     }
 
     public static final Function<CustomSkyObjectRenderer, CustomSkyObjectRenderer.UVGetter> ADVANCED_MOON_PHASER = (sun) -> (moon1, corner, level, ticks, partialTicks, poseStack, camera, projectionMatrix, isFoggy, fogType, setupFog) -> {
-        var t = level.getTimeOfDay(partialTicks);
+        var t = camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partialTicks) / 360f;
         var sunCelestialAngle = sun.getObjectCelestialAngle(t, false);
         var sunHorizontalAngle = sun.getObjectHorizontalAngle(t, false);
         var moonCelestialAngle = moon1.getObjectCelestialAngle(t, false);

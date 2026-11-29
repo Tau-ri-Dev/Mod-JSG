@@ -95,7 +95,9 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -303,9 +305,9 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
                     if (getIrisManager().hasPhysicalIris() && irisItem.isDamageableItem()) {
                         var damage = (new Random().nextInt(heatCoefficient) + 1);
                         irisItem.getItem().setDamage(irisItem, irisItem.getItem().getDamage(irisItem) + damage);
+                        itemStackHandler.setStackInSlot(8, irisItem);
                         StargateComputerEvents.IRIS_DAMAGED.apply(IrisDamageSource.HEAT, damage).sendVia(this);
                         if (irisItem.getCount() == 0) {
-                            getIrisManager().updateIrisType();
                             StargateComputerEvents.IRIS_DESTROYED.apply(IrisDestroyReason.MELTED_DOWN).sendVia(this);
                         }
                         JSGSoundHelper.playSoundEvent(level, getGateCenterPos(), JSGSoundEvents.IRIS_HIT);
@@ -822,7 +824,8 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     private final JSGItemStackHandler itemStackHandler = new JSGItemStackHandler(8 + SymbolType.values(JSGSymbolUsages.STARGATES.get()).size()) {
 
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int slot, ItemResource resource) {
+            var stack = resource.toStack();
             Item item = stack.getItem();
             boolean isItemCapacitor = stack.is(JSGItemTags.STARGATE_ENERGY_CRYSTALS) && ItemEnergyHelper.getStorage(stack) != null;
             return switch (slot) {
@@ -854,13 +857,13 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         }
 
         @Override
-        protected int getStackLimit(int slot, ItemStack stack) {
+        protected int getCapacity(int slot, ItemResource resource) {
             return 1;
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
-            super.onContentsChanged(slot);
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
+            super.onContentsChanged(slot, previousContents);
             if (getLevel() == null || getLevel().isClientSide()) return;
 
             switch (slot) {
@@ -885,8 +888,8 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
         }
 
         @Override
-        protected void onLoad() {
-            super.onLoad();
+        public void deserialize(ValueInput input) {
+            super.deserialize(input);
             if (getStargateLevel() == null || getStargateLevel().isClientSide()) return;
             sendState(CoreStateTypes.BIOME_OVERRIDE_STATE.get(), new BiomeOverrideState(determineBiomeOverride()));
             getIrisManager().updateIrisType();
@@ -944,10 +947,8 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
             energyStorage.clearStorages();
 
             for (int i = 4; i < 7; i++) {
-                ItemStack stack = itemStackHandler.getStackInSlot(i);
-
-                if (!stack.isEmpty()) {
-                    var capCapability = java.util.Optional.ofNullable(ItemEnergyHelper.getStorage(stack));
+                if (!itemStackHandler.getStackInSlot(i).isEmpty()) {
+                    var capCapability = java.util.Optional.ofNullable(ItemEnergyHelper.getStorage(itemStackHandler, i));
                     capCapability.ifPresent(energyStorage::addStorage);
                 }
             }
@@ -961,6 +962,11 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     // -----------------------------------------------------------------------------
     // Capabilities
     public JSGItemStackHandler getInventoryHandler() {
+        return itemStackHandler;
+    }
+
+    @Override
+    public ResourceHandler<ItemResource> getItemHandler() {
         return itemStackHandler;
     }
 
@@ -1071,17 +1077,17 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
     }
 
     // ----------------------------------------------
-// OC/CC
+    // OC/CC
     @Override
     public String getDeviceType() {
         return "STARGATE_CLASSIC";
     }
 
     // ----------------------------------------------
-// JUB
+	// JUB
     public JUBDevice jubDevice = new JUBDevice(this) {
         @Nullable
-        public IEnergyStorage getEnergyStorage() {
+        public EnergyHandler getEnergyStorage() {
             return StargateClassicBaseBE.this.getEnergyManager().getStorage();
         }
 

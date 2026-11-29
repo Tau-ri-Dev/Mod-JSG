@@ -26,7 +26,7 @@ public class ClientListener {
 
     @SubscribeEvent
     public static void onSounds(PlaySoundEvent event) {
-        if (event.getSound() != null && event.getSound().getLocation().toString().equalsIgnoreCase("minecraft:music.menu")) {
+        if (event.getSound() != null && event.getSound().getIdentifier().toString().equalsIgnoreCase("minecraft:music.menu")) {
             event.setSound(null);
         }
     }
@@ -35,8 +35,8 @@ public class ClientListener {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onGuiOpen(ScreenEvent.Opening event) {
-        if (event.getScreen() instanceof LevelLoadingScreen) {
-            event.setNewScreen(new LevelGenerationScreen());
+        if (event.getScreen() instanceof LevelLoadingScreen screen && Minecraft.getInstance().level == null) {
+            event.setNewScreen(new LevelGenerationScreen(screen.loadTracker));
             return;
         }
         if (!JSGConfig.General.disableJSGMainMenu.get()) {
@@ -63,8 +63,8 @@ public class ClientListener {
     }
 
     private static void onGuiOpenImpl(ScreenEvent.Init event) {
-        if (event.getScreen() instanceof LevelLoadingScreen) {
-            Minecraft.getInstance().setScreenAndShow(new LevelGenerationScreen());
+        if (event.getScreen() instanceof LevelLoadingScreen screen && Minecraft.getInstance().level == null) {
+            Minecraft.getInstance().setScreenAndShow(new LevelGenerationScreen(screen.loadTracker));
             return;
         }
         if (!JSGConfig.General.disableJSGMainMenu.get()) {

@@ -1,10 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.mainmenu;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.faststats.screen.minecraft.ConsentScreen;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.client.screen.EnumMainMenuGateType;
@@ -31,12 +27,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix3x2fStack;
 import org.joml.Vector2i;
 
 import javax.annotation.Nonnull;
@@ -50,7 +49,7 @@ import static dev.tauri.jsgcore.client.sound.JSGSoundHelperClient.playPositioned
 
 public class GuiCustomMainMenu extends Screen {
     public static GuiGraphicsExtractor graphics;
-    public static PoseStack poseStack;
+    public static Matrix3x2fStack poseStack;
 
     public static final String WEBSITE = "https://justsgmod.eu/";
 
@@ -95,9 +94,9 @@ public class GuiCustomMainMenu extends Screen {
     public GuiCustomMainMenu() {
         super(Component.translatable("narrator.screen.title"));
         tick();
-        Screen.PANORAMA = new GuiStargateBackgroundRenderer();
+        Minecraft.getInstance().gameRenderer.panorama = new GuiStargateBackgroundRenderer();
 
-        var gateRenderer = (GuiStargateBackgroundRenderer) Screen.PANORAMA;
+        var gateRenderer = (GuiStargateBackgroundRenderer) Minecraft.getInstance().gameRenderer.panorama;
         this.theme = gateRenderer.theme;
         this.gateType = gateRenderer.gateType;
     }
@@ -190,16 +189,17 @@ public class GuiCustomMainMenu extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    }
+
+    @Override
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (checkMetricsConsent())
             return;
         GuiCustomMainMenu.graphics = graphics;
-        GuiHelper.currentStack = GuiCustomMainMenu.graphics.pose();
+        GuiHelper.currentGraphics = graphics;
         poseStack = graphics.pose();
-        poseStack.pushPose();
-        Lighting.setupForEntityInInventory();
-        RenderSystem.enableDepthTest();
-        font = Minecraft.getInstance().font;
+        poseStack.pushMatrix();
         tick();
         if (menuDisplayed == -1) {
             menuDisplayed = (long) tick;
@@ -260,7 +260,7 @@ public class GuiCustomMainMenu extends Screen {
             menuWasDisplayedIgnoredFPS = true;
         }
 
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
     public static boolean soundIntroPlayed = false;
@@ -268,20 +268,20 @@ public class GuiCustomMainMenu extends Screen {
     protected boolean checkMetricsConsent() {
         if (!displayMetricsConsent) return false;
         displayMetricsConsent = false;
-        getMinecraft().forceSetScreen(new ConsentScreen(this, true));
+        getMinecraft().setScreenAndShow(new ConsentScreen(this, true));
         return true;
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (super.keyPressed(pKeyCode, pScanCode, pModifiers))
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event))
             return true;
         if (!JSGConfig.General.enableLogo.get()) return false;
         double current = (tick - firstTransitionStart);
         if (current > FIRST_TRANSITION_LENGTH) {
             return false;
         }
-        if (pKeyCode == InputConstants.KEY_RETURN || pKeyCode == InputConstants.KEY_SPACE) {
+        if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_SPACE) {
             firstTransitionStart = (tick - FIRST_TRANSITION_LENGTH);
             soundIntroPlayed = true;
             JSGSoundHelperClient.playMainMenuTheme(GuiCustomMainMenu::getMusicVolume, JSGPositionedSounds.MAINMENU_INTRO, false);
@@ -300,10 +300,9 @@ public class GuiCustomMainMenu extends Screen {
         double step = FIRST_TRANSITION_LENGTH / 5D;
         double alpha = 1 - Math.min(1, (Math.max(0, current - (4.5D * step)) / (step / 2)));
 
-        poseStack.pushPose();
-        poseStack.translate(0, 0, 52);
-        poseStack.pushPose();
-        RenderSystem.enableBlend();
+        poseStack.pushMatrix();
+        graphics.nextStratum();
+        poseStack.pushMatrix();
 
         var introFrameInt = (int) current - (3 * 20);
 
@@ -327,39 +326,38 @@ public class GuiCustomMainMenu extends Screen {
             ITexture.bindTextureWithMc(JSGMapping.rl(JSG.MOD_ID, "textures/gui/wormhole/milkyway/ezgif-frame-" + introFrame + ".jpg"));
             drawScaledCustomSizeModalRect(0, 0, 0, 0, 1920, 1080, width, height, 1920, 1080);
         }
-        poseStack.popPose();
+        poseStack.popMatrix();
 
-        poseStack.pushPose();
-        graphics.setColor(1, 1, 1, 1);
-
+        poseStack.pushMatrix();
         var center = getCenterPos(0, 0);
         if (alpha > 0.75)
-            drawCenteredString(font, "We are not associated with Mojang.", center[0], height - PADDING - 10, 0xFFFFFF, true);
+            drawCenteredString(font, "We are not associated with Mojang.", center[0], height - PADDING - 10, 0xFFFFFFFF, true);
 
-        RenderSystem.disableBlend();
-        poseStack.popPose();
-        poseStack.popPose();
+        poseStack.popMatrix();
+        poseStack.popMatrix();
     }
 
     @Override
-    public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
-        return musicSlider.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+    public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
+        return musicSlider.mouseDragged(event, pDragX, pDragY);
     }
 
     @Override
-    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
-        return musicSlider.mouseReleased(pMouseX, pMouseY, pButton);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return musicSlider.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-        boolean result = NOTIFIER.mouseClicked(mouseX, mouseY, mouseButton);
-        if (mouseButton == 0 && NOTIFIER.currentDisplayed == null) {
-            if (musicSlider.mouseClicked(mouseX, mouseY, mouseButton)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        boolean result = NOTIFIER.mouseClicked(event, doubleClick);
+        double mouseX = event.x();
+        double mouseY = event.y();
+        if (event.button() == 0 && NOTIFIER.currentDisplayed == null) {
+            if (musicSlider.mouseClicked(event, doubleClick)) {
                 return true;
             }
             for (JSGButtonClassic guiButton : buttonList) {
-                if (guiButton.mouseClicked(mouseX, mouseY, mouseButton)) {
+                if (guiButton.mouseClicked(event, doubleClick)) {
                     guiButton.playDownSound(getMinecraft().getSoundManager());
                     actionPerformed(guiButton);
                     result = true;
@@ -432,7 +430,7 @@ public class GuiCustomMainMenu extends Screen {
                     minecraft.setScreen(new JoinMultiplayerScreen(this));
                     break;
                 case 2:
-                    minecraft.setScreen(new OptionsScreen(this, minecraft.options));
+                    minecraft.setScreen(new OptionsScreen(this, minecraft.options, false));
                     break;
                 case 3:
                     minecraft.stop();
@@ -451,10 +449,10 @@ public class GuiCustomMainMenu extends Screen {
      * Used to draw buttons
      */
     public void drawButtons(int mouseX, int mouseY) {
-        poseStack.pushPose();
-        poseStack.translate((zoomOutCoef * width), (zoomOutCoef * width), 50);
-        musicSlider.renderWidget(graphics, mouseX, mouseY, 0);
-        poseStack.popPose();
+        poseStack.pushMatrix();
+        poseStack.translate((float) (zoomOutCoef * width), (float) (zoomOutCoef * width));
+        musicSlider.extractWidgetRenderState(graphics, mouseX, mouseY, 0);
+        poseStack.popMatrix();
 
         // General buttons
         for (JSGButtonClassic button : buttonList) {
@@ -465,7 +463,6 @@ public class GuiCustomMainMenu extends Screen {
                 ((IconButton) button).texture = MainMenuGateRenderer.getIconsTexture(gateType);
         }
         for (int i = -2; i <= 2; i++) {
-            RenderSystem.enableBlend();
             int btn = getButtonForDisplay(i);
             IconButton button = (IconButton) buttonList.get(btn);
             int x = (int) ((width - (button.width + PADDING * 2)) + (zoomOutCoef * width));
@@ -483,21 +480,20 @@ public class GuiCustomMainMenu extends Screen {
                 int labelHigh = label.length * 10;
                 int syDefault = (button.getY() + (button.height / 2));
                 int syStart = syDefault - (labelHigh / 2);
-                int color = 0xffffff;
+                int color = 0xffffffff;
                 for (int ii = 0; ii < label.length; ii++) {
-                    graphics.drawString(font, label[ii], button.getX() - PADDING / 2 - font.width(label[ii]), syStart + ii * 10, color);
-                    color = 0x404040;
+                    graphics.text(font, label[ii], button.getX() - PADDING / 2 - font.width(label[ii]), syStart + ii * 10, color);
+                    color = 0xff404040;
                 }
             }
             if (i == -1 || i == 1) {
                 button.drawButton(graphics, mouseX, mouseY);
             }
-            RenderSystem.disableBlend();
         }
     }
 
     public void drawBackground() {
-        Screen.PANORAMA.render(graphics, width, height, 1 - (float) zoomOutCoef, 0);
+        ((GuiStargateBackgroundRenderer) Minecraft.getInstance().gameRenderer.panorama).render(graphics, width, height, 1 - (float) zoomOutCoef, 0);
     }
 
     /**
@@ -509,24 +505,24 @@ public class GuiCustomMainMenu extends Screen {
             center[1] -= 30;
             // Debug
             int i = 0;
-            graphics.drawString(font, "FPS: " + Minecraft.getInstance().getFps(), PADDING, center[1] + (10 * (++i)), 0xffffff);
-            graphics.drawString(font, "width: " + width, PADDING, center[1] + (10 * (++i)), 0xffffff);
-            graphics.drawString(font, "height: " + height, PADDING, center[1] + (10 * (++i)), 0xffffff);
-            graphics.drawString(font, "time: " + String.format("%.4f", tick), PADDING, center[1] + (10 * (++i)), 0xffffff);
-            //graphics.drawString(font, "timeHere: " + String.format("%.4f", (tick % BACKGROUND_STAY_TIME)), PADDING, center[1] + (10 * (++i)), 0xffffff);
-            //graphics.drawString(font, "backgroundScale: " + String.format("%.4f", backgroundScale), PADDING, center[1] + (10 * (++i)), 0xffffff);
-            //graphics.drawString(font, "backgroundTransition: " + String.format("%.4f", backgroundTransition), PADDING, center[1] + (10 * (++i)), 0xffffff);
-            //graphics.drawString(font, "currentBackground: " + currentBackground, PADDING, center[1] + (10 * (++i)), 0xffffff);
-            //graphics.drawString(font, "gateType: " + gateType.toString(), PADDING, center[1] + (10 * (++i)), 0xffffff);
-            graphics.drawString(font, "currentButton: " + currentButton, PADDING, center[1] + (10 * (++i)), 0xffffff);
-            graphics.drawString(font, "currentAct: " + ProgressJSON.get().currentActId, PADDING, center[1] + (10 * (++i)), 0xffffff);
+            graphics.text(font, "FPS: " + Minecraft.getInstance().getFps(), PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            graphics.text(font, "width: " + width, PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            graphics.text(font, "height: " + height, PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            graphics.text(font, "time: " + String.format("%.4f", tick), PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            //graphics.text(font, "timeHere: " + String.format("%.4f", (tick % BACKGROUND_STAY_TIME)), PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            //graphics.text(font, "backgroundScale: " + String.format("%.4f", backgroundScale), PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            //graphics.text(font, "backgroundTransition: " + String.format("%.4f", backgroundTransition), PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            //graphics.text(font, "currentBackground: " + currentBackground, PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            //graphics.text(font, "gateType: " + gateType.toString(), PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            graphics.text(font, "currentButton: " + currentButton, PADDING, center[1] + (10 * (++i)), 0xffffffff);
+            graphics.text(font, "currentAct: " + ProgressJSON.get().currentActId, PADDING, center[1] + (10 * (++i)), 0xffffffff);
         }
 
-        poseStack.pushPose();
-        poseStack.translate(-zoomOutCoef * width, 0, 0);
-        graphics.drawString(font, JSG_RUNNING_TEXT, PADDING, PADDING, 0xffffff);
-        graphics.drawString(font, "Running on Minecraft Java " + JSG.MC_VERSION, PADDING, PADDING + 10, 0xffffff);
-        poseStack.popPose();
+        poseStack.pushMatrix();
+        poseStack.translate((float) (-zoomOutCoef * width), 0);
+        graphics.text(font, JSG_RUNNING_TEXT, PADDING, PADDING, 0xffffffff);
+        graphics.text(font, "Running on Minecraft Java " + JSG.MC_VERSION, PADDING, PADDING + 10, 0xffffffff);
+        poseStack.popMatrix();
 
 
         int sizeXTauri = width / 10;
@@ -539,33 +535,31 @@ public class GuiCustomMainMenu extends Screen {
         int x = (int) (center[0] * 0.25);
         int y = (int) (center[1] * 0.5);
 
-        RenderSystem.enableBlend();
 
         // Tauri dev logo
         ITexture.bindTextureWithMc(LOGO_TAURI);
         drawScaledCustomSizeModalRect(PADDING, height - PADDING - sizeYTauri, 0, 0, 411, 230, sizeXTauri, sizeYTauri, 410, 229);
 
         // JSG logo - main
-        poseStack.pushPose();
-        poseStack.translate(-zoomOutCoef * width, 0, 0);
+        poseStack.pushMatrix();
+        poseStack.translate((float) (-zoomOutCoef * width), 0);
         ITexture.bindTextureWithMc(LOGO_JSG);
         drawScaledCustomSizeModalRect(x, y, 0, 0, JSG_LOGO_SIZE.x(), JSG_LOGO_SIZE.y(), sizeXJSG, sizeYJSG, JSG_LOGO_SIZE.x(), JSG_LOGO_SIZE.y());
-        poseStack.popPose();
+        poseStack.popMatrix();
 
-        poseStack.pushPose();
-        poseStack.translate(0, zoomOutCoef * height, 0);
-        poseStack.translate(0, 0, 51);
+        poseStack.pushMatrix();
+        poseStack.translate(0, (float) (zoomOutCoef * height));
+        graphics.nextStratum();
         String[] tip = tipEnum.text;
 
         int startY = -(tip.length * 10);
         int i = 0;
         center = getCenterPos(0, 0);
         for (String s : tip) {
-            drawCenteredString(font, Component.translatable(s).getString(), center[0], height - PADDING + startY + i * 10, 0xCEAD28, true);
+            drawCenteredString(font, Component.translatable(s).getString(), center[0], height - PADDING + startY + i * 10, 0xFFCEAD28, true);
             i++;
         }
-        poseStack.popPose();
-        RenderSystem.disableBlend();
+        poseStack.popMatrix();
     }
 
     /**
@@ -583,23 +577,23 @@ public class GuiCustomMainMenu extends Screen {
             int sizeYTauri = (230 * sizeXTauri) / 411;
             if (isPointInRegion(PADDING, height - PADDING - sizeYTauri, sizeXTauri, sizeYTauri, mouseX, mouseY)) {
                 List<Component> authors = List.of(Component.literal("Click to open Tau'ri Dev github").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)));
-                graphics.renderTooltip(font, authors, Optional.empty(), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, authors, Optional.empty(), mouseX, mouseY);
             }
         } else {
-            poseStack.pushPose();
-            poseStack.translate(0, 0, 50);
-            drawGradientRect(poseStack.last().pose(), 0, 0, 0, width, height, -1072689136, -804253680);
+            poseStack.pushMatrix();
+            graphics.nextStratum();
+            drawGradientRect(0, 0, width, height, -1072689136, -804253680);
             NOTIFIER.render(mouseX, mouseY, width, height, this);
-            poseStack.popPose();
+            poseStack.popMatrix();
         }
     }
 
     public void drawCenteredString(Font fontRendererIn, @Nonnull String text, int x, int y, int color, boolean shadow) {
         if (shadow) {
-            graphics.drawCenteredString(fontRendererIn, text, x, y, color);
+            graphics.centeredText(fontRendererIn, text, x, y, color);
             return;
         }
-        graphics.drawString(fontRendererIn, text, (x - fontRendererIn.width(text) / 2), y, color, false);
+        graphics.text(fontRendererIn, text, (x - fontRendererIn.width(text) / 2), y, color, false);
     }
 
     public int kinoXStart = -1;
@@ -657,14 +651,11 @@ public class GuiCustomMainMenu extends Screen {
             kinoSound.tick();
         }
 
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees((float) kinoAngle));
-        RenderSystem.enableBlend();
-        graphics.setColor(1, 1, 1, 1);
+        poseStack.pushMatrix();
+        poseStack.rotate((float) Math.toRadians(kinoAngle));
         ITexture.bindTextureWithMc(LOGO_TAURI);
         drawScaledCustomSizeModalRect(kinoX, kinoY, 0, 0, 410, 229, 100, 50, 411, 230);
-        RenderSystem.disableBlend();
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
     public void firstInit() {
@@ -694,10 +685,10 @@ public class GuiCustomMainMenu extends Screen {
 
                     buttons.get(0).setY(rectY + MainMenuNotifications.BACKGROUND_HEIGHT - 30);
                     buttons.get(0).setX(xCenter - buttons.get(0).getWidth() - (PADDING / 2));
-                    buttons.get(0).render(graphics, mouseX, mouseY, 0);
+                    buttons.get(0).extractRenderState(graphics, mouseX, mouseY, 0);
                     buttons.get(1).setX(xCenter + (PADDING / 2));
                     buttons.get(1).setY(buttons.get(0).getY());
-                    buttons.get(1).render(graphics, mouseX, mouseY, 0);
+                    buttons.get(1).extractRenderState(graphics, mouseX, mouseY, 0);
                 }
 
                 @Override

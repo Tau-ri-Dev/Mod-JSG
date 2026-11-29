@@ -33,6 +33,11 @@ public abstract class AdminControllerTabAsWidget extends AbstractWidget implemen
     }
 
     @Override
+    public Component getTabExtraNarration() {
+        return Component.empty();
+    }
+
+    @Override
     public void visitChildren(Consumer<AbstractWidget> widgetConsumer) {
         widgetConsumer.accept(this);
     }

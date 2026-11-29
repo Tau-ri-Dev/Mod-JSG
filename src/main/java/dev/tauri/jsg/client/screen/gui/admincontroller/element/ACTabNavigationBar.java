@@ -2,6 +2,7 @@ package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -154,9 +154,10 @@ public class ACTabNavigationBar extends AbstractContainerEventHandler implements
      * @param pMouseY      the y-coordinate of the mouse cursor.
      * @param pPartialTick the partial tick time.
      */
-    public void render(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         for (var tabbutton : this.tabButtons) {
-            tabbutton.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            tabbutton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         }
     }
 
@@ -206,7 +207,7 @@ public class ACTabNavigationBar extends AbstractContainerEventHandler implements
      * @return {@code true} if the key press was handled, {@code false} otherwise.
      */
     public boolean keyPressed(int pKeycode) {
-        if (Screen.hasControlDown()) {
+        if (Minecraft.getInstance().hasControlDown()) {
             int i = this.getNextTabIndex(pKeycode);
             if (i != -1) {
                 this.selectTab(Mth.clamp(i, 0, this.tabs.size() - 1), true);
@@ -231,7 +232,7 @@ public class ACTabNavigationBar extends AbstractContainerEventHandler implements
             if (pKeycode == 258) {
                 int i = this.currentTabIndex();
                 if (i != -1) {
-                    int j = Screen.hasShiftDown() ? i - 1 : i + 1;
+                    int j = Minecraft.getInstance().hasShiftDown() ? i - 1 : i + 1;
                     return Math.floorMod(j, this.tabs.size());
                 }
             }

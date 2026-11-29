@@ -43,9 +43,7 @@ neoForge {
             clientData()
             systemProperty("jsg.is_datagen", "true")
             programArguments.addAll '--mod', project.mod_id, '--all',
-                    '--output', file('src/generated/resources/').absolutePath,
-                    '--existing', file('src/main/resources/').absolutePath,
-                    '--existing-mod', 'jsg_core'
+                    '--output', file('src/generated/resources/').absolutePath
         }
         gameTestServer {
             client()

@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.renderer.blockentity.stargate;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.JSG;
@@ -12,6 +11,7 @@ import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsgcore.client.model.IModelLoader;
 import dev.tauri.jsgcore.client.renderer.BlockRenderer;
 import dev.tauri.jsgcore.client.renderer.LinkableRenderer;
+import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
 import dev.tauri.jsgcore.client.texture.ITextureLoader;
 import dev.tauri.jsgcore.common.blockentity.CamouflageBE;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
@@ -24,11 +24,16 @@ import dev.tauri.jsgcore.common.util.vectors.Vector3f;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,6 +42,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -45,7 +51,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class StargateAbstractRenderer<S extends StargateAbstractRendererState> implements LinkableRenderer, BlockEntityRenderer<StargateAbstractBaseBE<?, ?>>, IMultiStructureRenderer<StargateAbstractBaseBE<?, ?>> {
+public abstract class StargateAbstractRenderer<S extends StargateAbstractRendererState> implements LinkableRenderer, BlockEntityRenderer<StargateAbstractBaseBE<?, ?>, StargateAbstractRenderer.RenderState>, IMultiStructureRenderer<StargateAbstractBaseBE<?, ?>> {
 
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(StargateAbstractBaseBE<?, ?> blockEntity) {
@@ -64,7 +70,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     @Override
     @ParametersAreNonnullByDefault
-    public boolean shouldRenderOffScreen(StargateAbstractBaseBE baseBE) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 
@@ -75,7 +81,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     @Override
     @ParametersAreNonnullByDefault
-    public boolean shouldRender(StargateAbstractBaseBE baseBE, Vec3 vec3) {
+    public boolean shouldRender(StargateAbstractBaseBE<?, ?> baseBE, Vec3 vec3) {
         return BlockEntityRenderer.super.shouldRender(baseBE, vec3);
     }
 
@@ -83,15 +89,16 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     @SuppressWarnings("unchecked")
     @ParametersAreNonnullByDefault
-    public void initForGui(StargateAbstractBaseBE<?, ?> tile, GuiGraphicsExtractor graphics, float partialTicks) {
+    public void initForGui(StargateAbstractBaseBE<?, ?> tile, PoseStack stack, MultiBufferSource source, float partialTicks) {
         tileEntity = tile;
         level = tile.getLevel();
         rendererState = (S) tile.getStateManager().getRendererStateClient();
-        this.stack = graphics.pose();
+        this.stack = stack;
         this.partialTicks = partialTicks;
-        this.source = graphics.bufferSource();
+        this.source = source;
         tileEntity.getStateManager().getChevronsState().update(this.partialTicks);
         StargateRendererStatic.currentStack = stack;
+        StargateRendererStatic.currentSource = source;
         StargateRendererStatic.packedLight = 0;
     }
 
@@ -102,7 +109,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         double skySum = 0;
         for (Map.Entry<BlockPos, BlockState> block : tileEntity.getMergeHelper().getBlocks().entrySet()) {
             for (var side : Direction.values()) {
-                int light = LevelRenderer.getLightColor(level, block.getKey().offset(side.getUnitVec3i()));
+                int light = LevelRenderer.getLightCoords(level, block.getKey().offset(side.getUnitVec3i()));
                 var blockLight = LightCoordsUtil.block(light);
                 var skyLight = LightCoordsUtil.sky(light);
                 var coef = (blockLight + skyLight + 1) / 32f;
@@ -125,16 +132,36 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             if (!(tile instanceof CamouflageBE camoBE)) continue;
             var camoState = camoBE.getCamoBlock();
             if (camoState.isAir()) continue;
-            int light = LevelRenderer.getLightColor(level, block.getKey());
+            int light = LevelRenderer.getLightCoords(level, block.getKey());
             BlockRenderer.renderBlockShaded(tileEntity.getLevel(), block.getKey(), camoState, block.getKey().subtract(tileEntity.getBlockPos()), this.stack, this.source, light, combinedOverlay);
         }
         this.stack.popPose();
     }
 
     @Override
+    public RenderState createRenderState() {
+        return new RenderState();
+    }
+
+    @Override
+    @ParametersAreNonnullByDefault
+    public void extractRenderState(StargateAbstractBaseBE<?, ?> be, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPosition, breakProgress);
+        state.be = be;
+        state.partialTick = partialTick;
+    }
+
+    @Override
+    @ParametersAreNonnullByDefault
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        var buffer = new SubmitBufferSource(collector);
+        render(state.be, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        buffer.flush(poseStack);
+    }
+
     @ParametersAreNonnullByDefault
     @SuppressWarnings("unchecked")
-    public void render(StargateAbstractBaseBE baseBE, float partialTicks, PoseStack stack, MultiBufferSource bufferSource, int ignoredLight, int combinedOverlay) {
+    public void render(StargateAbstractBaseBE<?, ?> baseBE, float partialTicks, PoseStack stack, MultiBufferSource bufferSource, int ignoredLight, int combinedOverlay) {
         renderLink(baseBE.getBlockPos(), baseBE, stack, bufferSource);
         tileEntity = baseBE;
         rendererState = (S) baseBE.getStateManager().getRendererStateClient();
@@ -156,7 +183,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
             // render stargate model
             this.stack.pushPose();
-            if (JSGConfig.Debug.renderBoundingBoxes.get() || Minecraft.getInstance().getEntityRenderDispatcher().shouldRenderHitBoxes()) {
+            if (JSGConfig.Debug.renderBoundingBoxes.get() || Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
                 this.stack.pushPose();
                 ((JSGAxisAlignedBB) tileEntity.getRenderBoundingBox()).inset(tileEntity.getBlockPos()).render(Component.literal("RenderBox"), stack, bufferSource);
                 tileEntity.getEventHorizonManager().getLocalTeleportBox().render(Component.literal("TeleportBox"), stack, bufferSource, 42 / 255f, 169 / 255f, 215 / 255f, 1);
@@ -180,6 +207,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             applyTransformations();
             this.stack.pushPose();
             StargateRendererStatic.currentStack = this.stack;
+            StargateRendererStatic.currentSource = this.source;
             StargateRendererStatic.packedLight = combinedLight;
             var gateRedColor = getGateColor();
             renderWholeGate();
@@ -478,7 +506,6 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
                 double arg2 = (((tickFromStart - VORTEX_START) / SPEED_FACTOR) - (3.65 + 0.75)) / 1.5;
                 if (!shouldRenderBackVortex() || arg2 <= 0) {
                     stack.pushPose();
-                    RenderSystem.enableBlend();
                     stack.mulPose(Axis.YN.rotationDegrees(180));
 
                     // Bind non-kawoosh texture from back
@@ -489,7 +516,6 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
                     Float alpha = Math.max(0, 1.0f - rendererState.whiteOverlayAlpha - 0.3f - noxAlpha);
 
                     rendererState.frontStrip.render(tick, 0f, 0f, false, alpha, 1, getEventHorizonColor().first(), getEventHorizonColor().second());
-                    RenderSystem.disableBlend();
                     stack.popPose();
                 }
             }
@@ -520,7 +546,6 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         float tick = (float) JSGMinecraftHelper.getClientTick();
 
         if (!closingAnimation) {
-            RenderSystem.enableBlend();
             for (int k = (backOnly ? 1 : 0); k < (shouldRenderBackVortex() ? 1 : 2); k++) {
                 stack.pushPose();
                 if (k == 1) {
@@ -548,7 +573,6 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
                 }
                 stack.popPose();
             }
-            RenderSystem.disableBlend();
         }
         if (shouldRenderBackVortex()) {
             renderBackVortex(closingAnimation, tick);
@@ -582,7 +606,6 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         var mixColors = JSGColorUtil.blendColors(c, 0xff37044A, redMul);
         var mixColorsInner = JSGColorUtil.blendColors(c2, 0xff000000, redMul);
 
-        RenderSystem.enableBlend();
         stack.pushPose();
         stack.last().pose().rotate(Axis.ZP.rotationDegrees((float) (rotationZ % 360f)));
         scaleVortex();
@@ -622,7 +645,6 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             stack.popPose();
         }
         stack.popPose();
-        RenderSystem.disableBlend();
     }
 
     protected void renderIris(boolean backOnly) {
@@ -665,5 +687,10 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         public boolean closing() {
             return this == CLOSING || this == SHRINKING;
         }
+    }
+
+    public static class RenderState extends BlockEntityRenderState {
+        protected StargateAbstractBaseBE<?, ?> be;
+        protected float partialTick;
     }
 }

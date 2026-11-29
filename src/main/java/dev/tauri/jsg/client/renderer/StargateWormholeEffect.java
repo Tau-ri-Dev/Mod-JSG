@@ -1,8 +1,6 @@
 package dev.tauri.jsg.client.renderer;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.common.effect.StargateWormholeType;
 import dev.tauri.jsg.common.registry.JSGPositionedSounds;
@@ -106,7 +104,7 @@ public class StargateWormholeEffect {
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
         if (isPlaying) {
-            InputConstants.Key key = InputConstants.getKey(event.getKey(), event.getScanCode());
+            InputConstants.Key key = InputConstants.getKey(event.getKeyEvent());
             KeyMapping.set(key, false);
         }
     }
@@ -114,7 +112,7 @@ public class StargateWormholeEffect {
     @SubscribeEvent
     public static void onSoundPlay(PlaySoundEvent event) {
         if (!isPlaying) return;
-        if (event.getOriginalSound().getLocation() == JSGPositionedSounds.WORMHOLE_TRAVEL.event.get().getLocation())
+        if (event.getOriginalSound().getIdentifier() == JSGPositionedSounds.WORMHOLE_TRAVEL.event.get().location())
             return;
         event.setSound(null);
     }
@@ -122,11 +120,8 @@ public class StargateWormholeEffect {
     @SuppressWarnings("unused")
     public static void render(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
         if (!isPlayingWhite && !isPlaying) return;
-        PoseStack stack = graphics.pose();
-        GuiHelper.currentStack = graphics.pose();
-        RenderSystem.enableBlend();
-        stack.pushPose();
-        stack.translate(0, 0, 100);
+        GuiHelper.currentGraphics = graphics;
+        graphics.nextStratum();
         float whiteCoef = getWhiteCoef();
         if (isPlaying && (!isPlayingWhite || whiteCoef >= 0.29289f)) {
             renderWormholeFrame(graphics, getCurrentAnimationState());
@@ -137,7 +132,6 @@ public class StargateWormholeEffect {
         if (isPlayingWhite) {
             renderWhiteFlash(graphics, getWhiteAlpha(whiteCoef));
         }
-        stack.popPose();
     }
 
     private static void renderWormholeFrame(GuiGraphicsExtractor graphics, int frame) {
@@ -165,7 +159,7 @@ public class StargateWormholeEffect {
     }
 
     private static void renderWhiteFlash(GuiGraphicsExtractor graphics, float alpha) {
-        GuiHelper.currentStack = graphics.pose();
+        GuiHelper.currentGraphics = graphics;
         GuiHelper.drawRect(0, 0, graphics.guiWidth(), graphics.guiHeight(), 0x00ffffff | ((int) (alpha * 0xff) << 24));
     }
 }

@@ -1,9 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.mainmenu;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.JSGApi;
@@ -15,25 +12,22 @@ import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolMilkyWayEnu
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolPegasusEnum;
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolUniverseEnum;
 import dev.tauri.jsg.api.stargate.type.StargateTypes;
+import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.ChevronTextureList;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateMilkyWayRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargatePegasusRenderer;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
+import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
 import dev.tauri.jsgcore.common.util.math.NumberUtils;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.gui.LayeredDraw;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL14C;
-import org.lwjgl.opengl.GL46C;
 
-import static dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu.graphics;
-import static dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu.poseStack;
 
 public class MainMenuGateRenderer {
     public static Identifier getIconsTexture(EnumMainMenuGateType gateType) {
@@ -46,83 +40,85 @@ public class MainMenuGateRenderer {
 
     public static double coefficient = 1.0;
 
-    public static float translationZ = 0;
     public static float disassemblyCoef = 0;
 
+    private static PoseStack poseStack;
+    private static MultiBufferSource source;
+
     @SuppressWarnings("all")
-    public static void renderGate(EnumMainMenuGateType gateType, int x, int y, float size, double tick) {
-        renderGate(gateType, x, y, 0f, size, 7, true, tick);
+    public static void renderGate(GuiGraphicsExtractor graphics, EnumMainMenuGateType gateType, int x, int y, float size, double tick) {
+        renderGate(graphics, gateType, x, y, 0f, size, 7, true, tick);
     }
 
     @SuppressWarnings("all")
-    public static void renderGate(EnumMainMenuGateType gateType, int x, int y, float zFactor, float size, int chevronsActive, boolean finalActive, double tick) {
+    public static void renderGate(GuiGraphicsExtractor graphics, EnumMainMenuGateType gateType, int x, int y, float zFactor, float size, int chevronsActive, boolean finalActive, double tick) {
         coefficient = 1 * 0.75; //JSGConfig.General.mainMenuRingRotationCoefficient;
-        poseStack.pushPose();
+        var disassembly = disassemblyCoef;
+        GuiModelRenderer.submit(graphics, x - (int) (size * 10), y - (int) (size * 10), x + (int) (size * 10), y + (int) (size * 10), (stack, bufferSource) -> {
+            poseStack = stack;
+            source = bufferSource;
+            disassemblyCoef = disassembly;
+            poseStack.pushPose();
 
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+            poseStack.scale(size, -size, size);
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(Math.min(1f, (disassembly * 2f)) * 90));
 
-        translationZ = 0; //((ClientHooks.getGuiFarPlane() - 40000) / size);
-        poseStack.translate(x, y, 0);
-        poseStack.scale(size, -size, size);
-        poseStack.translate(0, 0, -translationZ);
-        poseStack.translate(0, 0, translationZ * zFactor);
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(Math.min(1f, (disassemblyCoef * 2f)) * 90));
+            AbstractOBJModel.setGUIRender();
 
-        AbstractOBJModel.setGUIRender();
+            switch (gateType) {
+                case MILKYWAY:
+                    renderMWGate(tick, chevronsActive, finalActive);
+                    break;
+                case PEGASUS:
+                    renderPEGGate(tick);
+                    break;
+                case UNIVERSE:
+                    renderUNIGate(tick);
+                    break;
+                default:
+                    break;
+            }
 
-        switch (gateType) {
-            case MILKYWAY:
-                renderMWGate(tick, chevronsActive, finalActive);
-                break;
-            case PEGASUS:
-                renderPEGGate(tick);
-                break;
-            case UNIVERSE:
-                renderUNIGate(tick);
-                break;
-            default:
-                break;
-        }
+            AbstractOBJModel.resetRenderType();
 
-        AbstractOBJModel.resetRenderType();
-
-        poseStack.popPose();
-        poseStack.popPose();
+            poseStack.popPose();
+            poseStack.popPose();
+            disassemblyCoef = 0;
+        });
         disassemblyCoef = 0;
     }
 
     @SuppressWarnings("all")
-    public static void renderDHD(EnumMainMenuGateType gateType, int x, int y, float zFactor, float size, double tick) {
+    public static void renderDHD(GuiGraphicsExtractor graphics, EnumMainMenuGateType gateType, int x, int y, float zFactor, float size, double tick) {
         coefficient = 1 * 0.75; //JSGConfig.General.mainMenuRingRotationCoefficient;
-        poseStack.pushPose();
+        var disassembly = disassemblyCoef;
+        GuiModelRenderer.submit(graphics, x - (int) (size * 10), y - (int) (size * 10), x + (int) (size * 10), y + (int) (size * 10), (stack, bufferSource) -> {
+            poseStack = stack;
+            source = bufferSource;
+            disassemblyCoef = disassembly;
+            poseStack.pushPose();
 
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+            poseStack.scale(size, -size, size);
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(180 - Math.min(1f, (disassembly * 2f)) * 90));
 
-        translationZ = ((ClientHooks.getGuiFarPlane() - 1200) / size);
-        poseStack.translate(x, y, 0);
-        poseStack.scale(size, -size, size);
-        poseStack.translate(0, 0, -translationZ);
-        poseStack.translate(0, 0, translationZ * zFactor);
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - Math.min(1f, (disassemblyCoef * 2f)) * 90));
+            AbstractOBJModel.setGUIRender();
 
-        AbstractOBJModel.setGUIRender();
+            switch (gateType) {
+                case MILKYWAY:
+                    renderMWDHD(tick);
+                    break;
+                default:
+                    break;
+            }
 
-        switch (gateType) {
-            case MILKYWAY:
-                renderMWDHD(tick);
-                break;
-            default:
-                break;
-        }
+            AbstractOBJModel.resetRenderType();
 
-        AbstractOBJModel.resetRenderType();
-
-        poseStack.popPose();
-        poseStack.popPose();
+            poseStack.popPose();
+            poseStack.popPose();
+            disassemblyCoef = 0;
+        });
         disassemblyCoef = 0;
     }
 
@@ -134,8 +130,8 @@ public class MainMenuGateRenderer {
         poseStack.mulPose(Axis.ZP.rotationDegrees((float) (-(tick * (1.8f * coefficient / 2)) % 360)));
         poseStack.translate(-StargateMilkyWayRenderer.RING_LOC.x, -StargateMilkyWayRenderer.RING_LOC.z, -StargateMilkyWayRenderer.RING_LOC.y);
         poseStack.translate(0, 0, disCoef);
-        ElementEnum.MILKYWAY_RING.bindTexture().render(poseStack, graphics.bufferSource(), 0);
-        JSGSymbolTypes.MILKYWAY.get().getOrigin().getModel(StargateTypes.MILKYWAY.get(), StargatePointOfOriginsDefaults.get(StargateTypes.MILKYWAY.get(), StargatePointOfOriginsDefaults.MilkyWay.TAURI), StargatePointOfOriginsDefaults.VARIANT_GATE).render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_RING.bindTexture().render(poseStack, source, 0);
+        JSGSymbolTypes.MILKYWAY.get().getOrigin().getModel(StargateTypes.MILKYWAY.get(), StargatePointOfOriginsDefaults.get(StargateTypes.MILKYWAY.get(), StargatePointOfOriginsDefaults.MilkyWay.TAURI), StargatePointOfOriginsDefaults.VARIANT_GATE).render(poseStack, source, 0);
 
         poseStack.popPose();
 
@@ -150,29 +146,23 @@ public class MainMenuGateRenderer {
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
                 poseStack.translate(0, 0, disCoef * 2f * chevronCoef);
-                if (light) {
-                    float color = chevrons.getColor(chevron);
-                    RenderSystem.setShaderColor(color, color, color, 1);
-                } else
-                    RenderSystem.setShaderColor(1, 1, 1, 1);
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(chevrons.get(CoreBiomeOverlays.NORMAL.get(), chevron, light)).bindTexture();
-                ElementEnum.MILKYWAY_CHEVRON_MOVING.render(poseStack, graphics.bufferSource(), 0);
+                ElementEnum.MILKYWAY_CHEVRON_MOVING.render(poseStack, source, 0);
                 poseStack.translate(0, 0, disCoef * chevronCoef);
-                ElementEnum.MILKYWAY_CHEVRON_LIGHT.render(poseStack, graphics.bufferSource(), 0);
+                ElementEnum.MILKYWAY_CHEVRON_LIGHT.render(poseStack, source, 0);
                 poseStack.translate(0, 0, -disCoef * 4f * chevronCoef);
                 if (!light) {
-                    ElementEnum.MILKYWAY_CHEVRON_FRAME.bindTexture().render(poseStack, graphics.bufferSource(), 0);
-                    ElementEnum.MILKYWAY_CHEVRON_BACK.render(poseStack, graphics.bufferSource(), 0);
+                    ElementEnum.MILKYWAY_CHEVRON_FRAME.bindTexture().render(poseStack, source, 0);
+                    ElementEnum.MILKYWAY_CHEVRON_BACK.render(poseStack, source, 0);
                 }
                 poseStack.popPose();
-                RenderSystem.setShaderColor(1, 1, 1, 1);
             }
         }
         poseStack.popPose();
 
         // Gate
         poseStack.pushPose();
-        ElementEnum.MILKYWAY_GATE.bindTexture().render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_GATE.bindTexture().render(poseStack, source, 0);
         poseStack.popPose();
     }
 
@@ -180,28 +170,28 @@ public class MainMenuGateRenderer {
         var disCoef = Math.max(0, disassemblyCoef - 0.5f) * 1.5f;
 
         poseStack.pushPose();
-        ElementEnum.MILKYWAY_DHD_BASE.bindTexture().render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_DHD_BASE.bindTexture().render(poseStack, source, 0);
 
         poseStack.pushPose();
         poseStack.translate(0, disCoef * 4, 0);
-        ElementEnum.MILKYWAY_DHD_BUTTON_CONSOLE.render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_DHD_BUTTON_CONSOLE.render(poseStack, source, 0);
         poseStack.popPose();
 
         poseStack.pushPose();
         poseStack.translate(0, disCoef, 0);
-        ElementEnum.MILKYWAY_DHD_CRYSTAL_HOLDER.render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_DHD_CRYSTAL_HOLDER.render(poseStack, source, 0);
         poseStack.popPose();
 
-        ElementEnum.MILKYWAY_DHD_UPGRADE_COVER.render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_DHD_UPGRADE_COVER.render(poseStack, source, 0);
 
         poseStack.pushPose();
         poseStack.translate(0, disCoef * 2, 0);
-        ElementEnum.MILKYWAY_DHD_CRYSTALS.bindTexture().render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_DHD_CRYSTALS.bindTexture().render(poseStack, source, 0);
         poseStack.popPose();
 
         poseStack.pushPose();
         poseStack.translate(0, disCoef * 3, 0);
-        ElementEnum.MILKYWAY_DHD_CONTROL_CRYSTAL.render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.MILKYWAY_DHD_CONTROL_CRYSTAL.render(poseStack, source, 0);
         poseStack.popPose();
 
         var origin = StargatePointOfOriginsDefaults.get(StargateTypes.MILKYWAY.get(), StargatePointOfOriginsDefaults.MilkyWay.TAURI);
@@ -213,21 +203,18 @@ public class MainMenuGateRenderer {
                 var plate = JSGApi.JSG_LOADERS_HOLDER.model().getModelResource("milkyway/dhd/buttons/4_base.obj");
                 var plateLight = JSGApi.JSG_LOADERS_HOLDER.model().getModelResource("milkyway/dhd/buttons/4.obj");
                 ElementEnum.MILKYWAY_DHD_BASE.bindTexture(CoreBiomeOverlays.NORMAL);
-                JSGApi.JSG_LOADERS_HOLDER.model().getModel(plate).render(poseStack, graphics.bufferSource(), 0);
+                JSGApi.JSG_LOADERS_HOLDER.model().getModel(plate).render(poseStack, source, 0);
 
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(getMWDHDButtonTexture(symbol)).bindTexture();
-                JSGApi.JSG_LOADERS_HOLDER.model().getModel(plateLight).render(poseStack, graphics.bufferSource(), 0);
+                JSGApi.JSG_LOADERS_HOLDER.model().getModel(plateLight).render(poseStack, source, 0);
             }
 
             // render symbol light emissive
             JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(getMWDHDButtonTexture(symbol)).bindTexture();
-            symbol.getModel(StargateTypes.MILKYWAY.get(), origin, StargatePointOfOriginsDefaults.VARIANT_DHD_LIGHT).render(poseStack, graphics.bufferSource(), 0);
-            if (symbol.brb()) {
-                RenderSystem.setShaderColor(1, 1, 1, 1);
-            }
+            symbol.getModel(StargateTypes.MILKYWAY.get(), origin, StargatePointOfOriginsDefaults.VARIANT_DHD_LIGHT).render(poseStack, source, 0);
             // render symbol base
             ElementEnum.MILKYWAY_DHD_BASE.bindTexture(CoreBiomeOverlays.NORMAL);
-            symbol.getModel(StargateTypes.MILKYWAY.get(), origin, StargatePointOfOriginsDefaults.VARIANT_DHD).render(poseStack, graphics.bufferSource(), 0);
+            symbol.getModel(StargateTypes.MILKYWAY.get(), origin, StargatePointOfOriginsDefaults.VARIANT_DHD).render(poseStack, source, 0);
             poseStack.popPose();
         }
         poseStack.popPose();
@@ -248,7 +235,7 @@ public class MainMenuGateRenderer {
 
         // Gate
         poseStack.pushPose();
-        ElementEnum.UNIVERSE_GATE.bindTexture().render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.UNIVERSE_GATE.bindTexture().render(poseStack, source, 0);
         poseStack.popPose();
 
         // Chevrons
@@ -260,15 +247,9 @@ public class MainMenuGateRenderer {
                 boolean light = (i == 1);
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
-                if (light) {
-                    float color = chevrons.getColor(chevron);
-                    RenderSystem.setShaderColor(color, color, color, 1);
-                } else
-                    RenderSystem.setShaderColor(1, 1, 1, 1);
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(chevrons.get(CoreBiomeOverlays.NORMAL.get(), chevron, light)).bindTexture();
-                ElementEnum.UNIVERSE_CHEVRON.render(poseStack, graphics.bufferSource(), 0);
+                ElementEnum.UNIVERSE_CHEVRON.render(poseStack, source, 0);
                 poseStack.popPose();
-                RenderSystem.setShaderColor(1, 1, 1, 1);
             }
         }
         poseStack.popPose();
@@ -294,24 +275,23 @@ public class MainMenuGateRenderer {
                     break;
             }
             poseStack.pushPose();
-            symbol.getModel(symbol.getSymbolType().getPointOfOriginType(), null, StargatePointOfOriginsDefaults.VARIANT_GATE).render(poseStack, graphics.bufferSource(), 0, false, color);
+            symbol.getModel(symbol.getSymbolType().getPointOfOriginType(), null, StargatePointOfOriginsDefaults.VARIANT_GATE).render(poseStack, source, 0, false, color);
             poseStack.popPose();
         }
 
         poseStack.popPose();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
         poseStack.popPose();
     }
 
     private static void renderPEGGate(double tick) {
         // Ring
         poseStack.pushPose();
-        ElementEnum.PEGASUS_RING.bindTexture().render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.PEGASUS_RING.bindTexture().render(poseStack, source, 0);
         poseStack.popPose();
 
         // Gate
         poseStack.pushPose();
-        ElementEnum.PEGASUS_GATE.bindTexture().render(poseStack, graphics.bufferSource(), 0);
+        ElementEnum.PEGASUS_GATE.bindTexture().render(poseStack, source, 0);
         poseStack.popPose();
 
         int glyphsCount = (int) ((tick * coefficient / 2) % (37 * 3));
@@ -338,50 +318,37 @@ public class MainMenuGateRenderer {
                 boolean light = (i == 1);
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
-                if (light) {
-                    float color = chevrons.getColor(chevron);
-                    GL14C.glBlendColor(color, color, color, 1);
-                } else
-                    RenderSystem.setShaderColor(1, 1, 1, 1);
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(chevrons.get(CoreBiomeOverlays.NORMAL.get(), chevron, light)).bindTexture();
-                ElementEnum.PEGASUS_CHEVRON_MOVING.render(poseStack, graphics.bufferSource(), 0);
-                ElementEnum.PEGASUS_CHEVRON_LIGHT.render(poseStack, graphics.bufferSource(), 0);
+                ElementEnum.PEGASUS_CHEVRON_MOVING.render(poseStack, source, 0);
+                ElementEnum.PEGASUS_CHEVRON_LIGHT.render(poseStack, source, 0);
                 if (!light) {
-                    ElementEnum.PEGASUS_CHEVRON_FRAME.bindTexture().render(poseStack, graphics.bufferSource(), 0);
-                    ElementEnum.PEGASUS_CHEVRON_BACK.render(poseStack, graphics.bufferSource(), 0);
+                    ElementEnum.PEGASUS_CHEVRON_FRAME.bindTexture().render(poseStack, source, 0);
+                    ElementEnum.PEGASUS_CHEVRON_BACK.render(poseStack, source, 0);
                 }
                 poseStack.popPose();
-                RenderSystem.setShaderColor(1, 1, 1, 1);
             }
         }
         poseStack.popPose();
     }
 
     private static void renderPegasusGlyph(SymbolPegasusEnum symbol, int slot) {
-        var tesselator = Tesselator.getInstance();
-        var buffer = new com.mojang.blaze3d.vertex.BufferBuilder[1];
         float tileSize = 0.270f;
-        EmissiveRenderer.renderWithLightOverlay(poseStack, 0, false, () -> {
-            GL46C.glEnable(GL46C.GL_DEPTH_CLAMP);
-            symbol.bindIconTexture(null, StargatePointOfOriginsDefaults.VARIANT_GATE_PNG);
-            buffer[0] = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        }, () -> {
-            double[] slotPos = StargatePegasusRenderer.getPositionInRingAtIndex(StargatePegasusRenderer.GLYPHS_RING_RADIUS, slot + 1);
+        symbol.bindIconTexture(null, StargatePointOfOriginsDefaults.VARIANT_GATE_PNG);
+        double[] slotPos = StargatePegasusRenderer.getPositionInRingAtIndex(StargatePegasusRenderer.GLYPHS_RING_RADIUS, slot + 1);
 
-            // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
-            // so that the texture just ceases to exist.
-            poseStack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), LayeredDraw.Z_SEPARATION + 2.05 + 0.17);
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
+        poseStack.pushPose();
+        // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
+        // so that the texture just ceases to exist.
+        poseStack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), 2.05 + 0.17);
+        poseStack.mulPose(Axis.XP.rotationDegrees(90));
 
-            poseStack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
-            Matrix4f matrix = poseStack.last().pose();
-            buffer[0].addVertex(matrix, -tileSize, 0, -tileSize).setUv(0, 0);
-            buffer[0].addVertex(matrix, -tileSize, 0, tileSize).setUv(0, 1);
-            buffer[0].addVertex(matrix, tileSize, 0, tileSize).setUv(1, 1);
-            buffer[0].addVertex(matrix, tileSize, 0, -tileSize).setUv(1, 0);
-
-            com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buffer[0].buildOrThrow());
-            GL46C.glDisable(GL46C.GL_DEPTH_CLAMP);
-        }, GameRenderer::getPositionTexShader);
+        poseStack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
+        Matrix4f matrix = poseStack.last().pose();
+        var buffer = source.getBuffer(RenderTypes.TEXTURE.apply(EmissiveRenderer.getTexture(null)));
+        buffer.addVertex(matrix, -tileSize, 0, -tileSize).setUv(0, 0).setColor(-1);
+        buffer.addVertex(matrix, -tileSize, 0, tileSize).setUv(0, 1).setColor(-1);
+        buffer.addVertex(matrix, tileSize, 0, tileSize).setUv(1, 1).setColor(-1);
+        buffer.addVertex(matrix, tileSize, 0, -tileSize).setUv(1, 0).setColor(-1);
+        poseStack.popPose();
     }
 }

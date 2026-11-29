@@ -1,10 +1,11 @@
 package dev.tauri.jsg.client.renderer.item.dialer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
+import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
 import dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer;
+import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.mapping.JSGMapping;
@@ -77,14 +78,13 @@ public interface IUniverseDialerScreen {
 
 
         if (!isAddress)
-            color = isActive ? (invertActiveColor ? 0 : 0xFFFFFF) : 0x0060FF;
+            color = isActive ? (invertActiveColor ? 0xFF000000 : 0xFFFFFFFF) : 0xFF0060FF;
         else
             color = new Color(red, green, blue, alpha).getRGB();
         HandHeldDeviceRenderer.drawStringWithShadow(stack, source, x, y, text, color, isActive);
     }
 
     static void renderSymbol(PoseStack stack, MultiBufferSource source, int light, int row, int col, SymbolInterface symbol, boolean dialing, boolean isActive, boolean engage, EnumStargateState stargateState) {
-        RenderSystem.enableDepthTest();
         boolean isEngaged = stargateState.engaged() || stargateState.initiating();
         boolean isEngagedInitiating = stargateState.initiating();
         boolean isIncoming = stargateState.incoming();
@@ -97,7 +97,6 @@ public interface IUniverseDialerScreen {
         float h = 0.40f * scale;
 
         symbol.bindIconTexture(null);
-        RenderSystem.enableBlend();
 
         float red = 1f;
         float green = 1f;
@@ -127,13 +126,18 @@ public interface IUniverseDialerScreen {
         }
 
 
-        RenderSystem.setShaderColor(red, green, blue, alpha);
-
-        HandHeldDeviceRenderer.drawTexturedRect(stack, source, light, x, y, 0, w, h);
+        drawTexturedRect(stack, source, x, y, 0, w, h, red, green, blue, alpha);
         float shadow = 0.008f;
 
-        RenderSystem.setShaderColor(0, 0, 0, 0.15f);
-        HandHeldDeviceRenderer.drawTexturedRect(stack, source, light, x + shadow, y - shadow, -0.01f, w, h);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        drawTexturedRect(stack, source, x + shadow, y - shadow, -0.01f, w, h, 0, 0, 0, 0.15f);
+    }
+
+    static void drawTexturedRect(PoseStack stack, MultiBufferSource source, float x, float y, float z, float w, float h, float red, float green, float blue, float alpha) {
+        var matrix = stack.last().pose();
+        var buffer = source.getBuffer(RenderTypes.TEXTURE_NO_CULL.apply(EmissiveRenderer.getTexture(null)));
+        buffer.addVertex(matrix, x, y, z).setUv(1, 1).setColor(red, green, blue, alpha);
+        buffer.addVertex(matrix, x + w, y, z).setUv(0, 1).setColor(red, green, blue, alpha);
+        buffer.addVertex(matrix, x + w, y + h, z).setUv(0, 0).setColor(red, green, blue, alpha);
+        buffer.addVertex(matrix, x, y + h, z).setUv(1, 0).setColor(red, green, blue, alpha);
     }
 }

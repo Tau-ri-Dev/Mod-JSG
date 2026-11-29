@@ -303,7 +303,7 @@ public class JSGAdvancementProvider extends CoreAdvancementProvider {
                                         .source(new EntityPredicate.Builder()
                                                 .equipment(new EntityEquipmentPredicate.Builder()
                                                         .mainhand(ItemPredicate.Builder.item()
-                                                                .of(JSGItems.DIALING_GLOVES.get())
+                                                                .of(registries.lookupOrThrow(Registries.ITEM), JSGItems.DIALING_GLOVES.get())
                                                         )
                                                         .build()))
                                         .build())

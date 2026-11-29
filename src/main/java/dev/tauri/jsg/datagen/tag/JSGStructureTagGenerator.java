@@ -20,43 +20,43 @@ public class JSGStructureTagGenerator extends CoreStructureTagGenerator {
     @ParametersAreNonnullByDefault
     protected void addTags(HolderLookup.Provider pProvider) {
         tag(JSGStructureTags.HAS_MILKYWAY_STARGATE)
-                .add(JSGStructures.MILKYWAY_BADLANDS)
-                .add(JSGStructures.MILKYWAY_DESERT)
-                .add(JSGStructures.MILKYWAY_MANGROVE)
-                .add(JSGStructures.MILKYWAY_MOSSY)
-                .add(JSGStructures.MILKYWAY_NETHER)
-                .add(JSGStructures.MILKYWAY_PLAINS)
-                .add(JSGStructures.MILKYWAY_SNOWY)
-                .add(JSGStructures.ABYDOS_MAIN_PYRAMID)
-                .add(JSGStructures.MILKYWAY_COMPAT);
+                .addOptional(JSGStructures.MILKYWAY_BADLANDS)
+                .addOptional(JSGStructures.MILKYWAY_DESERT)
+                .addOptional(JSGStructures.MILKYWAY_MANGROVE)
+                .addOptional(JSGStructures.MILKYWAY_MOSSY)
+                .addOptional(JSGStructures.MILKYWAY_NETHER)
+                .addOptional(JSGStructures.MILKYWAY_PLAINS)
+                .addOptional(JSGStructures.MILKYWAY_SNOWY)
+                .addOptional(JSGStructures.ABYDOS_MAIN_PYRAMID)
+                .addOptional(JSGStructures.MILKYWAY_COMPAT);
 
         tag(JSGStructureTags.HAS_MOVIE_STARGATE)
-                .add(JSGStructures.MOVIE_BURIED)  //After I add buried stargates structures - F.
-                .add(JSGStructures.MOVIE_COMPAT);
+                .addOptional(JSGStructures.MOVIE_BURIED)  //After I add buried stargates structures - F.
+                .addOptional(JSGStructures.MOVIE_COMPAT);
 
         tag(JSGStructureTags.HAS_PEGASUS_STARGATE)
-                .add(JSGStructures.PEGASUS_BADLANDS)
-                .add(JSGStructures.PEGASUS_DESERT)
-                .add(JSGStructures.PEGASUS_MANGROVE)
-                .add(JSGStructures.PEGASUS_MOSSY)
-                .add(JSGStructures.PEGASUS_OCEAN)
-                .add(JSGStructures.PEGASUS_PLAINS)
-                .add(JSGStructures.PEGASUS_SNOWY)
-                .add(JSGStructures.PEGASUS_COMPAT);
+                .addOptional(JSGStructures.PEGASUS_BADLANDS)
+                .addOptional(JSGStructures.PEGASUS_DESERT)
+                .addOptional(JSGStructures.PEGASUS_MANGROVE)
+                .addOptional(JSGStructures.PEGASUS_MOSSY)
+                .addOptional(JSGStructures.PEGASUS_OCEAN)
+                .addOptional(JSGStructures.PEGASUS_PLAINS)
+                .addOptional(JSGStructures.PEGASUS_SNOWY)
+                .addOptional(JSGStructures.PEGASUS_COMPAT);
 
-        tag(JSGStructureTags.HAS_TOLLAN_STARGATE).add(JSGStructures.TOLLAN_COMPAT);
+        tag(JSGStructureTags.HAS_TOLLAN_STARGATE).addOptional(JSGStructures.TOLLAN_COMPAT);
 
         tag(JSGStructureTags.HAS_UNIVERSE_STARGATE)
-                .add(JSGStructures.UNIVERSE_ISLANDS)
-                .add(JSGStructures.UNIVERSE_MAIN_ISLAND)
-                .add(JSGStructures.UNIVERSE_COMPAT);
+                .addOptional(JSGStructures.UNIVERSE_ISLANDS)
+                .addOptional(JSGStructures.UNIVERSE_MAIN_ISLAND)
+                .addOptional(JSGStructures.UNIVERSE_COMPAT);
 
         tag(JSGStructureTags.HAS_COMPAT_STARGATE)
-                .add(JSGStructures.MILKYWAY_COMPAT)
-                .add(JSGStructures.PEGASUS_COMPAT)
-                .add(JSGStructures.UNIVERSE_COMPAT)
-                .add(JSGStructures.TOLLAN_COMPAT)
-                .add(JSGStructures.MOVIE_COMPAT);
+                .addOptional(JSGStructures.MILKYWAY_COMPAT)
+                .addOptional(JSGStructures.PEGASUS_COMPAT)
+                .addOptional(JSGStructures.UNIVERSE_COMPAT)
+                .addOptional(JSGStructures.TOLLAN_COMPAT)
+                .addOptional(JSGStructures.MOVIE_COMPAT);
 
         tag(JSGStructureTags.HAS_STARGATE)
                 .addTag(JSGStructureTags.HAS_MILKYWAY_STARGATE)
@@ -89,21 +89,21 @@ public class JSGStructureTagGenerator extends CoreStructureTagGenerator {
                 .addTag(JSGStructureTags.HAS_POTENTIALLY_TOLLAN);
 
         tag(JSGStructureTags.HAS_POTENTIALLY_ABYDOS_AMBIENT)
-                .add(JSGStructures.ABYDOS_BOULDER)
-                .add(JSGStructures.ABYDOS_CAMPFIRE);
+                .addOptional(JSGStructures.ABYDOS_BOULDER)
+                .addOptional(JSGStructures.ABYDOS_CAMPFIRE);
 
         tag(JSGStructureTags.HAS_POTENTIALLY_ABYDOS_GENERIC)
-                .add(JSGStructures.ABYDOS_CARTOUCHE)
-                .add(JSGStructures.ABYDOS_CITY)
-                .add(JSGStructures.ABYDOS_DUNGEON);
+                .addOptional(JSGStructures.ABYDOS_CARTOUCHE)
+                .addOptional(JSGStructures.ABYDOS_CITY)
+                .addOptional(JSGStructures.ABYDOS_DUNGEON);
 
         tag(JSGStructureTags.HAS_ABYDOS_PYRAMID)
-                .add(JSGStructures.ABYDOS_MAIN_PYRAMID);
+                .addOptional(JSGStructures.ABYDOS_MAIN_PYRAMID);
 
         tag(JSGStructureTags.ABYDOS_MARKED_ON_MAP)
-                .add(JSGStructures.ABYDOS_CARTOUCHE);
+                .addOptional(JSGStructures.ABYDOS_CARTOUCHE);
 
         tag(JSGStructureTags.OVERWORLD_MARKED_ON_MAP)
-                .add(JSGStructures.MOVIE_BURIED);
+                .addOptional(JSGStructures.MOVIE_BURIED);
     }
 }

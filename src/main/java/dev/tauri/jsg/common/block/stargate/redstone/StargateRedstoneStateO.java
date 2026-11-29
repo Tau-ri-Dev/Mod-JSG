@@ -41,7 +41,7 @@ public class StargateRedstoneStateO extends AbstractStargateRedstoneIO {
 
     @Override
     @ParametersAreNonnullByDefault
-    public void processInputSignal(BlockState state, BlockGetter level, BlockPos pos, BlockPos changedPos, Map<Direction, Integer> signals, StargateClassicBaseBE<?> gateTile) {
+    public void processInputSignal(BlockState state, BlockGetter level, BlockPos pos, Map<Direction, Integer> signals, StargateClassicBaseBE<?> gateTile) {
 
     }
 }

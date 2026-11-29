@@ -20,7 +20,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.TagValueInput;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Optional;
@@ -36,7 +38,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         if (!ItemNBT.hasTag(stack)) return 0;
         return 57;
     }
@@ -48,15 +50,15 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphicsExtractor graphics) {
+    public void extractImage(Font font, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
         if (!ItemNBT.hasTag(stack)) return;
-        GuiHelper.currentStack = graphics.pose();
+        GuiHelper.currentGraphics = graphics;
         var compound = ItemNBT.getOrCreateTag(stack);
         int offsetY = 0;
         var energyResult = new InventoryRenderEnergyResult(0, 0, 0);
         if (compound.contains("itemHandler")) {
             var handler = new JSGItemStackHandler(1);
-            handler.deserializeNBT(CurrentRegistries.getOrThrow(), compound.getCompoundOrEmpty("itemHandler"));
+            handler.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, CurrentRegistries.getOrThrow(), compound.getCompoundOrEmpty("itemHandler")));
             energyResult = renderInventory(font, x, y, graphics, handler, compound);
             offsetY += 44;
         }
@@ -80,7 +82,7 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
             GuiHelper.drawModalRectWithCustomSizedTexture(x + 23 + (22 * i), y + 1, 0, 52, 22, 5, 128, 128);
         }
         int width = Math.round((energyStored / (float) maxEnergyStored * maxWidth));
-        GuiHelper.drawGradientRect(graphics.pose(), x + 1, y + 1, x + 1 + width, y + 6, 0xffcc2828, 0xff731616);
+        GuiHelper.drawGradientRect(x + 1, y + 1, x + 1 + width, y + 6, 0xffcc2828, 0xff731616);
     }
 
     protected InventoryRenderEnergyResult renderInventory(Font font, int x, int y, GuiGraphicsExtractor graphics, JSGItemStackHandler itemStackHandler, CompoundTag compound) {
@@ -137,8 +139,8 @@ public class ClientStargateInventoryTooltip implements ClientTooltipComponent {
     }
 
     protected void renderItemStack(ItemStack item, int x, int y, GuiGraphicsExtractor graphics, Font font, int slot) {
-        graphics.renderItem(item, x + 1, y + 1, slot);
-        graphics.renderItemDecorations(font, item, x + 1, y + 1);
+        graphics.item(item, x + 1, y + 1, slot);
+        graphics.itemDecorations(font, item, x + 1, y + 1);
     }
 
     public record InventoryRenderEnergyResult(long additionalEnergy, long additionalCapacity, int blockedOutSlots) {

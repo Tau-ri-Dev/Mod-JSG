@@ -6,6 +6,7 @@ import dev.tauri.jsgcore.common.block.TickableBEBlock;
 import dev.tauri.jsgcore.common.blockentity.CamouflageBE;
 import dev.tauri.jsgcore.common.helper.BlockPosHelper;
 import dev.tauri.jsgcore.common.helper.ItemHelper;
+import dev.tauri.jsgcore.common.item.ITabbedItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -45,7 +46,7 @@ import java.util.List;
 
 import static dev.tauri.jsg.common.block.stargate.StargateAbstractBaseBlock.getNextDirections;
 
-public abstract class StargateAbstractMemberBlock extends TickableBEBlock implements IStargateBlock, dev.tauri.jsgcore.common.block.util.IHighlightBlock, SimpleWaterloggedBlock, dev.tauri.jsgcore.common.block.util.WrenchRotatable {
+public abstract class StargateAbstractMemberBlock extends TickableBEBlock implements IStargateBlock, ITabbedItem, dev.tauri.jsgcore.common.block.util.IHighlightBlock, SimpleWaterloggedBlock, dev.tauri.jsgcore.common.block.util.WrenchRotatable {
     protected static final Properties STARGATE_MEMBER_PROPS = Properties.of()
             .strength(2.5f, 12f)
             .isRedstoneConductor((BlockState state, BlockGetter getter, BlockPos pos) -> true)

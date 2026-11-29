@@ -38,6 +38,11 @@ public abstract class AdminControllerTab implements IAdminControllerTab {
     }
 
     @Override
+    public Component getTabExtraNarration() {
+        return Component.empty();
+    }
+
+    @Override
     public void visitChildren(Consumer<AbstractWidget> widgetConsumer) {
         layout.visitWidgets(widgetConsumer);
     }

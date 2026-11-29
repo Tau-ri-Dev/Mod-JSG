@@ -1,7 +1,5 @@
 package dev.tauri.jsg.client.renderer.blockentity.stargate;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
 import dev.tauri.jsg.api.stargate.ChevronEnum;
@@ -13,11 +11,11 @@ import dev.tauri.jsg.common.stargate.animation.chevron.StargatePegasusChevronsSt
 import dev.tauri.jsg.common.stargate.animation.spinning.PegasusSpinHelper;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
+import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.math.NumberUtils;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.LightCoordsUtil;
@@ -25,9 +23,6 @@ import org.joml.Matrix4f;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 
 public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePegasusRendererState> {
 
@@ -146,65 +141,18 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
     }
 
 
-    private static final Map<SymbolInterface, VertexBuffer> SYMBOLS_MODEL_CACHE = new HashMap<>();
-
     @SuppressWarnings("all")
     protected void renderGlyph(SymbolInterface glyph, int slot, boolean deactivated, boolean translatePos) {
         if (AbstractOBJModel.getRenderMethod() != AbstractOBJModel.EnumOBJRenderMethod.NORMAL) {
             renderGlyphGUI(glyph, slot, deactivated, translatePos);
             return;
         }
-        var vertexBuffer = SYMBOLS_MODEL_CACHE.get(glyph);
         float tileSize = 0.270f;
-
-        if (vertexBuffer == null) {
-            vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-
-            Tesselator tessellator = Tesselator.getInstance();
-            BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-
-            buffer.addVertex(-tileSize, 0, -tileSize)
-                    .setColor(1f, 1f, 1f, 1f)
-                    .setUv(0, 0)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightCoordsUtil.FULL_BRIGHT)
-                    .setNormal(0, 0, 1)
-                    ;
-            buffer.addVertex(-tileSize, 0, tileSize)
-                    .setColor(1f, 1f, 1f, 1f)
-                    .setUv(0, 1)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightCoordsUtil.FULL_BRIGHT)
-                    .setNormal(0, 0, 1)
-                    ;
-            buffer.addVertex(tileSize, 0, tileSize)
-                    .setColor(1f, 1f, 1f, 1f)
-                    .setUv(1, 1)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightCoordsUtil.FULL_BRIGHT)
-                    .setNormal(0, 0, 1)
-                    ;
-            buffer.addVertex(tileSize, 0, -tileSize)
-                    .setColor(1f, 1f, 1f, 1f)
-                    .setUv(1, 0)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightCoordsUtil.FULL_BRIGHT)
-                    .setNormal(0, 0, 1)
-                    ;
-
-            MeshData rb = buffer.buildOrThrow();
-            vertexBuffer.bind();
-            vertexBuffer.upload(rb);
-            VertexBuffer.unbind();
-        }
-
-        VertexBuffer finalVertexBuffer = vertexBuffer;
         double[] slotPos = getPositionInRingAtIndex(GLYPHS_RING_RADIUS, slot + 1);
-        EmissiveRenderer.renderWithLightOverlay(stack, LightCoordsUtil.FULL_BRIGHT, true, () -> {
+        EmissiveRenderer.renderWithLightOverlay(stack, source, true, () -> {
             var variant = (deactivated ? StargatePointOfOriginsDefaults.VARIANT_GATE_OFF_PNG : StargatePointOfOriginsDefaults.VARIANT_GATE_PNG);
             bindSymbolTextureForRing(glyph, variant);
-            finalVertexBuffer.bind();
-        }, () -> {
+        }, buffer -> {
 
             // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
             // so that the texture just ceases to exist.
@@ -212,13 +160,12 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
             stack.mulPose(Axis.XP.rotationDegrees(90));
 
             stack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
-            Matrix4f projection = RenderSystem.getProjectionMatrix();
-            // compose with the global model-view - on 1.21 it carries the camera rotation
-            Matrix4f matrix = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(stack.last().pose());
-            finalVertexBuffer.drawWithShader(matrix, projection, Objects.requireNonNull(RenderSystem.getShader()));
-            VertexBuffer.unbind();
+            Matrix4f matrix = stack.last().pose();
+            buffer.addVertex(matrix, -tileSize, 0, -tileSize).setColor(-1).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
+            buffer.addVertex(matrix, -tileSize, 0, tileSize).setColor(-1).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
+            buffer.addVertex(matrix, tileSize, 0, tileSize).setColor(-1).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
+            buffer.addVertex(matrix, tileSize, 0, -tileSize).setColor(-1).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
         });
-        SYMBOLS_MODEL_CACHE.put(glyph, vertexBuffer);
     }
 
     protected void bindSymbolTextureForRing(SymbolInterface glyph, String variant) {
@@ -230,29 +177,24 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
 
     @SuppressWarnings("all")
     protected void renderGlyphGUI(SymbolInterface glyph, int slot, boolean deactivated, boolean translatePos) {
-        Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder[] buffer = new BufferBuilder[1];
         float tileSize = 0.270f;
         double[] slotPos = getPositionInRingAtIndex(GLYPHS_RING_RADIUS, slot + 1);
-        EmissiveRenderer.renderWithLightOverlay(stack, combinedLight, false, () -> {
-            var variant = (deactivated ? StargatePointOfOriginsDefaults.VARIANT_GATE_OFF_PNG : StargatePointOfOriginsDefaults.VARIANT_GATE_PNG);
-            bindSymbolTextureForRing(glyph, variant);
-            buffer[0] = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        }, () -> {
-            // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
-            // so that the texture just ceases to exist.
-            stack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), translatePos ? -0.105 : 0.205);
-            stack.mulPose(Axis.XP.rotationDegrees(90));
+        stack.pushPose();
+        var variant = (deactivated ? StargatePointOfOriginsDefaults.VARIANT_GATE_OFF_PNG : StargatePointOfOriginsDefaults.VARIANT_GATE_PNG);
+        bindSymbolTextureForRing(glyph, variant);
+        // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
+        // so that the texture just ceases to exist.
+        stack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), translatePos ? -0.105 : 0.205);
+        stack.mulPose(Axis.XP.rotationDegrees(90));
 
-            stack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
-            Matrix4f matrix = stack.last().pose();
-            buffer[0].addVertex(matrix, -tileSize, 0, -tileSize).setUv(0, 0);
-            buffer[0].addVertex(matrix, -tileSize, 0, tileSize).setUv(0, 1);
-            buffer[0].addVertex(matrix, tileSize, 0, tileSize).setUv(1, 1);
-            buffer[0].addVertex(matrix, tileSize, 0, -tileSize).setUv(1, 0);
-
-            com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buffer[0].buildOrThrow());
-        }, GameRenderer::getPositionTexShader);
+        stack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
+        Matrix4f matrix = stack.last().pose();
+        var buffer = source.getBuffer(RenderTypes.TEXTURE.apply(EmissiveRenderer.getTexture(null)));
+        buffer.addVertex(matrix, -tileSize, 0, -tileSize).setUv(0, 0).setColor(-1);
+        buffer.addVertex(matrix, -tileSize, 0, tileSize).setUv(0, 1).setColor(-1);
+        buffer.addVertex(matrix, tileSize, 0, tileSize).setUv(1, 1).setColor(-1);
+        buffer.addVertex(matrix, tileSize, 0, -tileSize).setUv(1, 0).setColor(-1);
+        stack.popPose();
     }
 
     @Override

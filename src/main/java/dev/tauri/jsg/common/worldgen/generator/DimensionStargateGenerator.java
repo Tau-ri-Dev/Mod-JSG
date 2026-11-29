@@ -170,12 +170,12 @@ public class DimensionStargateGenerator {
             // generation and re-throws that fatal exception to us (caught in onServerStarted),
             // so a bad dimension is skipped instead of hanging world creation.
             var chunksRadius = 3;
-            var originChunk = new ChunkPos(origin);
+            var originChunk = ChunkPos.containing(origin);
             var chunkSource = level.getChunkSource();
             // Push the next-tick deadline far out so the watchdog stays quiet and haveTime() keeps
             // returning true (otherwise the server would not pump chunk-generation tasks for us).
             AccessUtil.setNextTickTime(level.getServer(), Util.getMillis() + 5 * 60 * 1000);
-            chunkSource.addRegionTicket(TicketType.FORCED, originChunk, chunksRadius, originChunk);
+            chunkSource.addTicketWithRadius(TicketType.FORCED, originChunk, chunksRadius);
             var escalated = false;
             try {
                 waitForChunks(level, originChunk, chunksRadius);
@@ -189,7 +189,7 @@ public class DimensionStargateGenerator {
                     // range and scan once more before declaring failure.
                     JSG.logger.warn("No stargate within the initially loaded region of {} - loading the full scan range and retrying", level.dimension().identifier());
                     escalated = true;
-                    chunkSource.addRegionTicket(TicketType.FORCED, originChunk, ESCALATED_CHUNKS_RADIUS, originChunk);
+                    chunkSource.addTicketWithRadius(TicketType.FORCED, originChunk, ESCALATED_CHUNKS_RADIUS);
                     waitForChunks(level, originChunk, ESCALATED_CHUNKS_RADIUS);
                     found = setGeneratedStargateAddress(level, origin, i == 0, structureEntry, message);
                 }
@@ -199,9 +199,9 @@ public class DimensionStargateGenerator {
             } finally {
                 // Always release the region tickets, even if generation threw above, so an aborted
                 // dimension does not leak forced chunks.
-                chunkSource.removeRegionTicket(TicketType.FORCED, originChunk, chunksRadius, originChunk);
+                chunkSource.removeTicketWithRadius(TicketType.FORCED, originChunk, chunksRadius);
                 if (escalated)
-                    chunkSource.removeRegionTicket(TicketType.FORCED, originChunk, ESCALATED_CHUNKS_RADIUS, originChunk);
+                    chunkSource.removeTicketWithRadius(TicketType.FORCED, originChunk, ESCALATED_CHUNKS_RADIUS);
                 AccessUtil.setNextTickTime(level.getServer(), Util.getMillis());
             }
         }

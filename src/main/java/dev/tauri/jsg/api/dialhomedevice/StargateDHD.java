@@ -12,6 +12,7 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.PointOfOrigin;
 import dev.tauri.jsgcore.common.util.CurrentRegistries;
 import dev.tauri.jsgcore.common.util.ItemNBT;
+import dev.tauri.jsgcore.common.util.JSGItemStackHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -66,7 +66,7 @@ public interface StargateDHD extends ILinkableBE<Stargate<?>>, ITickable, IPrepa
 
     Item getControlCrystal();
 
-    ItemStackHandler getItemStackHandler();
+    JSGItemStackHandler getItemStackHandler();
 
     default boolean hasControlCrystal() {
         return isAssembled((IDHDPartItem) getControlCrystal());

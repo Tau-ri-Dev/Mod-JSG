@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.renderer.item.dialer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.common.item.linkable.dialer.UniverseDialerItem;
@@ -24,7 +23,6 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
     public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
         //if(itemDisplayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) return;
         stack.pushPose();
-        RenderSystem.enableDepthTest();
 
         float f = (itemDisplayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || itemDisplayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND ? 1 : -1);
 
@@ -58,14 +56,13 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
         var compound = ItemNBT.getOrCreateTag(itemStack);
         var biomeOverlay = CoreBiomeOverlays.NORMAL.get();
         if (compound.contains(UniverseDialerItem.C_BIOME_OVERLAY)) {
-            biomeOverlay = BiomeOverlayInstance.byId(JSGMapping.rl(compound.getString(UniverseDialerItem.C_BIOME_OVERLAY)));
+            biomeOverlay = BiomeOverlayInstance.byId(JSGMapping.rl(compound.getStringOr(UniverseDialerItem.C_BIOME_OVERLAY, "")));
         }
 
         ElementEnum.UNIVERSE_DIALER.bindTexture(biomeOverlay).render(stack, bufferSource, light);
-        RenderSystem.enableDepthTest();
 
         stack.pushPose();
-        var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getString(UniverseDialerItem.C_MODE))).orElse(UniverseDialerMode.getDefault());
+        var mode = UniverseDialerMode.valueOf(JSGMapping.rl(compound.getStringOr(UniverseDialerItem.C_MODE, ""))).orElse(UniverseDialerMode.getDefault());
         var modeTag = mode.getTag(compound);
 
         boolean notLinked = (mode.matchBlocks != null && !modeTag.contains(UniverseDialerMode.C_LINKED_POS));
@@ -77,7 +74,6 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
         stack.translate(-0.2, 0.8, -1);
 
         stack.pushPose();
-        RenderSystem.enableBlend();
 
         if (notLinked)
             UDModesRenderUtils.drawWaringGlyph(stack, bufferSource, light, new Color(0xffffffff, true));
@@ -85,14 +81,11 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
         IUniverseDialerScreen.drawStringWithShadow(stack, bufferSource, 0, 0, mode.localize(), true, false);
         IUniverseDialerScreen.drawStringWithShadow(stack, bufferSource, -0.7f, 0, mode.next().localize(), false, false);
 
-        RenderSystem.enableDepthTest();
         mode.getScreen().render(itemStack, modeTag, itemDisplayContext, stack, bufferSource, light, overlay);
-        RenderSystem.disableBlend();
 
         stack.popPose();
         stack.popPose();
         stack.popPose();
-        RenderSystem.disableDepthTest();
     }
 
     @Override

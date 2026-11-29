@@ -9,10 +9,6 @@ import dev.tauri.jsg.common.blockentity.PrinterBE;
 import dev.tauri.jsg.common.blockentity.ToasterBE;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDMilkyWayBE;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDPegasusBE;
-import dev.tauri.jsg.common.blockentity.energy.ZPMBE;
-import dev.tauri.jsg.common.blockentity.energy.ZPMCreativeBE;
-import dev.tauri.jsg.common.blockentity.energy.ZPMHubBE;
-import dev.tauri.jsg.common.blockentity.energy.ZPMSlotBE;
 import dev.tauri.jsg.common.blockentity.generator.OrbanNaquadahGeneratorBE;
 import dev.tauri.jsg.common.blockentity.jub.JUBCableBE;
 import dev.tauri.jsg.common.blockentity.stargate.*;
@@ -45,10 +41,6 @@ public class JSGBlockEntities {
     public static final RegistryObjectWrapper<BlockEntityType<DHDPegasusBE>> DHD_PEGASUS = JSGApi.REGISTRY_HELPER.be().register("dhd_pegasus", RegistryHelper.beSupplier(DHDPegasusBE::new, JSGBlocks.DHD_PEGASUS));
 
     public static final RegistryObjectWrapper<BlockEntityType<OrbanNaquadahGeneratorBE>> ORBAN_NAQUADAH_GENERATOR = null; //registerBE("orban_naquadah_generator", OrbanNaquadahGeneratorBE::new, BlockRegistry.ORBAN_NAQUADAH_GENERATOR_BLOCK);
-    public static final RegistryObjectWrapper<BlockEntityType<ZPMBE>> ZPM = null; //JSGApi.REGISTRY_HELPER.be().register("zpm", RegistryHelper.beSupplier(ZPMBE::new, JSGBlocks.ZPM));
-    public static final RegistryObjectWrapper<BlockEntityType<ZPMCreativeBE>> ZPM_CREATIVE = null; //JSGApi.REGISTRY_HELPER.be().register("creative_zpm", RegistryHelper.beSupplier(ZPMCreativeBE::new, JSGBlocks.CREATIVE_ZPM));
-    public static final RegistryObjectWrapper<BlockEntityType<ZPMHubBE>> ZPM_HUB = null; //JSGApi.REGISTRY_HELPER.be().register("zpm_hub_block", RegistryHelper.beSupplier(ZPMHubBE::new, JSGBlocks.ZPM_HUB));
-    public static final RegistryObjectWrapper<BlockEntityType<ZPMSlotBE>> ZPM_SLOT = null; //JSGApi.REGISTRY_HELPER.be().register("zpm_slot_block", RegistryHelper.beSupplier(ZPMSlotBE::new, JSGBlocks.ZPM_SLOT));
     public static final RegistryObjectWrapper<BlockEntityType<ToasterBE>> TOASTER = JSGApi.REGISTRY_HELPER.be().register("toaster", RegistryHelper.beSupplier(ToasterBE::new, JSGBlocks.TOASTER));
     public static final RegistryObjectWrapper<BlockEntityType<PrinterBE>> PRINTER = JSGApi.REGISTRY_HELPER.be().register("printer", RegistryHelper.beSupplier(PrinterBE::new, JSGBlocks.PRINTER));
 
@@ -65,10 +57,6 @@ public class JSGBlockEntities {
                 new RegistryHelper.BlockEntityRendererPair<>(DHD_MILKYWAY.get(), DHDMilkyWayRenderer::new),
                 new RegistryHelper.BlockEntityRendererPair<>(DHD_PEGASUS.get(), DHDPegasusRenderer::new),
                 new RegistryHelper.BlockEntityRendererPair<>(PRINTER.get(), PrinterRenderer::new)
-                //new RegistryHelper.BlockEntityRendererPair<>(ZPM.get(), ZPMRenderer::new),
-                //new RegistryHelper.BlockEntityRendererPair<>(ZPM_CREATIVE.get(), ZPMRenderer::new),
-                //new RegistryHelper.BlockEntityRendererPair<>(ZPM_HUB.get(), ZPMHubRenderer::new),
-                //new RegistryHelper.BlockEntityRendererPair<>(ZPM_SLOT.get(), ZPMSlotRenderer::new)
                 //new RegistryHelper.BlockEntityRendererPair<>(ORBAN_NAQUADAH_GENERATOR.get(), OrbanNaquadahGeneratorRenderer::new)
         ));
     }

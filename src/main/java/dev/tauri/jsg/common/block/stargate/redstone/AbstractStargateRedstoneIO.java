@@ -156,7 +156,7 @@ public abstract class AbstractStargateRedstoneIO extends JSGBlock implements ITa
             if (blockDirection.getAxis() == Direction.Axis.Z) directionRotated = directionRotated.getOpposite();
             signals.put(direction.getAxis() == Direction.Axis.Y ? direction : directionRotated, pLevel.getSignal(pPos.offset(direction.getUnitVec3i()), direction));
         }
-        processInputSignal(pState, pLevel, pPos, pFromPos, signals, gateTile);
+        processInputSignal(pState, pLevel, pPos, signals, gateTile);
     }
 
 
@@ -164,5 +164,5 @@ public abstract class AbstractStargateRedstoneIO extends JSGBlock implements ITa
     public abstract int getOutputSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction, StargateClassicBaseBE<?> gateTile);
 
     @ParametersAreNonnullByDefault
-    public abstract void processInputSignal(BlockState state, BlockGetter level, BlockPos pos, BlockPos changedPos, Map<Direction, Integer> signals, StargateClassicBaseBE<?> gateTile);
+    public abstract void processInputSignal(BlockState state, BlockGetter level, BlockPos pos, Map<Direction, Integer> signals, StargateClassicBaseBE<?> gateTile);
 }

@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -72,7 +73,7 @@ public class ACResponseBar extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         var tick = (JSGMinecraftHelper.getGUITicks() + partialTick) - animationStart;
         float coef = (float) Math.min(1, Math.max(0, (tick / (double) ANIMATION_LENGTH)));
         if (hide)
@@ -85,11 +86,11 @@ public class ACResponseBar extends AbstractWidget {
             hide();
         }
         if (currentWidth <= 0) return;
-        graphics.blit(backgroundTexture, getX(), getY(), u, v, getWidth(), getHeight(), texWidth, texHeight);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, backgroundTexture, getX(), getY(), u, v, getWidth(), getHeight(), texWidth, texHeight);
         var minX = getX() + startPadding;
         var maxX = getX() + getWidth() - endPadding;
         if (minX >= maxX) return;
-        GuiHelper.renderScrollingStringLeftAligned(graphics, Minecraft.getInstance().font, title, minX, maxX, getY() + 2, getY() + getHeight(), 0xffffff, true);
+        GuiHelper.renderScrollingStringLeftAligned(graphics, Minecraft.getInstance().font, title, minX, maxX, getY() + 2, getY() + getHeight(), 0xffffffff, true);
     }
 
     @Override

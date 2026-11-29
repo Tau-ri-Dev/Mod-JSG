@@ -12,6 +12,10 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -67,7 +71,7 @@ public class TabIris extends Tab {
         buttonChangeMode.setX(guiLeft + currentOffsetX + 64 + 11);
         buttonChangeMode.drawButton(graphics, mouseX, mouseY);
         inputField.setX(guiLeft + 6 + currentOffsetX);
-        inputField.render(graphics, mouseX, mouseY, 0);
+        inputField.extractRenderState(graphics, mouseX, mouseY, 0);
     }
 
     @Override
@@ -83,7 +87,7 @@ public class TabIris extends Tab {
                 if (buttonChangeMode.getCurrentState() == 2) {
                     text.add(Component.translatable("gui.stargate.iris.auto1_help").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
                 }
-                graphics.renderTooltip(Minecraft.getInstance().font, text, Optional.empty(), mouseX - guiLeft, mouseY - guiTop);
+                graphics.setTooltipForNextFrame(Minecraft.getInstance().font, text, Optional.empty(), mouseX, mouseY);
             }
         }
     }
@@ -128,7 +132,7 @@ public class TabIris extends Tab {
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        inputField.mouseClicked(mouseX, mouseY, mouseButton);
+        inputField.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false);
         if (GuiHelper.isPointInRegion(buttonChangeMode.getX(), buttonChangeMode.getY(),
                 buttonChangeMode.getWidth(), buttonChangeMode.getHeight(), mouseX, mouseY)) {
             switch (mouseButton) {
@@ -173,12 +177,12 @@ public class TabIris extends Tab {
 
     @Override
     public boolean keyTyped(char typedChar, int keyCode) {
-        return inputField.keyPressed(typedChar, keyCode, 0);
+        return inputField.keyPressed(new KeyEvent(typedChar, keyCode, 0));
     }
 
     @Override
     public boolean charTyped(char character, int intChar) {
-        return inputField.charTyped(character, intChar);
+        return inputField.charTyped(new CharacterEvent(character));
     }
 
     private Runnable onTabClose = null;

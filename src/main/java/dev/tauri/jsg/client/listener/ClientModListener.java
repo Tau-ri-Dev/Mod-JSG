@@ -2,6 +2,7 @@ package dev.tauri.jsg.client.listener;
 
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.client.item.tooltip.ClientStargateInventoryTooltip;
+import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.StargateWormholeEffect;
 import dev.tauri.jsg.client.renderer.item.AdminControllerBEWLR;
 import dev.tauri.jsg.client.renderer.item.GarageDoorOpenerBEWLR;
@@ -13,6 +14,7 @@ import dev.tauri.jsg.common.entity.client.JSGEntityModelLayer;
 import dev.tauri.jsg.common.entity.client.MastadgeModel;
 import dev.tauri.jsg.common.item.tooltips.ServerStargateInventoryTooltip;
 import dev.tauri.jsg.common.registry.JSGBlocks;
+import dev.tauri.jsg.common.registry.JSGDimensionEffects;
 import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsgcore.client.model.JSGBakedModelWrapper;
 import dev.tauri.jsgcore.client.renderer.AbstractItemBEWLR;
@@ -47,6 +49,16 @@ public class ClientModListener {
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
         event.registerAboveAll(dev.tauri.jsgcore.mapping.JSGMapping.rl(dev.tauri.jsg.JSG.MOD_ID, "wormhole_overlay"), StargateWormholeEffect::render);
+    }
+
+    @SubscribeEvent
+    public static void registerDimensionEffects(RegisterCustomEnvironmentEffectRendererEvent event) {
+        JSGDimensionEffects.register(event);
+    }
+
+    @SubscribeEvent
+    public static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+        event.register(GuiModelRenderer.State.class, GuiModelRenderer::new);
     }
 
     /**

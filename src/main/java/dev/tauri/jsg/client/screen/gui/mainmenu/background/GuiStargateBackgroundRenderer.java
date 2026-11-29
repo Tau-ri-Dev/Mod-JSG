@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.mainmenu.background;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.tauri.jsg.api.client.screen.EnumMainMenuGateType;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu;
@@ -46,69 +45,16 @@ public class GuiStargateBackgroundRenderer extends Panorama {
 
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int width, int height, boolean shouldSpin) {
-        GuiCustomMainMenu.poseStack = graphics.pose();
-        GuiCustomMainMenu.graphics = graphics;
-        double tick = JSGMinecraftHelper.getGUITicks() + partialTick;
-        var poseStack = graphics.pose();
-
-        RenderSystem.enableBlend();
-        double currentImgCoef = ((tick % (double) BACKGROUND_STAY_TIME) / (double) BACKGROUND_STAY_TIME);
-        double backgroundProgress = ((tick % ((double) BACKGROUND_STAY_TIME * (double) theme.getBackgrounds().size())) / ((double) BACKGROUND_STAY_TIME * (double) theme.getBackgrounds().size()));
-
-        float scale = 1f + (float) ((Math.sin((tick / 400.0) * Math.PI) / 2.0 + 0.5f) * 0.2f);
-
-        int currentBackground = (int) (Math.floor(tick / BACKGROUND_STAY_TIME) % theme.getBackgrounds().size());
-        var nextBackground = ((currentBackground + 1) % theme.getBackgrounds().size());
-
-        var backChangeTime = (BACKGROUND_CHANGE_ANIMATION_LENGTH / (double) BACKGROUND_STAY_TIME);
-        float backgroundTransition = (float) (((currentImgCoef > (1 - backChangeTime)) ? ((currentImgCoef - (1.0 - backChangeTime)) / backChangeTime) : 0));
-        if (backgroundTransition > 0.98f)
-            currentBackground = nextBackground;
-
-        poseStack.pushPose();
-        int[] center = getCenterPos(0, 0, width, height);
-        poseStack.translate(center[0], center[1], 0);
-        poseStack.scale(scale, scale, 1);
-
-        var w = width;
-        var h = height;
-        if ((h / (double) w) < (1016 / 1919.0))
-            h = (int) ((1016.0 * w) / 1919.0);
-        else
-            w = (int) ((1919.0 * h) / 1016.0);
-
-        // current background
-        ITexture.bindTextureWithMc(theme.getBackground(currentBackground));
-
-        drawScaledCustomSizeModalRect(-(width / 2), -(height / 2), 0, 0, 1919, 1016, w, h, 1920, 1017);
-
-        if (backgroundTransition > 0) {
-            // if transitioning - render next background as overlay
-            ITexture.bindTextureWithMc(theme.getBackground(nextBackground));
-            drawScaledCustomSizeModalRectColor(-(width / 2), -(height / 2), 0, 0, 1919, 1016, w, h, 1920, 1017, 1, 1, 1, backgroundTransition);
-        }
-
-        poseStack.popPose();
-
-        // Back progress
-        drawRect(0, height - 2, width, height, 0xFF6E6E6E);
-
-        drawRect(0, height - 2, (int) ((double) width * backgroundProgress), height, 0xFFEBEBEB);
-        RenderSystem.disableBlend();
-
-        MainMenuGateRenderer.renderGate(gateType, (int) (width + 20 + ((1f - zoomOutCoef) * width)), getCenterPos(0, 0, width, height)[1], 45, tick);
-
+        render(graphics, width, height, 1, 0);
     }
 
-    @Override
     public void render(@NonNull GuiGraphicsExtractor graphics, int width, int height, float zoomOutCoef, float partialTick) {
-        currentStack = graphics.pose();
+        currentGraphics = graphics;
         GuiCustomMainMenu.poseStack = graphics.pose();
         GuiCustomMainMenu.graphics = graphics;
         double tick = JSGMinecraftHelper.getGUITicks() + partialTick;
         var poseStack = graphics.pose();
 
-        RenderSystem.enableBlend();
         double currentImgCoef = ((tick % (double) BACKGROUND_STAY_TIME) / (double) BACKGROUND_STAY_TIME);
         double backgroundProgress = ((tick % ((double) BACKGROUND_STAY_TIME * (double) theme.getBackgrounds().size())) / ((double) BACKGROUND_STAY_TIME * (double) theme.getBackgrounds().size()));
 
@@ -122,10 +68,10 @@ public class GuiStargateBackgroundRenderer extends Panorama {
         if (backgroundTransition > 0.98f)
             currentBackground = nextBackground;
 
-        poseStack.pushPose();
+        poseStack.pushMatrix();
         int[] center = getCenterPos(0, 0, width, height);
-        poseStack.translate(center[0], center[1], 0);
-        poseStack.scale(scale, scale, 1);
+        poseStack.translate(center[0], center[1]);
+        poseStack.scale(scale, scale);
 
         var w = width;
         var h = height;
@@ -145,14 +91,13 @@ public class GuiStargateBackgroundRenderer extends Panorama {
             drawScaledCustomSizeModalRectColor(-(width / 2), -(height / 2), 0, 0, 1919, 1016, w, h, 1920, 1017, 1, 1, 1, backgroundTransition);
         }
 
-        poseStack.popPose();
+        poseStack.popMatrix();
 
         // Back progress
         drawRect(0, height - 2, width, height, 0xFF6E6E6E);
 
         drawRect(0, height - 2, (int) ((double) width * backgroundProgress), height, 0xFFEBEBEB);
-        RenderSystem.disableBlend();
 
-        MainMenuGateRenderer.renderGate(gateType, (int) (width + 20 + ((1f - zoomOutCoef) * width)), getCenterPos(0, 0, width, height)[1], 45, tick);
+        MainMenuGateRenderer.renderGate(graphics, gateType, (int) (width + 20 + ((1f - zoomOutCoef) * width)), getCenterPos(0, 0, width, height)[1], 45, tick);
     }
 }

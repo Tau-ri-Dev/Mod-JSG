@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.renderer.blockentity.machine;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.JSG;
@@ -9,9 +8,11 @@ import dev.tauri.jsg.common.blockentity.PrinterBE;
 import dev.tauri.jsg.common.raycaster.RaycasterPrinter;
 import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsg.common.registry.JSGRaycasters;
+import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
 import dev.tauri.jsgcore.client.renderer.IRaycasterButtonsRenderer;
+import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
 import dev.tauri.jsgcore.client.renderer.item.PageRenderer;
-import dev.tauri.jsgcore.client.screen.util.GuiHelper;
+import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.raycaster.Raycaster;
@@ -21,16 +22,23 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.awt.*;
 import java.util.List;
 
-public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycasterButtonsRenderer {
+public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRenderer.RenderState>, IRaycasterButtonsRenderer {
     public PrinterRenderer(BlockEntityRendererProvider.Context ignored) {
     }
 
@@ -52,6 +60,26 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycast
     private Level level;
 
     @Override
+    public RenderState createRenderState() {
+        return new RenderState();
+    }
+
+    @Override
+    @ParametersAreNonnullByDefault
+    public void extractRenderState(PrinterBE be, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPosition, breakProgress);
+        state.be = be;
+        state.partialTick = partialTick;
+    }
+
+    @Override
+    @ParametersAreNonnullByDefault
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        var buffer = new SubmitBufferSource(collector);
+        render(state.be, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        buffer.flush(poseStack);
+    }
+
     @ParametersAreNonnullByDefault
     public void render(PrinterBE printerTile, float partialTick, PoseStack stack, MultiBufferSource source, int light, int overlay) {
         this.tile = printerTile;
@@ -62,17 +90,14 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycast
         this.light = light;
         if (!(level.getBlockState(tile.getBlockPos()).getBlock() instanceof PrinterBlock)) return;
         renderRaycasterButtons(printerTile, stack, source);
-        GuiHelper.currentStack = stack;
 
 
         stack.pushPose();
-        RenderSystem.enableDepthTest();
         var direction = level.getBlockState(tile.getBlockPos()).getValue(JSGProperties.FACING_HORIZONTAL_PROPERTY).getOpposite();
         stack.translate(0.5f, 0.5f, 0.5f);
         stack.mulPose(Axis.YN.rotationDegrees(direction.toYRot()));
 
         stack.pushPose();
-        RenderSystem.enableBlend();
         // arrows
         ITexture.bindTextureWithMc(JSGMapping.rl(JSG.MOD_ID, "textures/gui/arrow_button.png"));
 
@@ -81,43 +106,36 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycast
         stack.scale(0.1f, 0.1f, 0.1f);
 
         stack.pushPose();
-        GuiHelper.translateFor3D();
-        GuiHelper.drawScaledCustomSizeModalRect(0, 0, 40, 0, 20, 20, 1, 1, 120, 20);
+        stack.scale(1, -1, 1);
+        drawArrow(40, 1, 1, 1);
         stack.popPose();
 
         var remove = tile.symbolsToPrint.contains(tile.editPos + 1);
 
         stack.pushPose();
         stack.translate(2.05, 0, 0);
-        GuiHelper.translateFor3D();
+        stack.scale(1, -1, 1);
         if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCrouching()) {
-            RenderSystem.setShaderColor(remove ? 1 : 0, remove ? 0 : 1, 0, 1);
-            GuiHelper.drawScaledCustomSizeModalRect(0, 0, remove ? 80 : 100, 0, 20, 20, 1, 1, 120, 20);
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            drawArrow(remove ? 80 : 100, remove ? 1 : 0, remove ? 0 : 1, 0);
         } else
-            GuiHelper.drawScaledCustomSizeModalRect(0, 0, 20, 0, 20, 20, 1, 1, 120, 20);
+            drawArrow(20, 1, 1, 1);
         stack.popPose();
 
         stack.pushPose();
         stack.translate(2.05 * 2, 0, 0);
-        GuiHelper.translateFor3D();
+        stack.scale(1, -1, 1);
         if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCrouching()) {
-            RenderSystem.setShaderColor(remove ? 1 : 0, remove ? 0 : 1, 0, 1);
-            GuiHelper.drawScaledCustomSizeModalRect(0, 0, remove ? 80 : 100, 0, 20, 20, 1, 1, 120, 20);
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            drawArrow(remove ? 80 : 100, remove ? 1 : 0, remove ? 0 : 1, 0);
         } else
-            GuiHelper.drawScaledCustomSizeModalRect(0, 0, 0, 0, 20, 20, 1, 1, 120, 20);
+            drawArrow(0, 1, 1, 1);
         stack.popPose();
 
         stack.pushPose();
         stack.translate(2.05 * 3, 0, 0);
-        RenderSystem.setShaderColor(0, 1, 0, 1);
-        GuiHelper.translateFor3D();
-        GuiHelper.drawScaledCustomSizeModalRect(0, 0, 100, 0, 20, 20, 1, 1, 120, 20);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        stack.scale(1, -1, 1);
+        drawArrow(100, 0, 1, 0);
         stack.popPose();
 
-        RenderSystem.disableBlend();
         stack.popPose();
 
         stack.pushPose();
@@ -298,7 +316,6 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycast
         // full address
         var size = tile.address.size();
         var offsetX = -0.2f * size;
-        RenderSystem.enableBlend();
         for (int i = 0; i < size; i++) {
             var underlineColor = (tile.symbolsToPrint.contains(i + 1) ? Color.GREEN : Color.RED);
             var x = offsetX + (0.2f * i);
@@ -310,7 +327,6 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycast
                 PageRenderer.renderRect(stack, source, light, x, 0.16f + 0.05f, 0.2f, 0.025f, Color.CYAN, 0.5f);
             stack.popPose();
         }
-        RenderSystem.disableBlend();
 
         // cartridges
         var status = tile.getInkStatusAmountOnly();
@@ -334,5 +350,19 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE>, IRaycast
 
         stack.popPose();
         stack.popPose();
+    }
+
+    private void drawArrow(int u, float r, float g, float b) {
+        var matrix = stack.last().pose();
+        var buffer = source.getBuffer(RenderTypes.TEXTURE_NO_CULL.apply(EmissiveRenderer.getTexture(null)));
+        buffer.addVertex(matrix, 0, 1, 0).setUv(u / 120f, 1).setColor(r, g, b, 1);
+        buffer.addVertex(matrix, 1, 1, 0).setUv((u + 20) / 120f, 1).setColor(r, g, b, 1);
+        buffer.addVertex(matrix, 1, 0, 0).setUv((u + 20) / 120f, 0).setColor(r, g, b, 1);
+        buffer.addVertex(matrix, 0, 0, 0).setUv(u / 120f, 0).setColor(r, g, b, 1);
+    }
+
+    public static class RenderState extends BlockEntityRenderState {
+        protected PrinterBE be;
+        protected float partialTick;
     }
 }

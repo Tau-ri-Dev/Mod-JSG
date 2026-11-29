@@ -66,10 +66,10 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
 
         var builder = getVariantBuilder(blockObj.get());
 
-        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.NORTH).addModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(0).build());
-        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.EAST).addModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(90).build());
-        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.SOUTH).addModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(180).build());
-        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.WEST).addModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(270).build());
+        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.NORTH).setModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(0).build());
+        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.EAST).setModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(90).build());
+        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.SOUTH).setModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(180).build());
+        builder.partialState().with(JSGProperties.FACING_HORIZONTAL_PROPERTY, Direction.WEST).setModels(ConfiguredModel.builder().modelFile(blockModel).rotationY(270).build());
 
         itemModels().withExistingParent(blockName, blockLoc);
     }
@@ -98,7 +98,7 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
                 builder.partialState()
                         .with(JSGProperties.FACING_HORIZONTAL_PROPERTY, facing)
                         .with(BlockStateProperties.LIT, isLit)
-                        .addModels(ConfiguredModel.builder().modelFile(currentModel).rotationY(rotationY).build());
+                        .setModels(ConfiguredModel.builder().modelFile(currentModel).rotationY(rotationY).build());
             }
         }
         itemModels().withExistingParent(blockName, blockLoc);
@@ -166,10 +166,14 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
         var upTexture = JSGMapping.rl(JSG.MOD_ID, "block/stargate/orlin_stargate_top_bottom");
         var downTexture = JSGMapping.rl(JSG.MOD_ID, "block/stargate/orlin_stargate_top_bottom");
 
-        var normalModel = models().cube(blockName, downTexture, upTexture, frontTexture, southTexture, westTexture, eastTexture)
+        var normalModel = models().withExistingParent(blockName, "block/cube")
+                .texture("down", downTexture).texture("up", upTexture).texture("north", frontTexture)
+                .texture("south", southTexture).texture("west", westTexture).texture("east", eastTexture)
                 .texture("particle", frontTexture);
 
-        var brokenModel = models().cube(blockName + "_broken", downTexture, upTexture, brokenFrontTexture, southTexture, westTexture, eastTexture)
+        var brokenModel = models().withExistingParent(blockName + "_broken", "block/cube")
+                .texture("down", downTexture).texture("up", upTexture).texture("north", brokenFrontTexture)
+                .texture("south", southTexture).texture("west", westTexture).texture("east", eastTexture)
                 .texture("particle", brokenFrontTexture);
 
         itemModels().withExistingParent(blockName, JSGMapping.rl(JSG.MOD_ID, "block/" + blockName));
@@ -202,7 +206,7 @@ public class JSGBlockStateProvider extends CoreBlockStateProvider {
                                 .with(JSGProperties.FACING_VERTICAL_PROPERTY, vertical)
                                 .with(JSGProperties.RENDER_BLOCK_PROPERTY, renderBlock)
                                 .with(JSGProperties.ORLIN_BROKEN, isBroken)
-                                .addModels(ConfiguredModel.builder()
+                                .setModels(ConfiguredModel.builder()
                                         .modelFile(currentModel)
                                         .rotationX(rotationX)
                                         .rotationY(rotationY)

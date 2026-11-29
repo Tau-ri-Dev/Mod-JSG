@@ -29,10 +29,9 @@ public class IrisItem extends JSGItem implements ICreativeThing, IIrisItem {
         return i;
     }
 
-    public static IrisItem createDurability(int durability, ItemStack repairableItem, EnumIrisType type) {
-        IrisItem i = new IrisItem(new Item.Properties().durability(durability), type);
+    public static IrisItem createDurability(int durability, Item repairableItem, EnumIrisType type) {
+        IrisItem i = new IrisItem(new Item.Properties().durability(durability).repairable(repairableItem), type);
         i.durability = durability;
-        i.repairableItem = repairableItem;
         return i;
     }
 
@@ -40,8 +39,6 @@ public class IrisItem extends JSGItem implements ICreativeThing, IIrisItem {
     public boolean isShield = false;
     public final EnumIrisType type;
     public int durability = 0;
-
-    public ItemStack repairableItem = ItemStack.EMPTY;
 
     public IrisItem(Item.Properties props, EnumIrisType type) {
         super(props.setNoCombineRepair(), CoreTabs.TAB_UPGRADES::get);

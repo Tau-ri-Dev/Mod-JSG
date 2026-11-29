@@ -45,7 +45,7 @@ public class PlayerTraveler extends LivingTraveler<ServerPlayer> {
     @Override
     public void sendChangeDimension(ServerLevel targetLevel, Consumer<IStargateTraveler<?>> newTraveler) {
         if (isStatic()) {
-            get().changeDimension(new StargateTeleporter(this, (traveler) -> {
+            get().teleport(new StargateTeleporter(this, (traveler) -> {
             }, (traveler) -> {
                 setMotion(getDestinationMotion());
                 newTraveler.accept(traveler);
@@ -60,7 +60,7 @@ public class PlayerTraveler extends LivingTraveler<ServerPlayer> {
             if (passenger instanceof EntityTraveler<?> entityPassenger)
                 entityPassenger.get().stopRiding();
         });
-        StargateWormholeHandler.handle(get(), (afterPlace) -> get().changeDimension(new StargateTeleporter(this,
+        StargateWormholeHandler.handle(get(), (afterPlace) -> get().teleport(new StargateTeleporter(this,
                 (traveler) -> {
                     getPassengers().forEach(passenger -> passenger.sendChangeDimension(targetLevel, newPassengers::add));
                     traveler.insertPassengers(newPassengers);

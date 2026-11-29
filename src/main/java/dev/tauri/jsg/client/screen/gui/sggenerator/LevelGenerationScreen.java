@@ -5,11 +5,10 @@ import dev.tauri.jsgcore.common.util.JSGColorUtil;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.progress.StoringChunkProgressListener;
-import net.minecraft.util.Mth;
+import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.jetbrains.annotations.NotNull;
@@ -19,11 +18,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
-    protected final StoringChunkProgressListener progressListener;
+    protected final LevelLoadTracker loadTracker;
 
-    public LevelGenerationScreen() {
+    public LevelGenerationScreen(LevelLoadTracker loadTracker) {
         super(GameNarrator.NO_TITLE, () -> "menu.preparingSpawn", new HashMap<>(), Component::empty);
-        this.progressListener = Minecraft.getInstance().getProgressListener();
+        this.loadTracker = loadTracker;
     }
 
     @Override
@@ -33,21 +32,21 @@ public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
 
     @Override
     public float getProgress() {
-        if (progressListener == null)
-            return 1f;
-        return Mth.clamp(progressListener.getProgress(), 0f, 100f) / 100f;
+        return loadTracker.serverProgress();
     }
 
     @Override
     protected void renderGateAssembly(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, double ticks) {
         int x = this.width / 2;
         int y = this.height / 2;
-        renderChunks(graphics, progressListener, x, y - 20, 4, 0, mouseX, mouseY, true);
+        var statusView = loadTracker.statusView();
+        if (statusView != null)
+            renderChunks(graphics, statusView, x, y - 20, 4, 0, mouseX, mouseY, true);
     }
 
     @Override
     protected void renderProgress(@NotNull GuiGraphicsExtractor graphics, int x, int y, int progressSize, int mouseX, int mouseY, double ticks) {
-        graphics.renderOutline(x, y, progressSize, 10, 0xffffffff);
+        graphics.outline(x, y, progressSize, 10, 0xffffffff);
 
         var loaderCoef = (ticks % 100) / 100.0;
         var loaderX = Math.max(0, (-10 + (loaderCoef * progressSize)));
@@ -73,43 +72,39 @@ public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
     });
 
     @SuppressWarnings("deprecation")
-    public void renderChunks(GuiGraphicsExtractor graphics, StoringChunkProgressListener pProgressListener, int pX, int pY, int tileSize, int offset, int mouseX, int mouseY, boolean renderTooltip) {
+    public void renderChunks(GuiGraphicsExtractor graphics, ChunkLoadStatusView statusView, int pX, int pY, int tileSize, int offset, int mouseX, int mouseY, boolean renderTooltip) {
         int i = tileSize + offset;
-        int j = pProgressListener.getFullDiameter();
-        int k = j * i - offset;
-        int l = pProgressListener.getDiameter();
+        int l = statusView.radius() * 2 + 1;
+        int k = l * i - offset;
         int i1 = l * i - offset;
         int j1 = pX - i1 / 2;
         int k1 = pY - i1 / 2;
         int l1 = k / 2 + 1;
         int i2 = -16772609;
-        graphics.drawManaged(() -> {
-            if (offset != 0) {
-                graphics.fill(pX - l1, pY - l1, pX - l1 + 1, pY + l1, i2);
-                graphics.fill(pX + l1 - 1, pY - l1, pX + l1, pY + l1, i2);
-                graphics.fill(pX - l1, pY - l1, pX + l1, pY - l1 + 1, i2);
-                graphics.fill(pX - l1, pY + l1 - 1, pX + l1, pY + l1, i2);
-            }
+        if (offset != 0) {
+            graphics.fill(pX - l1, pY - l1, pX - l1 + 1, pY + l1, i2);
+            graphics.fill(pX + l1 - 1, pY - l1, pX + l1, pY + l1, i2);
+            graphics.fill(pX - l1, pY - l1, pX + l1, pY - l1 + 1, i2);
+            graphics.fill(pX - l1, pY + l1 - 1, pX + l1, pY + l1, i2);
+        }
 
-            for (int j2 = 0; j2 < l; ++j2) {
-                for (int k2 = 0; k2 < l; ++k2) {
-                    ChunkStatus chunkstatus = pProgressListener.getStatus(j2, k2);
-                    int l2 = j1 + j2 * i;
-                    int i3 = k1 + k2 * i;
-                    var color = COLORS.getInt(chunkstatus) | -16777216;
-                    var hover = false;
-                    if (GuiHelper.isPointInRegion(l2, i3, tileSize, tileSize, mouseX, mouseY)) {
-                        color = JSGColorUtil.blendColors(color, 0xffffffff, 0.5f);
-                        hover = true;
-                    }
-                    graphics.fill(l2, i3, l2 + tileSize, i3 + tileSize, color);
-                    if (hover) {
-                        if (chunkstatus == null) chunkstatus = ChunkStatus.EMPTY;
-                        graphics.renderTooltip(font, List.of(Component.literal(chunkstatus.toString())), Optional.empty(), mouseX, mouseY);
-                    }
+        for (int j2 = 0; j2 < l; ++j2) {
+            for (int k2 = 0; k2 < l; ++k2) {
+                ChunkStatus chunkstatus = statusView.get(j2, k2);
+                int l2 = j1 + j2 * i;
+                int i3 = k1 + k2 * i;
+                var color = COLORS.getInt(chunkstatus) | -16777216;
+                var hover = false;
+                if (GuiHelper.isPointInRegion(l2, i3, tileSize, tileSize, mouseX, mouseY)) {
+                    color = JSGColorUtil.blendColors(color, 0xffffffff, 0.5f);
+                    hover = true;
+                }
+                graphics.fill(l2, i3, l2 + tileSize, i3 + tileSize, color);
+                if (hover) {
+                    if (chunkstatus == null) chunkstatus = ChunkStatus.EMPTY;
+                    graphics.setTooltipForNextFrame(font, List.of(Component.literal(chunkstatus.toString())), Optional.empty(), mouseX, mouseY);
                 }
             }
-
-        });
+        }
     }
 }

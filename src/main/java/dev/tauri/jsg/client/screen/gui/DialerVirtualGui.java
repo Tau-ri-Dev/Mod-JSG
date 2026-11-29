@@ -2,11 +2,12 @@ package dev.tauri.jsg.client.screen.gui;
 
 import dev.tauri.jsg.common.packet.JSGPacketHandler;
 import dev.tauri.jsg.common.packet.packets.linkable.UniverseDialerKeyPressedToServer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -23,27 +24,26 @@ public class DialerVirtualGui extends Screen {
     @Override
     @ParametersAreNonnullByDefault
     @SuppressWarnings("all")
-    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        NeoForge.EVENT_BUS.post(new ScreenEvent.BackgroundRendered(this, guiGraphics));
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == 256 && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == 256 && this.shouldCloseOnEsc()) {
             this.onClose();
             return true;
         }
-        if (pKeyCode == 259) { // backspace
-           JSGPacketHandler.sendToServer(new UniverseDialerKeyPressedToServer(' ', true, Screen.hasShiftDown(), Screen.hasAltDown(), Screen.hasControlDown()));
+        if (event.key() == 259) { // backspace
+           JSGPacketHandler.sendToServer(new UniverseDialerKeyPressedToServer(' ', true, Minecraft.getInstance().hasShiftDown(), Minecraft.getInstance().hasAltDown(), Minecraft.getInstance().hasControlDown()));
             return true;
         }
         return false;
     }
 
     @Override
-    public boolean charTyped(char pCodePoint, int pModifiers) {
-        if (net.minecraft.util.StringUtil.isAllowedChatCharacter(pCodePoint)) {
-            JSGPacketHandler.sendToServer(new UniverseDialerKeyPressedToServer(pCodePoint, false, Screen.hasShiftDown(), Screen.hasAltDown(), Screen.hasControlDown()));
+    public boolean charTyped(CharacterEvent event) {
+        if (event.isAllowedChatCharacter()) {
+            JSGPacketHandler.sendToServer(new UniverseDialerKeyPressedToServer((char) event.codepoint(), false, Minecraft.getInstance().hasShiftDown(), Minecraft.getInstance().hasAltDown(), Minecraft.getInstance().hasControlDown()));
             return true;
         }
         return false;

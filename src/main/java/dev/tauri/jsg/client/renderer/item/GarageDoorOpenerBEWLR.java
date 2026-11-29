@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.renderer.item;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.JSG;
@@ -23,7 +22,6 @@ public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
     @Override
     public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
         stack.pushPose();
-        RenderSystem.enableDepthTest();
 
         if (itemDisplayContext == ItemDisplayContext.GUI) {
             stack.scale(0.2f, 0.2f, 0.2f);
@@ -81,7 +79,6 @@ public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
 
         // draw battery and signal status
         stack.pushPose();
-        RenderSystem.enableDepthTest();
 
         stack.translate(-2.07, 0.25, 0.19);
         stack.scale(0.7f, 0.7f, 0.7f);
@@ -116,14 +113,13 @@ public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
         if (compound != null && compound.contains("entered_code"))
             code = compound.getStringOr("entered_code", "");
 
-        HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, 0, I18n.format("item.jsg.gdo.operator"), 0, true);
-        HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, -0.4f, I18n.format("item.jsg.gdo.code") + " " + code, 0, false);
+        HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, 0, I18n.format("item.jsg.gdo.operator"), 0xFF000000, true);
+        HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, -0.4f, I18n.format("item.jsg.gdo.code") + " " + code, 0xFF000000, false);
 
         stack.popPose();
         stack.popPose();
 
         stack.popPose();
-        RenderSystem.disableDepthTest();
     }
 
     @Override

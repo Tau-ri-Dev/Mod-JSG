@@ -97,6 +97,7 @@ public abstract class StargateClassicRenderer<S extends StargateClassicRendererS
 
             stack.translate(0, 0, 0.13);
             StargateRendererStatic.currentStack = stack;
+            StargateRendererStatic.currentSource = source;
             StargateRendererStatic.packedLight = combinedLight;
             StargateRendererStatic.renderShield(irisAnimationStage, getShieldColor(), backOnly);
             stack.popPose();

@@ -20,7 +20,7 @@ public class UDEntriesScreen implements IUniverseDialerScreen {
     @Override
     @ParametersAreNonnullByDefault
     public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
-        int selectedEntry = compound.getByte(UDNearbyMode.C_SELECTED);
+        int selectedEntry = compound.getByteOr(UDNearbyMode.C_SELECTED, (byte) 0);
         var entries = compound.getListOrEmpty(UDNearbyMode.C_ENTRIES);
 
         for (int offset = -1; offset <= 2; offset++) {
@@ -32,11 +32,11 @@ public class UDEntriesScreen implements IUniverseDialerScreen {
             IUniverseDialerScreen.drawStringWithShadow(stack, bufferSource, -0.1f, -0.5f - 0.2f * offset, (index + 1) + ".", active, false);
 
             var address = new StargateAddress(entryCompound);
-            var symbolsToDisplay = entryCompound.getIntArray(UDNearbyMode.C_E_SYMBOLS);
-            EnumStargateState gateStatus = EnumStargateState.valueOf(compound.getInt(UDNearbyMode.C_STATUS));
+            var symbolsToDisplay = entryCompound.getIntArray(UDNearbyMode.C_E_SYMBOLS).orElse(new int[0]);
+            EnumStargateState gateStatus = EnumStargateState.valueOf(compound.getIntOr(UDNearbyMode.C_STATUS, 0));
             var dialedAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_DIALED);
             var toDialAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_TO_DIAL);
-            var name = (entryCompound.contains(UDNearbyMode.C_E_NAME) && !entryCompound.getString(UDNearbyMode.C_E_NAME).isEmpty()) ? entryCompound.getString(UDNearbyMode.C_E_NAME) : null;
+            var name = (entryCompound.contains(UDNearbyMode.C_E_NAME) && !entryCompound.getStringOr(UDNearbyMode.C_E_NAME, "").isEmpty()) ? entryCompound.getStringOr(UDNearbyMode.C_E_NAME, "") : null;
 
             if (Minecraft.getInstance().screen instanceof DialerVirtualGui && active) {
                 if (name == null) name = "";

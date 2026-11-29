@@ -25,7 +25,7 @@ public class UDManualDialScreen implements IUniverseDialerScreen {
     @Override
     @ParametersAreNonnullByDefault
     public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
-        int symbolOffset = compound.getInt(UDManualDialMode.C_SELECTED_GLYPH);
+        int symbolOffset = compound.getIntOr(UDManualDialMode.C_SELECTED_GLYPH, 0);
         //var r = (235f / 255f) * 0.8f;
         //var g = (104f / 255f) * 0.8f;
         //var b = (24f / 255f) * 0.8f;
@@ -98,7 +98,7 @@ public class UDManualDialScreen implements IUniverseDialerScreen {
             stack.translate(-0.1, 0.15f, 0);
             var address = new StargateAddressDynamic(JSGSymbolTypes.UNIVERSE.get());
             address.deserializeNBT(compound.getCompoundOrEmpty(UDManualDialMode.C_EDIT_ADDRESS));
-            var gateStatus = EnumStargateState.valueOf(compound.getInt(UDNearbyMode.C_STATUS));
+            var gateStatus = EnumStargateState.valueOf(compound.getIntOr(UDNearbyMode.C_STATUS, 0));
             var dialedAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_DIALED);
             var toDialAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_TO_DIAL);
             UDModesRenderUtils.drawAddress(0, true, stack, bufferSource, light, null, gateStatus, address, toDialAddress, dialedAddress);

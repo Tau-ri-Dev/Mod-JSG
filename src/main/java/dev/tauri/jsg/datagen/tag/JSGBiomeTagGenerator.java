@@ -28,15 +28,15 @@ public class JSGBiomeTagGenerator extends CoreBiomeTagGenerator {
     protected void addTags(HolderLookup.Provider pProvider) {
         // abydos
         tag(Objects.requireNonNull(CoreBiomeOverlays.AGED.get().getOverlayBiomesTag())).addTag(JSGBiomeTags.IS_ABYDOS);
-        tag(JSGBiomeTags.IS_ABYDOS).add(JSGBiomes.ABYDOS_DESERT, JSGBiomes.ABYDOS_NAQUADAH_DEPOSITS, JSGBiomes.ABYDOS_PLAINS);
+        tag(JSGBiomeTags.IS_ABYDOS).addOptional(JSGBiomes.ABYDOS_DESERT).addOptional(JSGBiomes.ABYDOS_NAQUADAH_DEPOSITS).addOptional(JSGBiomes.ABYDOS_PLAINS);
         tag(CoreBiomeTags.IS_SANDY).addTag(JSGBiomeTags.IS_ABYDOS);
-        tag(JSGBiomeTags.HAS_NAQUADAH_DEPOSITS).add(JSGBiomes.ABYDOS_NAQUADAH_DEPOSITS);
+        tag(JSGBiomeTags.HAS_NAQUADAH_DEPOSITS).addOptional(JSGBiomes.ABYDOS_NAQUADAH_DEPOSITS);
         tag(CoreBiomeTags.HAS_NAQUADAH_GENERATED).replace(true).addTag(JSGBiomeTags.IS_ABYDOS);
 
         //has_structure
-        tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_CAMP).add(JSGBiomes.ABYDOS_DESERT, JSGBiomes.ABYDOS_PLAINS);
-        tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_CARTOUCHE).add(JSGBiomes.ABYDOS_DESERT, JSGBiomes.ABYDOS_PLAINS);
-        tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_CITY).add(JSGBiomes.ABYDOS_DESERT, JSGBiomes.ABYDOS_PLAINS);
+        tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_CAMP).addOptional(JSGBiomes.ABYDOS_DESERT).addOptional(JSGBiomes.ABYDOS_PLAINS);
+        tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_CARTOUCHE).addOptional(JSGBiomes.ABYDOS_DESERT).addOptional(JSGBiomes.ABYDOS_PLAINS);
+        tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_CITY).addOptional(JSGBiomes.ABYDOS_DESERT).addOptional(JSGBiomes.ABYDOS_PLAINS);
         tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_DUNGEON).addTag(JSGBiomeTags.IS_ABYDOS);
         tag(JSGBiomeTags.HAS_STRUCTURE_ABYDOS_MAIN_PYRAMID).addTag(JSGBiomeTags.IS_ABYDOS);
 

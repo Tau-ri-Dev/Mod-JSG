@@ -55,11 +55,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -246,35 +245,22 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     private BlockPos linkedGate = null;
     private BlockPos lastPos = BlockPos.ZERO;
 
-    protected final ItemStackHandler itemStackHandler = new JSGItemStackHandler(5) {
+    protected final JSGItemStackHandler itemStackHandler = new JSGItemStackHandler(5) {
 
         @Override
-        public boolean isItemValid(int slot, @NonNull ItemStack stack) {
-            return stack.getItem() instanceof IDHDUpgradeItem upgrade && upgrade.getUpgrade() instanceof IDHDUpgrade;
+        public boolean isValid(int slot, @NonNull ItemResource resource) {
+            return resource.getItem() instanceof IDHDUpgradeItem upgrade && upgrade.getUpgrade() instanceof IDHDUpgrade;
         }
 
         @SuppressWarnings("null")
         @Override
-        protected int getStackLimit(int slot, @Nonnull ItemStack stack) {
+        protected int getCapacity(int slot, @Nonnull ItemResource resource) {
             return 1;
         }
 
-        @SuppressWarnings("null")
         @Override
-        public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
-            super.setStackInSlot(slot, stack);
-        }
-
-        @SuppressWarnings("null")
-        @Nonnull
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return super.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        protected void onContentsChanged(int slot) {
-            super.onContentsChanged(slot);
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
+            super.onContentsChanged(slot, previousContents);
             var level = getLevel();
             if (getStackInSlot(slot).isEmpty() && behaviors.containsKey(slot)) {
                 if (level != null)
@@ -335,12 +321,12 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     }
 
     @Override
-    public ItemStackHandler getItemStackHandler() {
+    public JSGItemStackHandler getItemStackHandler() {
         return itemStackHandler;
     }
 
     @Override
-    public IItemHandler getItemHandler() {
+    public ResourceHandler<ItemResource> getItemHandler() {
         return getItemStackHandler();
     }
 

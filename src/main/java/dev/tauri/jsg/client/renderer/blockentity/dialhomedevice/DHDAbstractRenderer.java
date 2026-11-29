@@ -12,6 +12,7 @@ import dev.tauri.jsg.common.dialhomedevice.animation.DHDButtonsState;
 import dev.tauri.jsgcore.client.renderer.BlockRenderer;
 import dev.tauri.jsgcore.client.renderer.IRaycasterButtonsRenderer;
 import dev.tauri.jsgcore.client.renderer.LinkableRenderer;
+import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
 import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.config.values.JSGConfigValue;
 import dev.tauri.jsgcore.common.entity.NotebookPageType;
@@ -27,8 +28,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -43,7 +50,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector2d;
 
@@ -51,7 +60,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> implements LinkableRenderer, BlockEntityRenderer<DHDAbstractBE>, IRaycasterButtonsRenderer {
+public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> implements LinkableRenderer, BlockEntityRenderer<DHDAbstractBE, DHDAbstractRenderer.RenderState>, IRaycasterButtonsRenderer {
     public static final List<Vector2d> UPGRADE_POSES = List.of(
             new Vector2d(0.120, 0.3825),
             new Vector2d(-0.120, 0.3825),
@@ -75,6 +84,26 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
 
 
     @Override
+    public RenderState createRenderState() {
+        return new RenderState();
+    }
+
+    @Override
+    @ParametersAreNonnullByDefault
+    public void extractRenderState(DHDAbstractBE be, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPosition, breakProgress);
+        state.be = be;
+        state.partialTick = partialTick;
+    }
+
+    @Override
+    @ParametersAreNonnullByDefault
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        var buffer = new SubmitBufferSource(collector);
+        render(state.be, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        buffer.flush(poseStack);
+    }
+
     @ParametersAreNonnullByDefault
     @SuppressWarnings("unchecked")
     public void render(DHDAbstractBE te, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
@@ -247,10 +276,10 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         stack.pushPose();
-        stack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-        stack.translate(0, 0, -0.1);
+        stack.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+        //stack.translate(0, 0, 0.1);
         var scale = 0.2f;
-        stack.scale(-0.025f * scale, -0.025f * scale, 0.025f * scale);
+        stack.scale(0.025f * scale, -0.025f * scale, 0.025f * scale);
         Matrix4f matrix4f = stack.last().pose();
         float backgroundOpacityConfig = Minecraft.getInstance().options.getBackgroundOpacity(0.25f);
         int backgroundOpacity = (int) (backgroundOpacityConfig * 255.0f) << 24;
@@ -305,16 +334,25 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         return Optional.of(() -> {
             stack.pushPose();
             stack.translate(0, 1.5, 0);
-            renderTitle(stack, bufferSource, I18n.format("item.jsg.dhd.assembly_helper.needed", item.getDescription().getString()));
+            renderTitle(stack, bufferSource, I18n.format("item.jsg.dhd.assembly_helper.needed", item.getName(new ItemStack(item)).getString()));
             //stack.scale(0.7f, 0.7f, 0.7f);
             stack.translate(0, 0.3, 0);
             stack.mulPose(Axis.YP.rotationDegrees(JSGMinecraftHelper.getGUITicks() + partialTicks));
-            Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(item), ItemDisplayContext.GROUND, combinedLight, combinedOverlay, stack, bufferSource, level, 0);
+            if (bufferSource instanceof SubmitBufferSource submitSource) {
+                var itemState = new ItemStackRenderState();
+                Minecraft.getInstance().getItemModelResolver().updateForTopItem(itemState, new ItemStack(item), ItemDisplayContext.GROUND, level, null, 0);
+                itemState.submit(stack, submitSource.collector, combinedLight, combinedOverlay, 0);
+            }
             stack.popPose();
         });
     }
 
     public interface PartRenderable {
         void render(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, float partialTick, float r, float g, float b, float alpha, boolean assembled);
+    }
+
+    public static class RenderState extends BlockEntityRenderState {
+        protected DHDAbstractBE be;
+        protected float partialTick;
     }
 }

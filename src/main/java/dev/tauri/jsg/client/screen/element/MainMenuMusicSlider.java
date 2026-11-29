@@ -6,6 +6,7 @@ import dev.tauri.jsgcore.client.screen.widget.IconButton;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -33,48 +34,48 @@ public class MainMenuMusicSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         this.active = false;
         if (dragged || (this.visible && GuiHelper.isPointInRegion(this.getX(), this.getY(), (this.button.getX() + this.button.getWidth()) - this.getX(), this.getHeight(), pMouseX, pMouseY)) ||
                 (GuiHelper.isPointInRegion(this.button.getX(), this.button.getY(), this.button.getWidth(), this.button.getHeight(), pMouseX, pMouseY))
         ) {
             this.active = true;
             this.visible = true;
-            super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+            super.extractWidgetRenderState(graphics, pMouseX, pMouseY, pPartialTick);
         } else this.visible = false;
         button.drawButton(graphics, pMouseX, pMouseY);
     }
 
     @Override
-    protected boolean clicked(double pMouseX, double pMouseY) {
+    public boolean isMouseOver(double pMouseX, double pMouseY) {
         if (GuiHelper.isPointInRegion(this.button.getX(), this.button.getY(), this.button.getWidth(), this.button.getHeight(), (int) pMouseX, (int) pMouseY))
             return true;
         return this.active && GuiHelper.isPointInRegion(this.getX(), this.getY(), this.getWidth(), this.getHeight(), (int) pMouseX, (int) pMouseY);
     }
 
     @Override
-    public void onRelease(double pMouseX, double pMouseY) {
-        if (!clicked(pMouseX, pMouseY)) return;
+    public void onRelease(MouseButtonEvent event) {
+        if (!isMouseOver(event.x(), event.y())) return;
         dragged = false;
-        super.onRelease(pMouseX, pMouseY);
+        super.onRelease(event);
     }
 
     @Override
-    protected void onDrag(double pMouseX, double pMouseY, double pDragX, double pDragY) {
-        if (!clicked(pMouseX, pMouseY)) return;
+    protected void onDrag(MouseButtonEvent event, double pDragX, double pDragY) {
+        if (!isMouseOver(event.x(), event.y())) return;
         dragged = true;
-        super.onDrag(pMouseX, pMouseY, pDragX, pDragY);
+        super.onDrag(event, pDragX, pDragY);
     }
 
     @Override
-    public void onClick(double pMouseX, double pMouseY) {
-        if (GuiHelper.isPointInRegion(this.button.getX(), this.button.getY(), this.button.getWidth(), this.button.getHeight(), (int) pMouseX, (int) pMouseY)) {
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        if (GuiHelper.isPointInRegion(this.button.getX(), this.button.getY(), this.button.getWidth(), this.button.getHeight(), (int) event.x(), (int) event.y())) {
             if (getValue() > 0) this.setValue(0);
             else this.setValue(1);
             return;
         }
-        if (!clicked(pMouseX, pMouseY)) return;
-        super.onClick(pMouseX, pMouseY);
+        if (!isMouseOver(event.x(), event.y())) return;
+        super.onClick(event, doubleClick);
     }
 
     public void setValue(double pValue) {

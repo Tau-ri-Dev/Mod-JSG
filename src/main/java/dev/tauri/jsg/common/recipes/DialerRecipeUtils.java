@@ -31,6 +31,6 @@ public class DialerRecipeUtils {
         modeTag.put(UDMemoryMode.C_ENTRIES, list);
         compound.put(JSGUniverseDialerModes.MEMORY.get().id + UniverseDialerItem.C_MODE_TAG, modeTag);
         return new ItemStackTemplate(JSGItems.UNIVERSE_DIALER.get(), quantity,
-                DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(compound)).build());
+                DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(compound)).set(DataComponents.MAX_STACK_SIZE, quantity).build());
     }
 }

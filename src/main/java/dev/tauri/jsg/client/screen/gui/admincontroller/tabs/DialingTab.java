@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector2i;
@@ -186,8 +187,8 @@ public class DialingTab extends AdminControllerTabAsWidget {
         widgetConsumer.accept(abortDialingButton);
         widgetConsumer.accept(disEngageGateButton);
         widgetConsumer.accept(toggleIrisButton);
-        widgetConsumer.accept(stargateWidget);
         symbolFrames.forEach(widgetConsumer);
+        widgetConsumer.accept(stargateWidget);
     }
 
     @Override
@@ -212,18 +213,18 @@ public class DialingTab extends AdminControllerTabAsWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (stargate.isEmpty()) {
             symbolFrames.forEach(s -> s.offline = true);
-            graphics.pose().pushPose();
+            graphics.pose().pushMatrix();
             var gateCenter = getCenterPos(0, 0);
             var c = Component.translatable("gui.admincontroller.tab.dialing.gate.not_linked").withStyle(ChatFormatting.RED);
             var cWidth = baseGUI.getMinecraft().font.width(c);
-            graphics.pose().translate(gateCenter[0], gateCenter[1], 0);
-            graphics.pose().scale(3, 3, 3);
-            graphics.pose().translate(-(float) cWidth / 2f, -5, 0);
-            graphics.drawString(baseGUI.getMinecraft().font, c, 0, 0, 0xffffff);
-            graphics.pose().popPose();
+            graphics.pose().translate(gateCenter[0], gateCenter[1]);
+            graphics.pose().scale(3, 3);
+            graphics.pose().translate(-(float) cWidth / 2f, -5);
+            graphics.text(baseGUI.getMinecraft().font, c, 0, 0, 0xffffffff);
+            graphics.pose().popMatrix();
         } else {
             symbolFrames.forEach(s -> s.offline = false);
             symbolFrames.forEach(s -> s.renderTooltips(graphics, mouseX, mouseY, partialTick, false));
@@ -231,7 +232,7 @@ public class DialingTab extends AdminControllerTabAsWidget {
     }
 
     @Override
-    protected boolean clicked(double pMouseX, double pMouseY) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         return false;
     }
 

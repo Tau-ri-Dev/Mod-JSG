@@ -20,10 +20,10 @@ public class UDStatusScreen implements IUniverseDialerScreen {
     @Override
     @ParametersAreNonnullByDefault
     public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
-        var gateStatus = EnumStargateState.valueOf(compound.getInt(UDStatusMode.C_STATUS));
-        String[] opened = compound.getString(UDStatusMode.C_OPEN_TIME).split(" ");
-        String[] iris = compound.getString(UDStatusMode.C_IRIS).split(" ");
-        String[] lastSymbol = compound.getString(UDStatusMode.C_SYMBOL).replaceAll("Glyph ", "G").split(" ");
+        var gateStatus = EnumStargateState.valueOf(compound.getIntOr(UDStatusMode.C_STATUS, 0));
+        String[] opened = compound.getStringOr(UDStatusMode.C_OPEN_TIME, "").split(" ");
+        String[] iris = compound.getStringOr(UDStatusMode.C_IRIS, "").split(" ");
+        String[] lastSymbol = compound.getStringOr(UDStatusMode.C_SYMBOL, "").replaceAll("Glyph ", "G").split(" ");
 
         float top = -0.3f;
         float row = 0.20f;

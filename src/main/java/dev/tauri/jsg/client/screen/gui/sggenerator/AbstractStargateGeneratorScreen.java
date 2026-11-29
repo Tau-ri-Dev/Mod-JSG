@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.sggenerator;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.tauri.jsg.api.client.screen.EnumMainMenuGateType;
 import dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu;
 import dev.tauri.jsg.client.screen.gui.mainmenu.MainMenuGateRenderer;
@@ -50,34 +49,36 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    }
+
+    @Override
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         var ticks = (System.currentTimeMillis() / 1000.0 * 20.0) - initTick;
-        renderMenuBackground(graphics);
-        graphics.pose().pushPose();
+        extractMenuBackground(graphics);
+        graphics.pose().pushMatrix();
         graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
 
         var y = height - 20 - 8;
         var x = 8;
         var s = Component.translatable(step.get(), Integer.toString((int) (getProgress() * 100)));
-        graphics.drawString(font, s, x, y, 0xffffffff);
-        graphics.drawCenteredString(font, message.get(), width / 2, y - 10, 0xffffffff);
+        graphics.text(font, s, x, y, 0xffffffff);
+        graphics.centeredText(font, message.get(), width / 2, y - 10, 0xffffffff);
         y += 10;
 
         var progressSize = (width - 16);
 
         renderProgress(graphics, x, y, progressSize, mouseX, mouseY, ticks);
 
-        graphics.pose().pushPose();
-        RenderSystem.enableDepthTest();
-        graphics.pose().translate(0, 0, 1000);
+        graphics.pose().pushMatrix();
+        graphics.nextStratum();
         renderGateAssembly(graphics, mouseX, mouseY, ticks);
-        RenderSystem.disableDepthTest();
-        graphics.pose().popPose();
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
+        graphics.pose().popMatrix();
     }
 
     protected void renderProgress(@NotNull GuiGraphicsExtractor graphics, int x, int y, int progressSize, int mouseX, int mouseY, double ticks) {
-        graphics.renderOutline(x, y, progressSize, 10, 0xffffffff);
+        graphics.outline(x, y, progressSize, 10, 0xffffffff);
 
         var loaderCoef = (ticks % 100) / 100.0;
         var loaderX = Math.max(0, (-10 + (loaderCoef * progressSize)));
@@ -107,7 +108,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
                 }
                 graphics.fill(pX, pY, pXMax, pYMax, color);
                 if (hover) {
-                    graphics.renderTooltip(font, List.of(Component.literal(dim.identifier().toString()), stepStatus.status().getMessage()), Optional.empty(), mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, List.of(Component.literal(dim.identifier().toString()), stepStatus.status().getMessage()), Optional.empty(), mouseX, mouseY);
                 }
                 i.incrementAndGet();
             });
@@ -119,7 +120,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
     protected void renderGateAssembly(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, double ticks) {
         var x = (width / 4);
         var y = (height / 2);
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
 
         var scaleX = ((float) width / 640f);
         var scaleY = ((float) height / 337f);
@@ -131,9 +132,9 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
         GuiCustomMainMenu.poseStack = graphics.pose();
         GuiCustomMainMenu.graphics = graphics;
         MainMenuGateRenderer.disassemblyCoef = coef;
-        MainMenuGateRenderer.renderGate(EnumMainMenuGateType.MILKYWAY, x, y, 1, 25 * scale, (int) Math.floor(percentDone * 9), (percentDone >= 0.99 || ((int) Math.floor(percentDone * 9)) >= 9), ticks);
-        graphics.pose().pushPose();
-        graphics.drawCenteredString(font, Component.translatable("createWorld.stargate_disassemble.milkyway.title"), x, (int) (y - 150 * scale), 0xffffff);
+        MainMenuGateRenderer.renderGate(graphics, EnumMainMenuGateType.MILKYWAY, x, y, 1, 25 * scale, (int) Math.floor(percentDone * 9), (percentDone >= 0.99 || ((int) Math.floor(percentDone * 9)) >= 9), ticks);
+        graphics.pose().pushMatrix();
+        graphics.centeredText(font, Component.translatable("createWorld.stargate_disassemble.milkyway.title"), x, (int) (y - 150 * scale), 0xffffffff);
         if (coef >= 0.99f) {
             var color = 0xffffffff;
             var s = Component.translatable("createWorld.stargate_disassemble.milkyway.chevron_frame");
@@ -145,14 +146,14 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
             s = Component.translatable("createWorld.stargate_disassemble.milkyway.gate_frame");
             drawPartTooltip(graphics, (int) (x - 55 * scale) - font.width(s), (int) (y - 100 * scale), (int) (x - 15 * scale), (int) (y - 65 * scale), s, color);
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
 
         y = (height - 45);
         x = (width - 75);
         MainMenuGateRenderer.disassemblyCoef = coef;
-        MainMenuGateRenderer.renderDHD(EnumMainMenuGateType.MILKYWAY, x, y, 1, 50 * scale, ticks);
-        graphics.pose().pushPose();
-        graphics.drawCenteredString(font, Component.translatable("createWorld.dhd_disassemble.milkyway.title"), x, y + 15, 0xffffff);
+        MainMenuGateRenderer.renderDHD(graphics, EnumMainMenuGateType.MILKYWAY, x, y, 1, 50 * scale, ticks);
+        graphics.pose().pushMatrix();
+        graphics.centeredText(font, Component.translatable("createWorld.dhd_disassemble.milkyway.title"), x, y + 15, 0xffffffff);
         if (coef >= 0.99f) {
             var color = 0xffffffff;
             var partY = 10;
@@ -174,8 +175,8 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
             s = Component.translatable("createWorld.dhd_disassemble.milkyway.buttons");
             drawPartTooltip(graphics, x - 50 - font.width(s), (int) (y - partY * scale - 15), x - 25, (int) (y - partY * scale), s, color);
         }
-        graphics.pose().popPose();
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
+        graphics.pose().popMatrix();
     }
 
     protected void drawPartTooltip(@NotNull GuiGraphicsExtractor graphics, int stringX, int stringY, int partX, int partY, Component text, int color) {
@@ -184,7 +185,7 @@ public abstract class AbstractStargateGeneratorScreen extends GenericMessageScre
 
         var w = font.width(text);
 
-        graphics.drawString(font, text, stringX, stringY, color); // text
+        graphics.text(font, text, stringX, stringY, color); // text
         graphics.fill(stringX, stringY + underlinedY, stringX + w, stringY + underlinedY + 1, color); // underlined
 
         // line vertical

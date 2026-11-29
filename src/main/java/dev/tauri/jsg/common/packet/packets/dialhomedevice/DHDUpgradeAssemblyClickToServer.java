@@ -7,6 +7,8 @@ import dev.tauri.jsgcore.common.packet.packets.PositionedPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class DHDUpgradeAssemblyClickToServer extends PositionedPacket {
     int slot;
@@ -54,16 +56,17 @@ public class DHDUpgradeAssemblyClickToServer extends PositionedPacket {
             DHDAbstractBE dhdTile = (DHDAbstractBE) world.getBlockEntity(pos);
             if (dhdTile == null) return;
             var itemStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-            var handler = dhdTile.getItemHandler();
+            var handler = dhdTile.getItemStackHandler();
             if (handler == null) return;
-            if (handler.getSlots() <= slot) return;
+            if (handler.size() <= slot) return;
             var stackIn = handler.getStackInSlot(slot);
             if (stackIn.isEmpty() == disassemble) return;
             if (disassemble) {
-                player.addItem(handler.extractItem(slot, 1, false));
+                handler.setStackInSlot(slot, ItemStack.EMPTY);
+                player.addItem(stackIn);
                 player.swing(InteractionHand.MAIN_HAND);
-            } else if (handler.isItemValid(slot, itemStack)) {
-                handler.insertItem(slot, itemStack.copyWithCount(1), false);
+            } else if (handler.isValid(slot, ItemResource.of(itemStack))) {
+                handler.setStackInSlot(slot, itemStack.copyWithCount(1));
                 itemStack.shrink(1);
                 player.swing(InteractionHand.MAIN_HAND);
             }

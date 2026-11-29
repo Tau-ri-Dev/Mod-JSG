@@ -1,7 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
+import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateAbstractRenderer;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.network.chat.Component;
 
@@ -41,15 +42,13 @@ public class StargateWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (outlineWidth > 0) {
             pGuiGraphics.fill(getX() - outlineWidth - 1, getY() - outlineWidth - 1, getX() + getWidth() + outlineWidth * 2 + 1, getY() + getHeight() + outlineWidth * 2 + 1, 0xffBABABA);
         }
-        pGuiGraphics.pose().pushPose();
         pGuiGraphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
         renderStargate(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         pGuiGraphics.disableScissor();
-        pGuiGraphics.pose().popPose();
         if (outlineWidth > 0) {
             GuiHelper.renderOutline(pGuiGraphics, getX() - outlineWidth - 1, getY() - outlineWidth - 1, getWidth() + outlineWidth * 2 + 1, getHeight() + outlineWidth * 2 + 1, outlineColor, outlineWidth, outlineShade);
         }
@@ -96,7 +95,7 @@ public class StargateWidget extends AbstractWidget {
     }
 
     @Override
-    protected boolean clicked(double pMouseX, double pMouseY) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         return false;
     }
 
@@ -106,7 +105,7 @@ public class StargateWidget extends AbstractWidget {
         var gateTile = stargate.get();
 
         // Get and check renderer
-        BlockEntityRenderer<?> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(gateTile);
+        BlockEntityRenderer<?, ?> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(gateTile);
         if (!(renderer instanceof StargateAbstractRenderer<?> gateRenderer)) return;
 
         var s = layoutSettings.getExposed();
@@ -132,40 +131,23 @@ public class StargateWidget extends AbstractWidget {
 
         var d = gateRenderer.getGateDiameter();
         var scale = (float) Math.sqrt(getWidth() * getWidth() + getHeight() * getHeight()) / (d * (float) Math.sqrt(2));
-        scale *= customScale;
+        var finalScale = scale * customScale;
         var x = getX() + getWidth() / 2f + s.paddingLeft - s.paddingRight + offsetX;
         var y = getY() + getHeight() / 2f + s.paddingTop - s.paddingBottom + offsetY;
-
-        var stack = graphics.pose();
 
         // ---------------------
         // RENDER THE GATE
 
-        stack.pushPose();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        GuiModelRenderer.submit(graphics, getX(), getY(), getX() + getWidth(), getY() + getHeight(), (stack, source) -> {
+            stack.translate(x - getX() - getWidth() / 2f, y - getY() - getHeight() / 2f, 2);
+            stack.scale(-finalScale, -finalScale, -finalScale);
+            stack.mulPose(Axis.YP.rotationDegrees(180));
 
-        stack.translate(x, y, 2);
-        stack.scale(-scale, -scale, -scale);
-
-        stack.pushPose();
-        stack.mulPose(Axis.YP.rotationDegrees(180));
-
-        stack.pushPose();
-
-        AbstractOBJModel.setLegacyRender();
-        gateRenderer.initForGui(gateTile, graphics, partialTick);
-        gateRenderer.renderWholeGate();
-        AbstractOBJModel.resetRenderType();
-        stack.popPose();
-
-        stack.popPose();
-
-        stack.popPose();
-        RenderSystem.enableBlend();
-        RenderSystem.disableDepthTest();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+            AbstractOBJModel.setLegacyRender();
+            gateRenderer.initForGui(gateTile, stack, source, partialTick);
+            gateRenderer.renderWholeGate();
+            AbstractOBJModel.resetRenderType();
+        });
 
         // ---------------------
     }

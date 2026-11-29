@@ -32,6 +32,8 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -113,35 +115,35 @@ public class StargateGenerator implements IStargateGenerator {
             boolean isTypeCrystalIn = false;
             ItemHandlerHelper.clearInventory(upgradable.getItemHandler());
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_STARGATE))
-                upgradable.getItemHandler().insertItem(nextSlot++, new ItemStack(JSGItems.CRYSTAL_ADDRESS_EXTENDED.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), nextSlot++, new ItemStack(JSGItems.CRYSTAL_ADDRESS_EXTENDED.get(), 1), false, null);
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_MW)) {
-                upgradable.getItemHandler().insertItem(nextSlot++, new ItemStack(JSGItems.CRYSTAL_GLYPH_MILKYWAY.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), nextSlot++, new ItemStack(JSGItems.CRYSTAL_GLYPH_MILKYWAY.get(), 1), false, null);
                 if (conf.gateType.symbolType.get().getGlyphUpgrade() == JSGItems.CRYSTAL_GLYPH_MILKYWAY.get())
                     isTypeCrystalIn = true;
             }
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_PEG)) {
-                upgradable.getItemHandler().insertItem(nextSlot++, new ItemStack(JSGItems.CRYSTAL_GLYPH_PEGASUS.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), nextSlot++, new ItemStack(JSGItems.CRYSTAL_GLYPH_PEGASUS.get(), 1), false, null);
                 if (conf.gateType.symbolType.get().getGlyphUpgrade() == JSGItems.CRYSTAL_GLYPH_PEGASUS.get())
                     isTypeCrystalIn = true;
             }
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_UNI)) {
-                upgradable.getItemHandler().insertItem(nextSlot++, new ItemStack(JSGItems.CRYSTAL_GLYPH_UNIVERSE.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), nextSlot++, new ItemStack(JSGItems.CRYSTAL_GLYPH_UNIVERSE.get(), 1), false, null);
                 if (conf.gateType.symbolType.get().getGlyphUpgrade() == JSGItems.CRYSTAL_GLYPH_UNIVERSE.get())
                     isTypeCrystalIn = true;
             }
 
             if (!isTypeCrystalIn && nextSlot < 4 && conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.GLYPH_CRYSTAL_TYPE)) {
-                upgradable.getItemHandler().insertItem(nextSlot, new ItemStack(crystalGlyphUpgrade, 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), nextSlot, new ItemStack(crystalGlyphUpgrade, 1), false, null);
             }
 
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.UPGRADE_IRIS_TITANIUM))
-                upgradable.getItemHandler().insertItem(8, new ItemStack(JSGItems.UPGRADE_IRIS.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), 8, new ItemStack(JSGItems.UPGRADE_IRIS.get(), 1), false, null);
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.UPGRADE_IRIS_TRINIUM))
-                upgradable.getItemHandler().insertItem(8, new ItemStack(JSGItems.UPGRADE_IRIS_TRINIUM.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), 8, new ItemStack(JSGItems.UPGRADE_IRIS_TRINIUM.get(), 1), false, null);
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.UPGRADE_SHIELD))
-                upgradable.getItemHandler().insertItem(8, new ItemStack(JSGItems.UPGRADE_SHIELD.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), 8, new ItemStack(JSGItems.UPGRADE_SHIELD.get(), 1), false, null);
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.UPGRADE_IRIS_CREATIVE))
-                upgradable.getItemHandler().insertItem(8, new ItemStack(JSGItems.UPGRADE_IRIS_CREATIVE.get(), 1), false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), 8, new ItemStack(JSGItems.UPGRADE_IRIS_CREATIVE.get(), 1), false, null);
 
             nextSlot = 4;
             for (Pair<Long, Boolean> e : conf.crystals) {
@@ -155,10 +157,12 @@ public class StargateGenerator implements IStargateGenerator {
                     var storage = java.util.Optional.ofNullable(ItemEnergyHelper.getStorage(capacitor)).orElseThrow();
                     if (storage instanceof JSGEnergyStorage jsgEnergyStorage)
                         jsgEnergyStorage.receiveLongEnergy(e.first(), false);
-                    else
-                        storage.receiveEnergy(JSGEnergyStorage.regularEnergy(e.first()), false);
+                    else try (var transaction = Transaction.openRoot()) {
+                        storage.insert(JSGEnergyStorage.regularEnergy(e.first()), transaction);
+                        transaction.commit();
+                    }
                 }
-                upgradable.getItemHandler().insertItem(nextSlot++, capacitor, false);
+                ItemUtil.insertItemReturnRemaining(upgradable.getItemHandler(), nextSlot++, capacitor, false, null);
             }
         }
 
@@ -187,9 +191,9 @@ public class StargateGenerator implements IStargateGenerator {
             var dhdInv = dhdTile.getItemHandler();
 
             if (conf.upgrades.contains(IStargateGenerator.StargateUpgradesEnum.DHD_DIALING_EXTENDED)) {
-                for (var i = 0; i < dhdInv.getSlots(); i++) {
-                    if (!dhdInv.getStackInSlot(i).isEmpty()) continue;
-                    dhdTile.getItemHandler().insertItem(i, new ItemStack(JSGItems.CRYSTAL_ADDRESS_DIALING_EXTENDED.get()), false);
+                for (var i = 0; i < dhdInv.size(); i++) {
+                    if (!dhdInv.getResource(i).isEmpty()) continue;
+                    ItemUtil.insertItemReturnRemaining(dhdTile.getItemHandler(), i, new ItemStack(JSGItems.CRYSTAL_ADDRESS_DIALING_EXTENDED.get()), false, null);
                     break;
                 }
             }
