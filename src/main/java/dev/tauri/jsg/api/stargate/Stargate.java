@@ -181,7 +181,7 @@ public interface Stargate<E extends JSGEnergyStorage> extends IPreparable, ITick
         initStargatePos();
         var sgn = getNetwork();
         var stargatePos = getStargatePos();
-        var seed = blockPositionSable().pos().hashCode() * 31L + level.dimension().location().hashCode();
+        var seed = blockPosition().hashCode() * 31L + level.dimension().location().hashCode();
         JSGApi.logger.debug("Seed for stargate {} address gen is {}", stargatePos.toString(), seed);
         boolean removeFromNetwork = true;
         for (SymbolType<?> symbolType : SymbolType.values(JSGSymbolUsages.STARGATES.get())) {
