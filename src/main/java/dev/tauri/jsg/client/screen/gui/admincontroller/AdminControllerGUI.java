@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.Stargate;
 import dev.tauri.jsg.client.screen.gui.admincontroller.element.ACResponseBar;
@@ -157,7 +158,7 @@ public class AdminControllerGUI extends Screen {
         for (var child : new ArrayList<>(children())) {
             if (!child.mouseClicked(event, doubleClick)) continue;
             setFocused(child);
-            if (event.button() == 0) setDragging(true);
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) setDragging(true);
             return true;
         }
         return false;

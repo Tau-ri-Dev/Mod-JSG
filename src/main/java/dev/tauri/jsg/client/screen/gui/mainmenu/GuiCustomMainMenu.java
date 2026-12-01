@@ -352,7 +352,7 @@ public class GuiCustomMainMenu extends Screen {
         boolean result = NOTIFIER.mouseClicked(event, doubleClick);
         double mouseX = event.x();
         double mouseY = event.y();
-        if (event.button() == 0 && NOTIFIER.currentDisplayed == null) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && NOTIFIER.currentDisplayed == null) {
             if (musicSlider.mouseClicked(event, doubleClick)) {
                 return true;
             }
