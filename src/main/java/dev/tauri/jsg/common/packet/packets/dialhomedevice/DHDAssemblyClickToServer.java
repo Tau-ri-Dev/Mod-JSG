@@ -5,6 +5,7 @@ import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
 import dev.tauri.jsgcore.common.packet.NetworkDirection;
 import dev.tauri.jsgcore.common.packet.PacketContext;
 import dev.tauri.jsgcore.common.packet.packets.PositionedPacket;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -58,7 +59,7 @@ public class DHDAssemblyClickToServer extends PositionedPacket {
             DHDAbstractBE dhdTile = (DHDAbstractBE) world.getBlockEntity(pos);
             if (dhdTile == null) return;
             var itemStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-            player.swing(InteractionHand.MAIN_HAND);
+            CommonMapping.swing(player, InteractionHand.MAIN_HAND);
             dhdTile.handleAssembleRequestFromClient(part, disassemble, player, itemStack);
         });
     }

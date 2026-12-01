@@ -5,6 +5,7 @@ import dev.tauri.jsg.api.stargate.ChevronEnum;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisType;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsg.common.stargate.animation.chevron.StargateChevronsState;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,7 +33,7 @@ public class StargateTollanRenderer extends StargateMilkyWayRenderer {
     @Override
     protected void renderChevron(ChevronEnum chevron, StargateChevronsState.ChevronState state, float color, boolean onlyLight) {
         stack.pushPose();
-        stack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(chevron.rotation));
 
         boolean renderEmissive = (onlyLight && state.isLocked());
 

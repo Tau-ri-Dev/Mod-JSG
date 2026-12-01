@@ -47,7 +47,7 @@ public class MineBlockBehavior extends Behavior<Villager> {
                 for (int k = -1; k <= 1; ++k) {
                     pos.set(pOwner.getX() + (double) i, pOwner.getY() + (double) j, pOwner.getZ() + (double) k);
                     if (this.validPos(pos, pLevel)) {
-                        this.validOreAround.add(new BlockPos(pos));
+                        this.validOreAround.add(pos.immutable());
                     }
                 }
             }

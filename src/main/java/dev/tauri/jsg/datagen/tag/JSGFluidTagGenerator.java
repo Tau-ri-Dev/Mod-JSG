@@ -18,6 +18,6 @@ public class JSGFluidTagGenerator extends CoreFluidTagGenerator {
     @Override
     @ParametersAreNonnullByDefault
     protected void addTags(HolderLookup.Provider provider) {
-        tag(JSGFluidTags.DHD_FUEL).add(MaterialType.REFINED_NAQUADAH.getFluid().get());
+        tag(JSGFluidTags.DHD_FUEL).add(key(MaterialType.REFINED_NAQUADAH.getFluid().get()));
     }
 }

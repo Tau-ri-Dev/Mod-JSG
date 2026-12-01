@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.mainmenu.background;
 
+import dev.tauri.jsg.mapping.JSGPanorama;
 import dev.tauri.jsg.api.client.screen.EnumMainMenuGateType;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu;
@@ -8,7 +9,6 @@ import dev.tauri.jsg.client.screen.gui.mainmenu.MainMenuTheme;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.Panorama;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -16,7 +16,7 @@ import java.util.Comparator;
 
 import static dev.tauri.jsgcore.client.screen.util.GuiHelper.*;
 
-public class GuiStargateBackgroundRenderer extends Panorama {
+public class GuiStargateBackgroundRenderer extends JSGPanorama {
     private static final int BACKGROUND_CHANGE_ANIMATION_LENGTH = 60; //ticks
     private static final int BACKGROUND_STAY_TIME = 200; //ticks
 
@@ -44,7 +44,7 @@ public class GuiStargateBackgroundRenderer extends Panorama {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int width, int height, boolean shouldSpin) {
+    protected void render(@NonNull GuiGraphicsExtractor graphics, int width, int height) {
         render(graphics, width, height, 1, 0);
     }
 

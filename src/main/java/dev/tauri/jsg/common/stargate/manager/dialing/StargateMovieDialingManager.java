@@ -1,6 +1,5 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
@@ -14,6 +13,7 @@ import dev.tauri.jsg.common.stargate.animation.incoming.MovieIncomingAnimation;
 import dev.tauri.jsgcore.common.advancement.JSGCriterion;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 

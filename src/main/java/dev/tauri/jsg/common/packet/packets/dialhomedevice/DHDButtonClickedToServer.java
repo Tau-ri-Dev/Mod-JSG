@@ -6,6 +6,7 @@ import dev.tauri.jsgcore.common.packet.PacketContext;
 import dev.tauri.jsgcore.common.packet.packets.PositionedPacket;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -68,7 +69,7 @@ public class DHDButtonClickedToServer extends PositionedPacket {
             }
             DHDAbstractBE dhdTile = (DHDAbstractBE) world.getBlockEntity(pos);
             if (dhdTile == null) return;
-            player.swing(InteractionHand.MAIN_HAND);
+            CommonMapping.swing(player, InteractionHand.MAIN_HAND);
             dhdTile.pushSymbolButton(symbol, player, force);
         });
     }

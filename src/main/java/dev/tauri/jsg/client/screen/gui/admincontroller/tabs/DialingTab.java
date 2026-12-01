@@ -1,6 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.client.screen.gui.admincontroller.AdminControllerGUI;
@@ -15,7 +16,6 @@ import dev.tauri.jsgcore.client.screen.widget.SymbolFrame;
 import dev.tauri.jsgcore.common.blockentity.PointOfOriginProvider;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -166,7 +166,7 @@ public class DialingTab extends AdminControllerTabAsWidget {
                 if (frame.offline) return 0xffa0a0a0;
                 if (frame.incoming) return 0xffECD24F;
                 var stargateState = Optional.ofNullable(baseGUI.stargateData).map(data -> data.stargateState).orElse(EnumStargateState.IDLE);
-                if ((!frame.animating || (Minecraft.getInstance().gui.getGuiTicks() / 10 % 2 == 0)) && frame.symbol != null) {
+                if ((!frame.animating || (ClientMapping.getGuiTicks() / 10 % 2 == 0)) && frame.symbol != null) {
                     if (stargateState.initiating())
                         return 0xff69EC4F;
                     if (stargateState.failing())

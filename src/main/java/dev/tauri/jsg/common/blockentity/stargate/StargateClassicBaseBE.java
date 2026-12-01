@@ -1,6 +1,7 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import dev.tauri.jsg.mapping.EntityMapping;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.block.stargate.IStargateBlock;
 import dev.tauri.jsg.api.config.JSGConfig;
@@ -79,7 +80,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -530,7 +530,7 @@ public abstract class StargateClassicBaseBE<S extends StargateClassicRendererSta
                         long min = max / 6;
                         long energy = (int) ((rand.nextFloat() * (max - min)) + min);
                         getEnergyManager().getStorage().receiveLongEnergy(energy, false);
-                        LightningBolt lightningbolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+                        LightningBolt lightningbolt = EntityMapping.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
                         if (lightningbolt != null) {
                             lightningbolt.snapTo(Vec3.atBottomCenterOf(topBlock));
                             level.addFreshEntity(lightningbolt);

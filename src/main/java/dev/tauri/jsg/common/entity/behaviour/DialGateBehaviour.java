@@ -148,7 +148,7 @@ public class DialGateBehaviour extends Behavior<Villager> {
             return;
         }
         if (gateShouldBeOpened && gate.getDialingManager().getStargateState().initiating()) {
-            targetPos = gate.getGateCenterPos().getCenter();
+            targetPos = Vec3.atCenterOf(gate.getGateCenterPos());
         }
 
         if (targetPos.distanceTo(owner.position()) > 50) {
@@ -166,7 +166,7 @@ public class DialGateBehaviour extends Behavior<Villager> {
                     doStop(pLevel, owner, pGameTime);
                 return;
             }
-            owner.getLookControl().setLookAt(dhd.getBlockPos().getCenter());
+            owner.getLookControl().setLookAt(Vec3.atCenterOf(dhd.getBlockPos()));
 
             if (!(gate.getDialingManager().getStargateState().idle() || (gate instanceof StargatePegasusBaseBE pegasusBaseBE && pegasusBaseBE.getDialingManager().getStargateState().dialingDHD())))
                 return;
@@ -176,7 +176,7 @@ public class DialGateBehaviour extends Behavior<Villager> {
             if (gate.getDialingManager().getDialedAddress().getLast() == gate.getSymbolType().getOrigin()) {
                 // origin was pressed before - press BRB
                 dhd.pushSymbolButton(dhd.getSymbolType().getBRB(), null, false);
-                owner.getLookControl().setLookAt(dhd.getBlockPos().getCenter().add(0, 1, 0));
+                owner.getLookControl().setLookAt(Vec3.atCenterOf(dhd.getBlockPos()).add(0, 1, 0));
                 gateShouldBeOpened = true;
                 return;
             }
@@ -186,7 +186,7 @@ public class DialGateBehaviour extends Behavior<Villager> {
             var symbol = address.get(addressPosition);
             if (gate.getDialingManager().canAddSymbol(symbol, false) != StargateChevronEngageResult.OK) return;
             dhd.pushSymbolButton(symbol, null, false);
-            owner.getLookControl().setLookAt(dhd.getBlockPos().getCenter().add(0, -0.5, 0));
+            owner.getLookControl().setLookAt(Vec3.atCenterOf(dhd.getBlockPos()).add(0, -0.5, 0));
             addressPosition++;
             return;
         }

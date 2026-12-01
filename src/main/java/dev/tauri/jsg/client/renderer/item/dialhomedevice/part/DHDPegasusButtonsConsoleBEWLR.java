@@ -8,14 +8,15 @@ import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolPegasusEnum
 import dev.tauri.jsg.client.renderer.item.dialhomedevice.DHDAbstractBEWLR;
 import dev.tauri.jsg.client.renderer.item.dialhomedevice.DHDPegasusBEWLR;
 import dev.tauri.jsg.common.loader.ElementEnum;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 public class DHDPegasusButtonsConsoleBEWLR extends DHDAbstractBEWLR {
     @Override
-    public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
+    public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay, float partialTick) {
         if (itemDisplayContext == ItemDisplayContext.GROUND) {
             stack.scale(2, 2, 2);
             stack.translate(0, -0.7, 0);
@@ -26,8 +27,8 @@ public class DHDPegasusButtonsConsoleBEWLR extends DHDAbstractBEWLR {
             stack.translate(0, -0.7, 0);
         } else if (itemDisplayContext == ItemDisplayContext.FIXED) {
             stack.translate(0.825, 1.65, -1.7);
-            stack.mulPose(Axis.YP.rotationDegrees(180));
-            stack.mulPose(Axis.XP.rotationDegrees(-60));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-60));
         }
         ElementEnum.PEGASUS_DHD_BUTTON_CONSOLE.bindTexture().render(stack, bufferSource, light, false, 1, true);
         // render symbols

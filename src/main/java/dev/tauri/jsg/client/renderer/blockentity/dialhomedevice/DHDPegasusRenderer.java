@@ -14,11 +14,12 @@ import dev.tauri.jsg.common.registry.JSGBlocks;
 import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsg.common.registry.JSGRaycasters;
 import dev.tauri.jsgcore.client.renderer.BlockRenderer;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.raycaster.Raycaster;
 import dev.tauri.jsgcore.common.raycaster.util.RayCastedButton;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.nbt.CompoundTag;
@@ -58,7 +59,7 @@ public class DHDPegasusRenderer extends DHDAbstractRenderer<DHDPegasusRendererSt
     }
 
     @Override
-    public void renderSymbols(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, DHDButtonsState buttonsState) {
+    public void renderSymbols(PoseStack poseStack, IBufferSource bufferSource, int combinedLight, int combinedOverlay, DHDButtonsState buttonsState) {
         if (!tileEntity.isAssembled(JSGItems.PEGASUS_DHD_BUTTONS_CONSOLE.get())) return;
         CompoundTag compound = getNoteBookPage();
 
@@ -78,7 +79,7 @@ public class DHDPegasusRenderer extends DHDAbstractRenderer<DHDPegasusRendererSt
     }
 
     @Override
-    public void renderDHD(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
+    public void renderDHD(PoseStack poseStack, IBufferSource bufferSource, int combinedLight, int combinedOverlay) {
         ElementEnum.PEGASUS_DHD_BASE.bindTexture(rendererState.getBiomeOverlay()).render(poseStack, bufferSource, combinedLight, combinedOverlay);
         ElementEnum.PEGASUS_DHD_CRYSTAL_HOLDER.render(poseStack, bufferSource, combinedLight, combinedOverlay);
 
@@ -141,7 +142,7 @@ public class DHDPegasusRenderer extends DHDAbstractRenderer<DHDPegasusRendererSt
             return (stack, bufferSource, combinedLight, combinedOverlay, partialTick, r, g, b, a, assembled) -> {
                 stack.pushPose();
                 stack.translate(0, 0.252, -0.06);
-                stack.mulPose(Axis.YP.rotationDegrees(180));
+                PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
                 ElementEnum.PEGASUS_DHD_FLUID_TANK_BASE
                         .bindTexture(rendererState.getBiomeOverlay())
                         .render(stack, bufferSource, combinedLight, combinedOverlay, false, r, g, b, a, false);

@@ -47,7 +47,7 @@ public class StargateOrlinBaseBlockRecipe extends ShapedRecipe {
     private static ItemStackTemplate getOrlinGateTemplate() {
         var tag = new CompoundTag();
         var pageTag = new CompoundTag();
-        PageNotebookItemFilled.setPageInNotebookName(pageTag, NotebookRecipeUtils.PAGE1.components().getPatch(DataComponents.CUSTOM_NAME).orElseThrow());
+        PageNotebookItemFilled.setPageInNotebookName(pageTag, NotebookRecipeUtils.PAGE1.components().split().added().get(DataComponents.CUSTOM_NAME));
         tag.put("notebook_page", pageTag);
         return new ItemStackTemplate(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get().asItem(),
                 DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(tag)).build());

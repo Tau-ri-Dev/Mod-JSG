@@ -5,7 +5,9 @@ import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateAbstractRenderer;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -85,7 +87,7 @@ public class StargateWidget extends AbstractWidget {
             if (isSame) return this;
         }
         this.nextLayoutSettings = layoutSettings;
-        this.animationStart = Minecraft.getInstance().gui.getGuiTicks() + 3;
+        this.animationStart = ClientMapping.getGuiTicks() + 3;
         return this;
     }
 
@@ -110,7 +112,7 @@ public class StargateWidget extends AbstractWidget {
 
         var s = layoutSettings.getExposed();
         if (nextLayoutSettings != null) {
-            var progress = (Minecraft.getInstance().gui.getGuiTicks() + partialTick - animationStart) / 10;
+            var progress = (ClientMapping.getGuiTicks() + partialTick - animationStart) / 10;
             if (progress < 0) progress = 0;
             var ns = nextLayoutSettings.getExposed();
             var isSame = ns.paddingBottom == s.paddingBottom && ns.paddingLeft == s.paddingLeft && ns.paddingRight == s.paddingRight && ns.paddingTop == s.paddingTop;
@@ -141,7 +143,7 @@ public class StargateWidget extends AbstractWidget {
         GuiModelRenderer.submit(graphics, getX(), getY(), getX() + getWidth(), getY() + getHeight(), (stack, source) -> {
             stack.translate(x - getX() - getWidth() / 2f, y - getY() - getHeight() / 2f, 2);
             stack.scale(-finalScale, -finalScale, -finalScale);
-            stack.mulPose(Axis.YP.rotationDegrees(180));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
 
             AbstractOBJModel.setLegacyRender();
             gateRenderer.initForGui(gateTile, stack, source, partialTick);

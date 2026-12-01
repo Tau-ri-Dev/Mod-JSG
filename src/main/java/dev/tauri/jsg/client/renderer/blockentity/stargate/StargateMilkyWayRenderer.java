@@ -6,8 +6,9 @@ import dev.tauri.jsg.api.stargate.ChevronEnum;
 import dev.tauri.jsg.api.stargate.StargatePointOfOriginsDefaults;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsg.common.stargate.animation.chevron.StargateChevronsState;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,12 +47,12 @@ public class StargateMilkyWayRenderer extends StargateClassicRenderer<StargateMi
 
     protected void renderRing() {
         stack.pushPose();
-        tileEntity.getDialingManager().getSpinHelper().correctClientRingStartTime(level.getGameTime(), Minecraft.getInstance().gui.getGuiTicks());
-        var angularRotation = (float) tileEntity.getDialingManager().getSpinHelper().apply(Minecraft.getInstance().gui.getGuiTicks() + partialTicks, true);
+        tileEntity.getDialingManager().getSpinHelper().correctClientRingStartTime(level.getGameTime(), ClientMapping.getGuiTicks());
+        var angularRotation = (float) tileEntity.getDialingManager().getSpinHelper().apply(ClientMapping.getGuiTicks() + partialTicks, true);
 
 
         stack.translate(RING_LOC.x, RING_LOC.z, RING_LOC.y);
-        stack.mulPose(Axis.ZP.rotationDegrees(-angularRotation));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-angularRotation));
         stack.translate(-RING_LOC.x, -RING_LOC.z, -RING_LOC.y);
 
         ElementEnum.MILKYWAY_RING.bindTexture(rendererState.getBiomeOverlay()).render(stack, source, combinedLight);
@@ -67,7 +68,7 @@ public class StargateMilkyWayRenderer extends StargateClassicRenderer<StargateMi
     @Override
     protected void renderChevron(ChevronEnum chevron, StargateChevronsState.ChevronState state, float color, boolean onlyLight) {
         stack.pushPose();
-        stack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(chevron.rotation));
 
         var chevronState = tileEntity.getStateManager().getChevronsState().get(chevron);
         boolean renderEmissive = (onlyLight && chevronState.isLocked());

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:random_selector",
+  "features": [
+    {
+      "chance": 0.3,
+      "feature": {
+        "feature": {
+          "type": "minecraft:simple_block",
+          "to_place": {
+            "id": "minecraft:tall_grass",
+            "properties": {
+              "half": "lower"
+            }
+          }
+        },
+        "placement": []
+      }
+    }
+  ],
+  "default": {
+    "feature": {
+      "type": "minecraft:simple_block",
+      "to_place": {
+        "id": "minecraft:short_grass"
+      }
+    },
+    "placement": []
+  }
+}

@@ -1,6 +1,5 @@
 package dev.tauri.jsg.datagen.custom;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import com.mojang.serialization.JsonOps;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.registry.JSGRegistries;
@@ -10,6 +9,7 @@ import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolMilkyWayEnu
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolPegasusEnum;
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolUniverseEnum;
 import dev.tauri.jsg.common.registry.JSGDimensions;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;

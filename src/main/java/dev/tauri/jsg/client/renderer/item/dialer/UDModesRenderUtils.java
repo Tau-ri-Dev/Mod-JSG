@@ -6,10 +6,11 @@ import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddress;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.renderer.MultiBufferSource;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -18,12 +19,12 @@ import java.awt.*;
 
 public class UDModesRenderUtils {
 
-    public static void drawWaringGlyph(PoseStack stack, MultiBufferSource source, int light, Color color) {
+    public static void drawWaringGlyph(PoseStack stack, IBufferSource source, int light, Color color) {
         stack.pushPose();
         stack.translate(-1.2, -0.75, 0);
         stack.scale(1, -1, 1);
         stack.pushPose();
-        stack.mulPose(Axis.ZP.rotationDegrees(180));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(180));
 
         ITexture.bindTextureWithMc(JSGMapping.rl(JSG.MOD_ID, "textures/gui/universe_warning.png"));
         IUniverseDialerScreen.drawTexturedRect(stack, source, 0, 0, 0, 0.24f, 0.24f, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, color.getAlpha() / 255f);
@@ -32,7 +33,7 @@ public class UDModesRenderUtils {
     }
 
     @ParametersAreNonnullByDefault
-    public static void drawAddress(int yOffset, boolean selected, PoseStack stack, MultiBufferSource source, int light, @Nullable String name, EnumStargateState gateStatus, StargateAddressDynamic address, @Nullable StargateAddressDynamic toDialAddress, @Nullable StargateAddressDynamic dialedAddress) {
+    public static void drawAddress(int yOffset, boolean selected, PoseStack stack, IBufferSource source, int light, @Nullable String name, EnumStargateState gateStatus, StargateAddressDynamic address, @Nullable StargateAddressDynamic toDialAddress, @Nullable StargateAddressDynamic dialedAddress) {
         var symbolsToDisplay = new int[address.size()];
         for (var i = 0; i < address.size(); i++) {
             symbolsToDisplay[i] = i + 1;
@@ -40,7 +41,7 @@ public class UDModesRenderUtils {
         drawAddress(yOffset, selected, stack, source, light, name, gateStatus, symbolsToDisplay, address, toDialAddress, dialedAddress);
     }
 
-    public static void drawAddress(int yOffset, boolean selected, PoseStack stack, MultiBufferSource source, int light, @Nullable String name, EnumStargateState gateStatus, int[] symbolsToDisplay, StargateAddress address, @Nullable StargateAddressDynamic toDialAddress, @Nullable StargateAddressDynamic dialedAddress) {
+    public static void drawAddress(int yOffset, boolean selected, PoseStack stack, IBufferSource source, int light, @Nullable String name, EnumStargateState gateStatus, int[] symbolsToDisplay, StargateAddress address, @Nullable StargateAddressDynamic toDialAddress, @Nullable StargateAddressDynamic dialedAddress) {
         boolean isIdle = gateStatus.idle();
 
         int dialed = -1;
@@ -76,12 +77,12 @@ public class UDModesRenderUtils {
         }
     }
 
-    public static void renderSymbol(PoseStack stack, MultiBufferSource source, int light, int yOffset, int symbolPos, SymbolInterface symbol, boolean dialing, boolean isActive, boolean engage, EnumStargateState stargateState) {
+    public static void renderSymbol(PoseStack stack, IBufferSource source, int light, int yOffset, int symbolPos, SymbolInterface symbol, boolean dialing, boolean isActive, boolean engage, EnumStargateState stargateState) {
         stack.pushPose();
         stack.translate(-0.2, -0.75, 0);
         stack.scale(1, -1, 1);
         stack.pushPose();
-        stack.mulPose(Axis.ZP.rotationDegrees(180));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(180));
         IUniverseDialerScreen.renderSymbol(stack, source, light, yOffset, symbolPos, symbol, dialing, isActive, engage, stargateState);
         stack.popPose();
         stack.popPose();

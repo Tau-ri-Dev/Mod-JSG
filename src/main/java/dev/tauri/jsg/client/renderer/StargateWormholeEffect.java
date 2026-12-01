@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.renderer;
 
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.common.effect.StargateWormholeType;
@@ -51,7 +52,7 @@ public class StargateWormholeEffect {
         isFlying = p.getAbilities().flying;
         lastSpeed = p.getAbilities().getFlyingSpeed();
         p.getAbilities().setFlyingSpeed(0);
-        playingStarted = Minecraft.getInstance().gui.getGuiTicks();
+        playingStarted = ClientMapping.getGuiTicks();
         Vec3 v = p.position();
         travelSoundPos = new BlockPos((int) v.x, (int) v.y, (int) v.z);
         JSGSoundHelperClient.playPositionedSoundClientSide(travelSoundPos, JSGPositionedSounds.WORMHOLE_TRAVEL, true);
@@ -64,7 +65,7 @@ public class StargateWormholeEffect {
     public static void stop() {
         isStopping = true;
         playingStarted = -1;
-        playingWhiteStarted = Minecraft.getInstance().gui.getGuiTicks();
+        playingWhiteStarted = ClientMapping.getGuiTicks();
         isPlaying = false;
         isPlayingWhite = true;
         if (Minecraft.getInstance().player == null) return;
@@ -81,7 +82,7 @@ public class StargateWormholeEffect {
     public static int getCurrentAnimationState() {
         if (playingStarted == -1)
             return 0;
-        int tick = (int) (Minecraft.getInstance().gui.getGuiTicks() - playingStarted);
+        int tick = (int) (ClientMapping.getGuiTicks() - playingStarted);
         int l = (length * 20);
         var framesCount = (type.endFrame - type.startFrame);
         var startFrameOffset = (framesCount - l);
@@ -146,7 +147,7 @@ public class StargateWormholeEffect {
 
     private static float getWhiteCoef() {
         if (!isPlayingWhite) return 0;
-        var alphaCoef = (Minecraft.getInstance().gui.getGuiTicks() - playingWhiteStarted) / 20f;
+        var alphaCoef = (ClientMapping.getGuiTicks() - playingWhiteStarted) / 20f;
         if (alphaCoef > 1f) {
             alphaCoef = 1f;
             isPlayingWhite = false;

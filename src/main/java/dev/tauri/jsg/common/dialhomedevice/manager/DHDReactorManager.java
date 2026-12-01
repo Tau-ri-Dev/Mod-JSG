@@ -9,7 +9,6 @@ import dev.tauri.jsgcore.common.power.JSGEnergyStorage;
 import dev.tauri.jsgcore.common.registry.CoreStateTypes;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -80,7 +79,7 @@ public class DHDReactorManager extends AbstractDHDManager<DHDAbstractBE> impleme
             int amount = 1;
 
             if (state != DHDReactorState.STANDBY) {
-                FluidStack simulatedDrain = tank.drain(amount, IFluidHandler.FluidAction.SIMULATE);
+                FluidStack simulatedDrain = tank.drain(amount, true);
 
                 if (simulatedDrain.getAmount() >= amount)
                     state = DHDReactorState.ONLINE;
@@ -98,7 +97,7 @@ public class DHDReactorManager extends AbstractDHDManager<DHDAbstractBE> impleme
             }
 
             if (state == DHDReactorState.ONLINE) {
-                tank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+                tank.drain(amount, false);
                 energyStorage.receiveLongEnergy(energyFromOneMb.apply(tank), false);
             }
         }, () -> state = DHDReactorState.NOT_LINKED);

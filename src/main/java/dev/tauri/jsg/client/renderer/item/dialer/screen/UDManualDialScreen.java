@@ -11,9 +11,10 @@ import dev.tauri.jsg.client.renderer.item.dialer.UDModesRenderUtils;
 import dev.tauri.jsg.common.item.linkable.dialer.modes.UDManualDialMode;
 import dev.tauri.jsg.common.item.linkable.dialer.modes.UDNearbyMode;
 import dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.I18n;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +25,7 @@ import java.awt.*;
 public class UDManualDialScreen implements IUniverseDialerScreen {
     @Override
     @ParametersAreNonnullByDefault
-    public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay) {
         int symbolOffset = compound.getIntOr(UDManualDialMode.C_SELECTED_GLYPH, 0);
         //var r = (235f / 255f) * 0.8f;
         //var g = (104f / 255f) * 0.8f;
@@ -50,12 +51,12 @@ public class UDManualDialScreen implements IUniverseDialerScreen {
 
         stack.pushPose();
         stack.scale(1.5f, 1.5f, 1.5f);
-        stack.mulPose(Axis.ZP.rotationDegrees(-90));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-90));
         SymbolInterface selectedSymbol = null;
         for (var i = -2; i <= 2; ++i) {
             stack.pushPose();
             stack.translate(0, 0.5, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(i * 12));
+            PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(i * 12));
             stack.translate(0, -0.5, 0);
             var symbolId = (symbolOffset + i) % SymbolUniverseEnum.values().length;
             while (symbolId < 0) {
@@ -67,7 +68,7 @@ public class UDManualDialScreen implements IUniverseDialerScreen {
                 stack.scale(1, -1, 1);
                 stack.scale(0.45f, 0.45f, 0.45f);
                 stack.translate(0.35f, 0f, 0);
-                stack.mulPose(Axis.ZP.rotationDegrees(-90));
+                PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-90));
                 HandHeldDeviceRenderer.drawStringWithShadow(stack, bufferSource, 0, 0, I18n.format("item.jsg.universe_dialer.manual_dialing.delete"), i == 0 ? new Color(1f, 0, 0.3f, 1f).getRGB() : 0x0060FF, true);
                 stack.popPose();
                 stack.popPose();

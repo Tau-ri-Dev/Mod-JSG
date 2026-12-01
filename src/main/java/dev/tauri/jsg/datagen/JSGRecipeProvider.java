@@ -8,15 +8,14 @@ import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.integration.Integrations;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.datagen.CoreRecipeProvider;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -28,16 +27,15 @@ import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.concurrent.CompletableFuture;
 
 public class JSGRecipeProvider extends CoreRecipeProvider {
-    public JSGRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public JSGRecipeProvider(Context context) {
+        super(context);
     }
 
     @Override
     @ParametersAreNonnullByDefault
-    protected void buildRecipes() {
+    public void buildRecipes() {
 
         //Machine and Devices
         shaped(RecipeCategory.MISC, JSGBlocks.TOASTER.get())
@@ -181,10 +179,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("CPC")
                 .pattern("PCP")
                 .define('C', CrystalType.RED.forgeTags().gems())
-                .define('G', Items.RED_STAINED_GLASS)
+                .define('G', getItem("red_stained_glass"))
                 .define('P', MaterialType.NAQUADAH_ALLOY.forgeTags().plates())
                 .unlockedBy("has_crystal", has(CrystalType.RED.forgeTags().gems()))
-                .unlockedBy("has_glass", has(Items.RED_STAINED_GLASS))
+                .unlockedBy("has_glass", has(getItem("red_stained_glass")))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .save(output);
 
@@ -226,10 +224,10 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("CPC")
                 .pattern("PCP")
                 .define('C', CrystalType.PEGASUS.forgeTags().gems())
-                .define('G', Items.LIGHT_BLUE_STAINED_GLASS)
+                .define('G', getItem("light_blue_stained_glass"))
                 .define('P', MaterialType.NAQUADAH_ALLOY.forgeTags().plates())
                 .unlockedBy("has_crystal", has(CrystalType.PEGASUS.forgeTags().gems()))
-                .unlockedBy("has_glass", has(Items.LIGHT_BLUE_STAINED_GLASS))
+                .unlockedBy("has_glass", has(getItem("light_blue_stained_glass")))
                 .unlockedBy("has_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .save(output);
 
@@ -271,11 +269,11 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("CNC")
                 .pattern("TCT")
                 .define('C', CrystalType.WHITE.forgeTags().gems())
-                .define('G', Items.WHITE_STAINED_GLASS)
+                .define('G', getItem("white_stained_glass"))
                 .define('N', MaterialType.NAQUADAH.forgeTags().plates())
                 .define('T', MaterialType.TITANIUM.forgeTags().plates())
                 .unlockedBy("has_crystal", has(CrystalType.WHITE.forgeTags().gems()))
-                .unlockedBy("has_glass", has(Items.WHITE_STAINED_GLASS))
+                .unlockedBy("has_glass", has(getItem("white_stained_glass")))
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH.forgeTags().plates()))
                 .unlockedBy("has_titanium_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
                 .save(output);
@@ -511,7 +509,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('B', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_WHITE)))
                 .define('P', MaterialType.NAQUADAH_ALLOY.forgeTags().plates())
                 .define('C', CoreItems.CIRCUIT_CONTROL_NAQUADAH.get())
-                .unlockedBy("has_white_pane", has(Items.WHITE_STAINED_GLASS_PANE))
+                .unlockedBy("has_white_pane", has(getItem("white_stained_glass_pane")))
                 .unlockedBy("has_naquadah_plate", has(MaterialType.NAQUADAH_ALLOY.forgeTags().plates()))
                 .unlockedBy("has_control_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
                 .save(output);
@@ -591,7 +589,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .unlockedBy("has_exposed_copper", has(CoreItems.COPPER_INGOT_EXPOSED.get()))
                 .unlockedBy("has_weathered_copper", has(CoreItems.COPPER_INGOT_WEATHERED.get()))
                 .unlockedBy("has_oxidized_copper", has(CoreItems.COPPER_INGOT_OXIDIZED.get()))
-                .unlockedBy("has_pane", has(Items.BLACK_STAINED_GLASS_PANE))
+                .unlockedBy("has_pane", has(getItem("black_stained_glass_pane")))
                 .unlockedBy("has_circuit", has(CoreItems.CIRCUIT_CONTROL_NAQUADAH.get()))
                 .unlockedBy("has_button", has(Items.STONE_BUTTON))
                 .save(output);
@@ -603,13 +601,13 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .pattern("RDI")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('D', Tags.Items.DYES_BLACK)
-                .define('L', Items.LIGHTNING_ROD)
+                .define('L', getItem("lightning_rod"))
                 .define('B', Items.STONE_BUTTON)
                 .define('P', Tags.Items.GLASS_PANES_COLORLESS)
                 .define('R', Items.REPEATER)
                 .unlockedBy("has_iron", has(Tags.Items.INGOTS_IRON))
                 .unlockedBy("has_black_dye", has(Tags.Items.DYES_BLACK))
-                .unlockedBy("has_rod", has(Items.LIGHTNING_ROD))
+                .unlockedBy("has_rod", has(getItem("lightning_rod")))
                 .unlockedBy("has_button", has(Items.STONE_BUTTON))
                 .unlockedBy("has_pane", has(Tags.Items.GLASS_PANES_COLORLESS))
                 .unlockedBy("has_repeater", has(Items.REPEATER))
@@ -909,7 +907,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('G', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_RED)))
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
-                .unlockedBy("has_pane", has(Items.RED_STAINED_GLASS_PANE))
+                .unlockedBy("has_pane", has(getItem("red_stained_glass_pane")))
                 .save(output);
 
         shaped(RecipeCategory.MISC, JSGItems.PEGASUS_DHD_ACTIVATION_BUTTON.get())
@@ -922,7 +920,7 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
                 .define('G', IntersectionIngredient.of(tag(Tags.Items.GLASS_PANES), tag(Tags.Items.DYED_CYAN)))
                 .unlockedBy("has_nugget", has(MaterialType.TITANIUM.forgeTags().nuggets()))
                 .unlockedBy("has_plate", has(MaterialType.TITANIUM.forgeTags().plates()))
-                .unlockedBy("has_pane", has(Items.CYAN_STAINED_GLASS_PANE))
+                .unlockedBy("has_pane", has(getItem("cyan_stained_glass_pane")))
                 .save(output);
 
         //Food
@@ -948,20 +946,8 @@ public class JSGRecipeProvider extends CoreRecipeProvider {
         return new ItemStackTemplate(dhd.asItem(), DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(tag)).build());
     }
 
-    public static class Runner extends CoreRecipeProvider.Runner {
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        @ParametersAreNonnullByDefault
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new JSGRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Recipes: " + JSG.MOD_ID;
-        }
+    /** Colored and copper items don't have the same fields in all versions. */
+    private static Item getItem(String name) {
+        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name));
     }
 }

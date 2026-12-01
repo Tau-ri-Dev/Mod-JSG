@@ -239,7 +239,7 @@ public abstract class DHDAbstractBE extends JSGBlockEntity implements StargateDH
     @Override
     public Vec3 getBlockPosInFront() {
         Direction dhdFacing = Direction.from2DDataValue(Math.round(getBlockState().getValue(dev.tauri.jsgcore.common.blockstate.JSGProperties.ROTATION_PROPERTY) / 4.0f)).getOpposite();
-        return getBlockPos().getCenter().add(new Vec3(dhdFacing.getUnitVec3i().getX(), dhdFacing.getUnitVec3i().getY(), dhdFacing.getUnitVec3i().getZ()));
+        return Vec3.atCenterOf(getBlockPos()).add(new Vec3(dhdFacing.getUnitVec3i().getX(), dhdFacing.getUnitVec3i().getY(), dhdFacing.getUnitVec3i().getZ()));
     }
 
     private BlockPos linkedGate = null;

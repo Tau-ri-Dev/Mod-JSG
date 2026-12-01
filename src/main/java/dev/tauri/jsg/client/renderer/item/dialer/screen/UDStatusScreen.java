@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.client.renderer.item.dialer.IUniverseDialerScreen;
 import dev.tauri.jsg.common.item.linkable.dialer.modes.UDStatusMode;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ public class UDStatusScreen implements IUniverseDialerScreen {
 
     @Override
     @ParametersAreNonnullByDefault
-    public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay) {
         var gateStatus = EnumStargateState.valueOf(compound.getIntOr(UDStatusMode.C_STATUS, 0));
         String[] opened = compound.getStringOr(UDStatusMode.C_OPEN_TIME, "").split(" ");
         String[] iris = compound.getStringOr(UDStatusMode.C_IRIS, "").split(" ");

@@ -1,7 +1,7 @@
 package dev.tauri.jsg.common.stargate.manager.dialing;
 
-import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import dev.tauri.jsgcore.common.util.FieldsAreNonnullByDefault;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.integration.StargateComputerEvents;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;

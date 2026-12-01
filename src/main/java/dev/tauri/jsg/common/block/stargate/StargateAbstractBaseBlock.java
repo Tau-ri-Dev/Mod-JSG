@@ -22,6 +22,7 @@ import dev.tauri.jsgcore.common.multistructure.merging.IMergeHelper;
 import dev.tauri.jsgcore.common.registry.CoreTabs;
 import dev.tauri.jsgcore.common.registry.helper.RegistryObjectWrapper;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,7 +52,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -68,15 +68,13 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public abstract class StargateAbstractBaseBlock extends TickableBEBlock implements IItemBlock, IStargateBlock, IHighlightBlock, SimpleWaterloggedBlock, ITabbedItem, WrenchRotatable {
-    protected static final Properties STARGATE_BASE_PROPS = Properties.of()
+    protected static final Properties STARGATE_BASE_PROPS = CommonMapping.notViewBlocking(Properties.of())
             .strength(2.5F, 12f)
             .isRedstoneConductor((BlockState state, BlockGetter getter, BlockPos pos) -> true)
-            .isViewBlocking((BlockState state, BlockGetter getter, BlockPos pos) -> false)
-            .emissiveRendering((BlockState state, BlockGetter getter, BlockPos pos) -> false)
             .lightLevel((s) -> 0)
             .noOcclusion()
             .sound(SoundType.METAL)
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(CommonMapping.PUSH_BLOCK)
             .requiresCorrectToolForDrops();
 
 
@@ -110,7 +108,7 @@ public abstract class StargateAbstractBaseBlock extends TickableBEBlock implemen
                     if (r <= 0 || !JSGConfig.Stargate.enableGateExplosionChainReaction.get()) return;
                     new ExplosionHelper.Crater(
                             serverLevel,
-                            pos.getCenter(),
+                            Vec3.atCenterOf(pos),
                             new Vec3(0, 0, 0),
                             r,
                             level.getRandom().nextLong(),

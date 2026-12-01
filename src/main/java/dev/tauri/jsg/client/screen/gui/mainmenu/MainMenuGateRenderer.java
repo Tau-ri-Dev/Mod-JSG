@@ -19,12 +19,13 @@ import dev.tauri.jsg.client.renderer.blockentity.stargate.StargatePegasusRendere
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
 import dev.tauri.jsgcore.common.util.math.NumberUtils;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
@@ -43,7 +44,7 @@ public class MainMenuGateRenderer {
     public static float disassemblyCoef = 0;
 
     private static PoseStack poseStack;
-    private static MultiBufferSource source;
+    private static IBufferSource source;
 
     @SuppressWarnings("all")
     public static void renderGate(GuiGraphicsExtractor graphics, EnumMainMenuGateType gateType, int x, int y, float size, double tick) {
@@ -62,7 +63,7 @@ public class MainMenuGateRenderer {
 
             poseStack.scale(size, -size, size);
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(Math.min(1f, (disassembly * 2f)) * 90));
+            PoseUtil.rotate(poseStack, Axis.YP.rotationDegrees(Math.min(1f, (disassembly * 2f)) * 90));
 
             AbstractOBJModel.setGUIRender();
 
@@ -101,7 +102,7 @@ public class MainMenuGateRenderer {
 
             poseStack.scale(size, -size, size);
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(180 - Math.min(1f, (disassembly * 2f)) * 90));
+            PoseUtil.rotate(poseStack, Axis.YP.rotationDegrees(180 - Math.min(1f, (disassembly * 2f)) * 90));
 
             AbstractOBJModel.setGUIRender();
 
@@ -127,7 +128,7 @@ public class MainMenuGateRenderer {
         // Ring
         poseStack.pushPose();
         poseStack.translate(StargateMilkyWayRenderer.RING_LOC.x, StargateMilkyWayRenderer.RING_LOC.z, StargateMilkyWayRenderer.RING_LOC.y);
-        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (-(tick * (1.8f * coefficient / 2)) % 360)));
+        PoseUtil.rotate(poseStack, Axis.ZP.rotationDegrees((float) (-(tick * (1.8f * coefficient / 2)) % 360)));
         poseStack.translate(-StargateMilkyWayRenderer.RING_LOC.x, -StargateMilkyWayRenderer.RING_LOC.z, -StargateMilkyWayRenderer.RING_LOC.y);
         poseStack.translate(0, 0, disCoef);
         ElementEnum.MILKYWAY_RING.bindTexture().render(poseStack, source, 0);
@@ -144,7 +145,7 @@ public class MainMenuGateRenderer {
                 boolean light = (i == 1);
                 var chevronCoef = 1f; //(chevron.rotationIndex *f);
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+                PoseUtil.rotate(poseStack, Axis.ZP.rotationDegrees(chevron.rotation));
                 poseStack.translate(0, 0, disCoef * 2f * chevronCoef);
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(chevrons.get(CoreBiomeOverlays.NORMAL.get(), chevron, light)).bindTexture();
                 ElementEnum.MILKYWAY_CHEVRON_MOVING.render(poseStack, source, 0);
@@ -231,7 +232,7 @@ public class MainMenuGateRenderer {
         poseStack.pushPose();
         poseStack.scale(1.14f, 1.14f, 1.14f);
         poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (-(tick * (1.8f * coefficient / 2)) % 360)));
+        PoseUtil.rotate(poseStack, Axis.ZP.rotationDegrees((float) (-(tick * (1.8f * coefficient / 2)) % 360)));
 
         // Gate
         poseStack.pushPose();
@@ -246,7 +247,7 @@ public class MainMenuGateRenderer {
             for (int i = 0; i < 2; i++) {
                 boolean light = (i == 1);
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+                PoseUtil.rotate(poseStack, Axis.ZP.rotationDegrees(chevron.rotation));
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(chevrons.get(CoreBiomeOverlays.NORMAL.get(), chevron, light)).bindTexture();
                 ElementEnum.UNIVERSE_CHEVRON.render(poseStack, source, 0);
                 poseStack.popPose();
@@ -317,7 +318,7 @@ public class MainMenuGateRenderer {
             for (int i = 0; i < 2; i++) {
                 boolean light = (i == 1);
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+                PoseUtil.rotate(poseStack, Axis.ZP.rotationDegrees(chevron.rotation));
                 JSGApi.JSG_LOADERS_HOLDER.texture().getTexture(chevrons.get(CoreBiomeOverlays.NORMAL.get(), chevron, light)).bindTexture();
                 ElementEnum.PEGASUS_CHEVRON_MOVING.render(poseStack, source, 0);
                 ElementEnum.PEGASUS_CHEVRON_LIGHT.render(poseStack, source, 0);
@@ -340,9 +341,9 @@ public class MainMenuGateRenderer {
         // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
         // so that the texture just ceases to exist.
         poseStack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), 2.05 + 0.17);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90));
+        PoseUtil.rotate(poseStack, Axis.XP.rotationDegrees(90));
 
-        poseStack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
+        PoseUtil.rotate(poseStack, Axis.YN.rotationDegrees((float) slotPos[2]));
         Matrix4f matrix = poseStack.last().pose();
         var buffer = source.getBuffer(RenderTypes.TEXTURE.apply(EmissiveRenderer.getTexture(null)));
         buffer.addVertex(matrix, -tileSize, 0, -tileSize).setUv(0, 0).setColor(-1);

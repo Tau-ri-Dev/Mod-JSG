@@ -7,6 +7,7 @@ import dev.tauri.jsg.common.registry.JSGBlocks;
 import dev.tauri.jsgcore.common.raycaster.Raycaster;
 import dev.tauri.jsgcore.common.raycaster.util.RayCastedButton;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -88,7 +89,7 @@ public class RaycasterPrinter extends Raycaster {
     @Override
     protected boolean buttonClicked(Level world, Player player, int button, BlockPos pos, InteractionHand hand) {
         if (button != -1 && hand == InteractionHand.MAIN_HAND) {
-            player.swing(hand);
+            CommonMapping.swing(player, hand);
             if (world.isClientSide()) {
                 var tile = (PrinterBE) world.getBlockEntity(pos);
                 if (tile != null) {

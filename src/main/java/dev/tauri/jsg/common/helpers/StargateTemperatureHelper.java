@@ -1,9 +1,9 @@
 package dev.tauri.jsg.common.helpers;
 
-import com.google.common.collect.ImmutableList;
 import dev.tauri.jsg.common.block.stargate.StargateAbstractBaseBlock;
 import dev.tauri.jsg.common.block.stargate.StargateAbstractMemberBlock;
 import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
+import dev.tauri.jsg.mapping.JSGCommonMapping;
 import dev.tauri.jsgcore.common.helper.TemperatureHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,9 +14,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -67,8 +64,6 @@ public class StargateTemperatureHelper {
     /**
      * Proudly stolen from Mojang's Biome class as they are stupid and have useful methods marked as private :|
      */
-    public static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(1234L)), ImmutableList.of(0));
-
     public static float getTemperature(BlockState state, Level level, Biome biome, BlockPos pos) {
         if (!state.canBeReplaced()) {
             if (state.is(BlockTags.SNOW)) return (-5f) / 25f + 0.4f;
@@ -79,7 +74,7 @@ public class StargateTemperatureHelper {
 
         float modifiedTemp = biome.getModifiedClimateSettings().temperatureModifier().modifyTemperature(pos, biome.getBaseTemperature());
         if (pos.getY() > 80) {
-            float heightCoefficient = (float) (TEMPERATURE_NOISE.getValue(((float) pos.getX() / 8.0F), ((float) pos.getZ() / 8.0F), false) * 8.0D);
+            float heightCoefficient = (float) (JSGCommonMapping.getTemperatureNoise((float) pos.getX() / 8.0F, (float) pos.getZ() / 8.0F) * 8.0D);
             return modifiedTemp - (heightCoefficient + (float) pos.getY() - 80.0F) * 0.05F / 40.0F;
         }
         return modifiedTemp;

@@ -114,7 +114,7 @@ public class BlackHoleAnimationState extends AbstractBlackHoleAnimationState {
         if (isSource || !JSGConfig.Stargate.blackHoleCanSuckBlocks.get()) return;
         BlockPos.betweenClosedStream(box).forEach(blockPos -> {
             final var pos = blockPos.immutable();
-            double distanceToGateCenter = Math.sqrt(gateCenter.distToCenterSqr(pos.getCenter())) * 1.5f;
+            double distanceToGateCenter = Math.sqrt(gateCenter.distToCenterSqr(Vec3.atCenterOf(pos))) * 1.5f;
             var motionFactor = ((currentRadius * 2) - distanceToGateCenter) / (currentRadius * 10);
             if (motionFactor <= 0) return;
             var vectorToGate = new Vec3(gateCenter.getX() - pos.getX(), gateCenter.getY() - pos.getY(), gateCenter.getZ() - pos.getZ()).normalize();

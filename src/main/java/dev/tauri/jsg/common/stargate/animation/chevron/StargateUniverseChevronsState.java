@@ -1,7 +1,5 @@
 package dev.tauri.jsg.common.stargate.animation.chevron;
 
-import com.mojang.logging.annotations.FieldsAreNonnullByDefault;
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.registry.JSGStateTypes;
 import dev.tauri.jsg.api.stargate.EnumStargateState;
@@ -13,6 +11,8 @@ import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.entity.State;
 import dev.tauri.jsgcore.common.nbt.INBTSerializable;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
+import dev.tauri.jsgcore.common.util.FieldsAreNonnullByDefault;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.common.util.NBTUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;

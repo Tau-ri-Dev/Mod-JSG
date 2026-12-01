@@ -7,11 +7,12 @@ import dev.tauri.jsg.common.item.linkable.dialer.UniverseDialerMode;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsgcore.client.renderer.AbstractItemBEWLR;
 import dev.tauri.jsgcore.client.renderer.HandPosition;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.common.entity.BiomeOverlayInstance;
 import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ import java.awt.*;
 
 public class UniverseDialerBEWLR extends AbstractItemBEWLR {
     @Override
-    public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
+    public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay, float partialTick) {
         //if(itemDisplayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) return;
         stack.pushPose();
 
@@ -28,28 +29,28 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
 
         if (itemDisplayContext == ItemDisplayContext.GUI) {
             stack.scale(0.2f, 0.2f, 0.2f);
-            stack.mulPose(Axis.XP.rotationDegrees(-90));
-            stack.mulPose(Axis.YP.rotationDegrees(-90));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-90));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(-90));
             stack.translate(1.5, 0, 0);
         } else if (itemDisplayContext == ItemDisplayContext.GROUND) {
             stack.scale(0.2f, 0.2f, 0.2f);
         } else if (itemDisplayContext == ItemDisplayContext.FIXED) {
             stack.translate(0.5, 0.5, 0.43);
-            stack.mulPose(Axis.XP.rotationDegrees(90));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(90));
             stack.scale(0.2f, 0.2f, 0.2f);
         } else {
             if (itemDisplayContext.firstPerson()) {
                 stack.translate(0, -0.1, 1);
                 stack.scale(0.2f, 0.2f, 0.2f);
-                stack.mulPose(Axis.YP.rotationDegrees(190));
-                stack.mulPose(Axis.XP.rotationDegrees(50));
-                stack.mulPose(Axis.ZN.rotationDegrees(-10 * f));
+                PoseUtil.rotate(stack, Axis.YP.rotationDegrees(190));
+                PoseUtil.rotate(stack, Axis.XP.rotationDegrees(50));
+                PoseUtil.rotate(stack, Axis.ZN.rotationDegrees(-10 * f));
             } else {
                 stack.translate(0, -0.7, 1);
                 stack.scale(0.2f, 0.2f, 0.2f);
-                stack.mulPose(Axis.YP.rotationDegrees(190));
-                stack.mulPose(Axis.XP.rotationDegrees(70));
-                stack.mulPose(Axis.ZN.rotationDegrees(-10));
+                PoseUtil.rotate(stack, Axis.YP.rotationDegrees(190));
+                PoseUtil.rotate(stack, Axis.XP.rotationDegrees(70));
+                PoseUtil.rotate(stack, Axis.ZN.rotationDegrees(-10));
             }
         }
 
@@ -67,8 +68,8 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
 
         boolean notLinked = (mode.matchBlocks != null && !modeTag.contains(UniverseDialerMode.C_LINKED_POS));
 
-        stack.mulPose(Axis.XP.rotationDegrees(90));
-        stack.mulPose(Axis.YP.rotationDegrees(180));
+        PoseUtil.rotate(stack, Axis.XP.rotationDegrees(90));
+        PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
         stack.translate(0.65, 0, 1.1865);
         stack.scale(1, -1, 1);
         stack.translate(-0.2, 0.8, -1);
@@ -89,12 +90,12 @@ public class UniverseDialerBEWLR extends AbstractItemBEWLR {
     }
 
     @Override
-    public void renderHands(HumanoidArm handSide, ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
+    public void renderHands(HumanoidArm handSide, ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay, float partialTick) {
         if (handSide == HumanoidArm.RIGHT) {
-            stack.mulPose(Axis.YP.rotationDegrees(120));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(120));
             stack.translate(0.5, 0.2, -0.4);
         } else {
-            stack.mulPose(Axis.YP.rotationDegrees(-120));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(-120));
             stack.translate(-0.5, 0.2, -0.4);
         }
         super.renderHands(handSide, itemStack, itemDisplayContext, stack, bufferSource, light, overlay, partialTick);

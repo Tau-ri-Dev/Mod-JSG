@@ -10,6 +10,7 @@ import dev.tauri.jsg.common.packet.JSGPacketHandler;
 import dev.tauri.jsg.common.packet.packets.stargate.StargateMotionAndRotationToClient;
 import dev.tauri.jsg.common.packet.packets.stargate.StargatePlayerMotionRequestToClient;
 import dev.tauri.jsg.common.stargate.teleportation.StargateTeleporter;
+import dev.tauri.jsg.mapping.JSGCommonMapping;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +32,7 @@ public class PlayerTraveler extends LivingTraveler<ServerPlayer> {
     @Override
     public void setMotion(Vec3 newMotion) {
         super.setMotion(newMotion);
-        entity.hurtMarked = true;
+        JSGCommonMapping.syncMotion(entity);
         JSGPacketHandler.sendTo(new StargateMotionAndRotationToClient(newMotion, entity.getXRot(), getDestinationYaw()), get());
     }
 
@@ -142,7 +143,7 @@ public class PlayerTraveler extends LivingTraveler<ServerPlayer> {
 
     @Override
     public void killIris() {
-        get().setInvulnerable(false);
+        JSGCommonMapping.setInvulnerable(get(), false);
         get().setInvisible(false);
         get().noPhysics = false;
         get().getAbilities().invulnerable = false;

@@ -9,10 +9,7 @@ import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateAbstractRender
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsg.common.dialhomedevice.animation.DHDButtonsState;
-import dev.tauri.jsgcore.client.renderer.BlockRenderer;
-import dev.tauri.jsgcore.client.renderer.IRaycasterButtonsRenderer;
-import dev.tauri.jsgcore.client.renderer.LinkableRenderer;
-import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
+import dev.tauri.jsgcore.client.renderer.*;
 import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.config.values.JSGConfigValue;
 import dev.tauri.jsgcore.common.entity.NotebookPageType;
@@ -24,10 +21,10 @@ import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.common.util.I18n;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -106,7 +103,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
 
     @ParametersAreNonnullByDefault
     @SuppressWarnings("unchecked")
-    public void render(DHDAbstractBE te, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
+    public void render(DHDAbstractBE te, float partialTicks, PoseStack poseStack, IBufferSource bufferSource, int combinedLight, int combinedOverlay) {
         tileEntity = te;
         rendererState = (S) te.getStateManager().getRendererStateClient();
         this.partialTicks = partialTicks;
@@ -134,7 +131,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         }
 
         poseStack.translate(0.5, 0, 0.5);
-        poseStack.mulPose(Axis.YP.rotationDegrees(dhdRotationAngle));
+        PoseUtil.rotate(poseStack, Axis.YP.rotationDegrees(dhdRotationAngle));
 
         renderDHD(poseStack, bufferSource, combinedLight, combinedOverlay);
 
@@ -153,7 +150,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
-        poseStack.mulPose(Axis.YP.rotationDegrees(dhdRotationAngle));
+        PoseUtil.rotate(poseStack, Axis.YP.rotationDegrees(dhdRotationAngle));
         renderSymbols(poseStack, bufferSource, combinedLight, combinedOverlay, tileEntity.getStateManager().getButtonsState());
         poseStack.popPose();
 
@@ -162,7 +159,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
 
     protected abstract IDHDPartItem getUpgradesCover();
 
-    public void renderNaquadahTankTooltip(PoseStack stack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
+    public void renderNaquadahTankTooltip(PoseStack stack, IBufferSource bufferSource, int combinedLight, int combinedOverlay) {
         if (!Optional.ofNullable(Minecraft.getInstance().player).map(LocalPlayer::isShiftKeyDown).orElse(false))
             return;
         if (tileEntity.isAssembled(getUpgradesCover()))
@@ -174,9 +171,9 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
 
         stack.pushPose();
         stack.translate(0.5, 0, 0.5);
-        stack.mulPose(Axis.YP.rotationDegrees(Objects.requireNonNull(level).getBlockState(tileEntity.getBlockPos()).getValue(JSGProperties.ROTATION_PROPERTY) * -22.5f));
+        PoseUtil.rotate(stack, Axis.YP.rotationDegrees(Objects.requireNonNull(level).getBlockState(tileEntity.getBlockPos()).getValue(JSGProperties.ROTATION_PROPERTY) * -22.5f));
         stack.translate(0, 0.4, -0.4);
-        //stack.mulPose(Axis.YN.rotationDegrees(Objects.requireNonNull(level).getBlockState(tileEntity.getBlockPos()).getValue(JSGProperties.ROTATION_PROPERTY) * -22.5f));
+        //PoseUtil.rotate(stack, Axis.YN.rotationDegrees(Objects.requireNonNull(level).getBlockState(tileEntity.getBlockPos()).getValue(JSGProperties.ROTATION_PROPERTY) * -22.5f));
 
         var scale = 0.1f;
         stack.scale(-0.025f * scale, -0.025f * scale, 0.025f * scale);
@@ -192,16 +189,16 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
             list.add(Component.literal(rendererState.naquadahAmount + "mB/" + rendererState.naquadahMaxAmount + "mB"));
         }).forEach(component -> {
             var xOffset = font.width(component) / 2;
-            font.drawInBatch(component, -xOffset, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, backgroundOpacity, LightCoordsUtil.FULL_BRIGHT);
-            //font.drawInBatch(component, 0, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
+            TextDrawer.draw(font, component, -xOffset, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, backgroundOpacity, LightCoordsUtil.FULL_BRIGHT);
+            //TextDrawer.draw(font, component, 0, i.get() * 10, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
             i.getAndIncrement();
         });
         stack.popPose();
     }
 
-    public abstract void renderSymbols(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, DHDButtonsState buttonsState);
+    public abstract void renderSymbols(PoseStack poseStack, IBufferSource bufferSource, int combinedLight, int combinedOverlay, DHDButtonsState buttonsState);
 
-    public abstract void renderDHD(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay);
+    public abstract void renderDHD(PoseStack poseStack, IBufferSource bufferSource, int combinedLight, int combinedOverlay);
 
     public abstract Block getDHDBlock();
 
@@ -272,11 +269,11 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
     }
 
     @ParametersAreNonnullByDefault
-    public void renderTitle(PoseStack stack, MultiBufferSource bufferSource, String title) {
+    public void renderTitle(PoseStack stack, IBufferSource bufferSource, String title) {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         stack.pushPose();
-        stack.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+        PoseUtil.rotate(stack, ClientMapping.getMainCamera().rotation());
         //stack.translate(0, 0, 0.1);
         var scale = 0.2f;
         stack.scale(0.025f * scale, -0.025f * scale, 0.025f * scale);
@@ -285,8 +282,8 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         int backgroundOpacity = (int) (backgroundOpacityConfig * 255.0f) << 24;
         Font font = Minecraft.getInstance().font;
         float x = (float) (-font.width(title) / 2);
-        font.drawInBatch(title, x, 0, 553648127, false, matrix4f, bufferSource, Font.DisplayMode.SEE_THROUGH, backgroundOpacity, LightCoordsUtil.FULL_BRIGHT);
-        font.drawInBatch(title, x, 0, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
+        TextDrawer.draw(font, title, x, 0, 553648127, false, matrix4f, bufferSource, Font.DisplayMode.SEE_THROUGH, backgroundOpacity, LightCoordsUtil.FULL_BRIGHT);
+        TextDrawer.draw(font, title, x, 0, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
         stack.popPose();
     }
 
@@ -308,7 +305,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         return player.getItemInHand(InteractionHand.MAIN_HAND).is(item) || player.getItemInHand(InteractionHand.OFF_HAND).is(item);
     }
 
-    public Optional<Runnable> renderAssembly(PoseStack stack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, boolean hasSchematic) {
+    public Optional<Runnable> renderAssembly(PoseStack stack, IBufferSource bufferSource, int combinedLight, int combinedOverlay, boolean hasSchematic) {
         rendererState.assembledParts.forEach(part -> {
             var renderable = getPartModelRenderable(part);
             stack.pushPose();
@@ -337,7 +334,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
             renderTitle(stack, bufferSource, I18n.format("item.jsg.dhd.assembly_helper.needed", item.getName(new ItemStack(item)).getString()));
             //stack.scale(0.7f, 0.7f, 0.7f);
             stack.translate(0, 0.3, 0);
-            stack.mulPose(Axis.YP.rotationDegrees(JSGMinecraftHelper.getGUITicks() + partialTicks));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(JSGMinecraftHelper.getGUITicks() + partialTicks));
             if (bufferSource instanceof SubmitBufferSource submitSource) {
                 var itemState = new ItemStackRenderState();
                 Minecraft.getInstance().getItemModelResolver().updateForTopItem(itemState, new ItemStack(item), ItemDisplayContext.GROUND, level, null, 0);
@@ -348,7 +345,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
     }
 
     public interface PartRenderable {
-        void render(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, float partialTick, float r, float g, float b, float alpha, boolean assembled);
+        void render(PoseStack poseStack, IBufferSource bufferSource, int combinedLight, int combinedOverlay, float partialTick, float r, float g, float b, float alpha, boolean assembled);
     }
 
     public static class RenderState extends BlockEntityRenderState {

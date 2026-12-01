@@ -5,9 +5,10 @@ import com.mojang.math.Axis;
 import dev.tauri.jsg.client.renderer.item.dialhomedevice.DHDAbstractBEWLR;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsgcore.client.renderer.BlockRenderer;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.definition.material.MaterialType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -20,22 +21,22 @@ import java.util.Optional;
 
 public class DHDFluidTankBEWLR extends DHDAbstractBEWLR {
     @Override
-    public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
+    public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay, float partialTick) {
         if (itemDisplayContext == ItemDisplayContext.GROUND) {
             stack.scale(5f, 5f, 5f);
             stack.translate(0, -0.1, 0);
         } else if (itemDisplayContext.firstPerson()) {
             stack.scale(5f, 5f, 5f);
             stack.translate(0, 0.17, -0.05);
-            stack.mulPose(Axis.YP.rotationDegrees(180));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
         } else if (itemDisplayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || itemDisplayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
             stack.scale(5f, 5f, 5f);
             stack.translate(0, 0, -0.05);
-            stack.mulPose(Axis.YP.rotationDegrees(180));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
         } else if (itemDisplayContext == ItemDisplayContext.GUI) {
             stack.scale(9f, 9f, 9f);
             stack.translate(0, -0.03, 0);
-            stack.mulPose(Axis.YP.rotationDegrees(180));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
         } else if (itemDisplayContext == ItemDisplayContext.FIXED) {
             stack.translate(1, 0, -1);
             stack.scale(5f, 5f, 5f);

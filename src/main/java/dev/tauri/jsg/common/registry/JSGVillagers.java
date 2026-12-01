@@ -6,6 +6,8 @@ import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsg.common.entity.VillagerTradesBuilder;
 import dev.tauri.jsg.common.registry.tags.JSGBiomeTags;
 import dev.tauri.jsg.common.registry.tags.JSGStructureTags;
+import dev.tauri.jsg.mapping.EntityMapping;
+import dev.tauri.jsg.mapping.TradeMapping;
 import dev.tauri.jsgcore.common.definition.crystal.CrystalType;
 import dev.tauri.jsgcore.common.definition.material.MaterialItemType;
 import dev.tauri.jsgcore.common.definition.material.MaterialOreVariant;
@@ -14,18 +16,12 @@ import dev.tauri.jsgcore.common.registry.CoreBlocks;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.common.registry.helper.DeferredRegisterWrapper;
 import dev.tauri.jsgcore.common.registry.helper.RegistryObjectWrapper;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -38,13 +34,6 @@ import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
-import net.minecraft.world.level.storage.loot.functions.DiscardItem;
-import net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction;
-import net.minecraft.world.level.storage.loot.functions.FilteredFunction;
-import net.minecraft.world.level.storage.loot.functions.SetNameFunction;
-import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,7 +66,7 @@ public class JSGVillagers {
     public static final RegistryObjectWrapper<VillagerType> ABYDOS_TYPE = TYPE_REGISTER.register("abydonian", VillagerType::new);
 
     private static VillagerProfession createProfession(String name, Predicate<Holder<PoiType>> heldJobSite, Predicate<Holder<PoiType>> acquirableJobSite, ImmutableSet<Item> requestedItems, ImmutableSet<Block> secondaryPoi, @Nullable SoundEvent workSound) {
-        return new VillagerProfession(Component.translatable(EntityType.VILLAGER.getDescriptionId() + "." + JSG.MOD_ID + "." + name), heldJobSite, acquirableJobSite, requestedItems, secondaryPoi, workSound, VillagerTradesBuilder.getTradeSets(name));
+        return new VillagerProfession(Component.translatable(EntityMapping.VILLAGER.getDescriptionId() + "." + JSG.MOD_ID + "." + name), heldJobSite, acquirableJobSite, requestedItems, secondaryPoi, workSound, VillagerTradesBuilder.getTradeSets(name));
     }
 
 
@@ -99,23 +88,9 @@ public class JSGVillagers {
                 || profession == PRIEST_SAVANNA.get() || profession == PRIEST_SNOW.get() || profession == PRIEST_SWAMP.get() || profession == PRIEST_TAIGA.get();
     }
 
-    private static VillagerTrade createMapTrade(BootstrapContext<VillagerTrade> context, ResourceKey<Level> dimension, TradeCost input1, TradeCost input2, TagKey<Structure> target, String name) {
-        return new VillagerTrade(input1, Optional.of(input2), new ItemStackTemplate(Items.MAP), 3, 2, 0.1F,
-                Optional.of(LocationCheck.checkLocation(LocationPredicate.Builder.inDimension(dimension)).build()),
-                List.of(
-                        ExplorationMapFunction.makeExplorationMap().setDestination(target).setMapDecoration(MapDecorationTypes.RED_X).setSearchRadius(100).setSkipKnownStructures(true).build(),
-                        SetNameFunction.setName(Component.translatable(name), SetNameFunction.Target.CUSTOM_NAME).build(),
-                        FilteredFunction.filtered(new ItemPredicate.Builder()
-                                .of(context.lookup(Registries.ITEM), Items.FILLED_MAP)
-                                .withComponents(DataComponentMatchers.Builder.components().any(DataComponents.MAP_ID).build())
-                                .build()
-                        ).onFail(Optional.of(DiscardItem.discardItem().build())).build()
-                ));
-    }
-
     public static void registerTrades(BootstrapContext<VillagerTrade> context, Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets) {
-        context.register(ABYDOS_MAP_TRADE, createMapTrade(context, JSGDimensions.ABYDOS, new TradeCost(Items.FLINT_AND_STEEL, 1), new TradeCost(JSGItems.FOOD_CHOCOLATE_BAR.get(), 24), JSGStructureTags.ABYDOS_MARKED_ON_MAP, "filled_map.abydos_treasure"));
-        context.register(OVERWORLD_MAP_TRADE, createMapTrade(context, Level.OVERWORLD, new TradeCost(Items.BOOKSHELF, 16), new TradeCost(Items.GOLDEN_APPLE, 8), JSGStructureTags.OVERWORLD_MARKED_ON_MAP, "filled_map.burried_stargate"));
+        context.register(ABYDOS_MAP_TRADE, TradeMapping.createMapTrade(context, JSGDimensions.ABYDOS, new TradeCost(Items.FLINT_AND_STEEL, 1), new TradeCost(JSGItems.FOOD_CHOCOLATE_BAR.get(), 24), JSGStructureTags.ABYDOS_MARKED_ON_MAP, "filled_map.abydos_treasure"));
+        context.register(OVERWORLD_MAP_TRADE, TradeMapping.createMapTrade(context, Level.OVERWORLD, new TradeCost(Items.BOOKSHELF, 16), new TradeCost(Items.GOLDEN_APPLE, 8), JSGStructureTags.OVERWORLD_MARKED_ON_MAP, "filled_map.burried_stargate"));
 
         VillagerTradesBuilder.create(context, sets)
 

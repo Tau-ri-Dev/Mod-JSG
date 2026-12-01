@@ -1,6 +1,5 @@
 package dev.tauri.jsg.api.registry;
 
-import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsg.api.stargate.network.address.ReservedStargateAddress;
 import dev.tauri.jsg.api.stargate.type.StargateType;
@@ -11,9 +10,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
@@ -21,7 +17,6 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-@EventBusSubscriber(modid = JSG.MOD_ID)
 public class JSGRegistries {
     private static final List<DeferredRegister<?>> REGISTERS = new ArrayList<>();
 
@@ -50,11 +45,5 @@ public class JSGRegistries {
 
     public static void register(IEventBus bus) {
         REGISTERS.forEach(dr -> dr.register(bus));
-    }
-
-    @SubscribeEvent
-    public static void registerDatapackRegistries(DataPackRegistryEvent.NewRegistry event) {
-        event.dataPackRegistry(RIG_WAVES, RIGWave.CODEC);
-        event.dataPackRegistry(RESERVED_ADDRESSES, ReservedStargateAddress.CODEC);
     }
 }

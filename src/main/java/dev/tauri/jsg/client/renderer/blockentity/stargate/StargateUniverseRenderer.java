@@ -10,9 +10,10 @@ import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsg.common.stargate.animation.chevron.StargateChevronsState;
 import dev.tauri.jsg.common.stargate.animation.chevron.StargateUniverseChevronsState;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.LightCoordsUtil;
@@ -48,10 +49,10 @@ public class StargateUniverseRenderer extends StargateClassicRenderer<StargateUn
     protected void renderGate() {
         var rgb = getLightsColor();
         stack.pushPose();
-        tileEntity.getDialingManager().getSpinHelper().correctClientRingStartTime(level.getGameTime(), Minecraft.getInstance().gui.getGuiTicks());
-        angularRotation = (float) tileEntity.getDialingManager().getSpinHelper().apply(Minecraft.getInstance().gui.getGuiTicks() + partialTicks, true);
+        tileEntity.getDialingManager().getSpinHelper().correctClientRingStartTime(level.getGameTime(), ClientMapping.getGuiTicks());
+        angularRotation = (float) tileEntity.getDialingManager().getSpinHelper().apply(ClientMapping.getGuiTicks() + partialTicks, true);
 
-        stack.mulPose(Axis.ZN.rotationDegrees(angularRotation));
+        PoseUtil.rotate(stack, Axis.ZN.rotationDegrees(angularRotation));
 
         // render
         stack.pushPose();
@@ -97,7 +98,7 @@ public class StargateUniverseRenderer extends StargateClassicRenderer<StargateUn
     @Override
     public void renderIris(boolean backOnly) {
         stack.pushPose();
-        stack.mulPose(Axis.ZN.rotationDegrees(angularRotation));
+        PoseUtil.rotate(stack, Axis.ZN.rotationDegrees(angularRotation));
         stack.translate(0, 0, 0.06);
         var scale = (getGateDiameter() / 10.1815f) * 1.037f;
         stack.scale(scale, scale, 1f);
@@ -117,7 +118,7 @@ public class StargateUniverseRenderer extends StargateClassicRenderer<StargateUn
     protected void renderChevron(ChevronEnum chevron, StargateChevronsState.ChevronState state, float color, boolean onlyLight) {
         var rgb = (onlyLight ? getLightsColor() : 0xffffff);
         stack.pushPose();
-        stack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(chevron.rotation));
         getTextureLoader().getTexture(state.getTexture(rendererState.getBiomeOverlay(), onlyLight)).bindTexture();
         ElementEnum.UNIVERSE_CHEVRON.render(stack, source, combinedLight, OverlayTexture.NO_OVERLAY, onlyLight && state.isLocked(),
                 color * ((rgb >> 8 & 0xff) / 255f),

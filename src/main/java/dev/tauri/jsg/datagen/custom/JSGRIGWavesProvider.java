@@ -1,11 +1,11 @@
 package dev.tauri.jsg.datagen.custom;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import com.mojang.serialization.JsonOps;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.registry.JSGRegistries;
 import dev.tauri.jsg.common.config.stargate.StargateRIGConfig;
 import dev.tauri.jsg.common.stargate.rig.RIGWave;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;

@@ -1,8 +1,8 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;

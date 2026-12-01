@@ -11,6 +11,7 @@ import dev.tauri.jsgcore.common.raycaster.Raycaster;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -127,7 +128,7 @@ public abstract class RaycasterDHD extends Raycaster {
                         if (part.get() == dhdTile.getFluidTankItemPart() && fluidCap.isPresent()) {
                             if (!player.isShiftKeyDown()) {
                                 JSGPacketHandler.sendToServer(new DHDFluidInsertionToServer(pos, hand));
-                                player.swing(hand);
+                                CommonMapping.swing(player, hand);
                             }
                             return false; // do not cancel click event
                         }

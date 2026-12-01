@@ -5,11 +5,11 @@ import dev.tauri.jsg.api.stargate.EnumStargateState;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
 import dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
 import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import java.awt.*;
 
 public interface IUniverseDialerScreen {
     @ParametersAreNonnullByDefault
-    void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay);
+    void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay);
 
 
     static StargateAddressDynamic addrFromBytes(CompoundTag compound, String baseName) {
@@ -35,11 +35,11 @@ public interface IUniverseDialerScreen {
         return newAddress;
     }
 
-    static void drawStringWithShadow(PoseStack stack, MultiBufferSource source, float x, float y, String text, boolean active, boolean invertActiveColor) {
+    static void drawStringWithShadow(PoseStack stack, IBufferSource source, float x, float y, String text, boolean active, boolean invertActiveColor) {
         drawStringWithShadow(stack, source, x, y, text, active, invertActiveColor, false, false, EnumStargateState.IDLE);
     }
 
-    static void drawStringWithShadow(PoseStack stack, MultiBufferSource source, float x, float y, String text, boolean isActive, boolean invertActiveColor, boolean isAddress, boolean dialing, EnumStargateState stargateState) {
+    static void drawStringWithShadow(PoseStack stack, IBufferSource source, float x, float y, String text, boolean isActive, boolean invertActiveColor, boolean isAddress, boolean dialing, EnumStargateState stargateState) {
         boolean isEngaged = stargateState.engaged() || stargateState.initiating();
         boolean isEngagedInitiating = stargateState.initiating();
         boolean isIncoming = stargateState.incoming();
@@ -84,7 +84,7 @@ public interface IUniverseDialerScreen {
         HandHeldDeviceRenderer.drawStringWithShadow(stack, source, x, y, text, color, isActive);
     }
 
-    static void renderSymbol(PoseStack stack, MultiBufferSource source, int light, int row, int col, SymbolInterface symbol, boolean dialing, boolean isActive, boolean engage, EnumStargateState stargateState) {
+    static void renderSymbol(PoseStack stack, IBufferSource source, int light, int row, int col, SymbolInterface symbol, boolean dialing, boolean isActive, boolean engage, EnumStargateState stargateState) {
         boolean isEngaged = stargateState.engaged() || stargateState.initiating();
         boolean isEngagedInitiating = stargateState.initiating();
         boolean isIncoming = stargateState.incoming();
@@ -132,7 +132,7 @@ public interface IUniverseDialerScreen {
         drawTexturedRect(stack, source, x + shadow, y - shadow, -0.01f, w, h, 0, 0, 0, 0.15f);
     }
 
-    static void drawTexturedRect(PoseStack stack, MultiBufferSource source, float x, float y, float z, float w, float h, float red, float green, float blue, float alpha) {
+    static void drawTexturedRect(PoseStack stack, IBufferSource source, float x, float y, float z, float w, float h, float red, float green, float blue, float alpha) {
         var matrix = stack.last().pose();
         var buffer = source.getBuffer(RenderTypes.TEXTURE_NO_CULL.apply(EmissiveRenderer.getTexture(null)));
         buffer.addVertex(matrix, x, y, z).setUv(1, 1).setColor(red, green, blue, alpha);

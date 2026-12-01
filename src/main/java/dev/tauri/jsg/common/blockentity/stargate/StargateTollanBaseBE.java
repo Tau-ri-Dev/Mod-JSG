@@ -1,6 +1,5 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.stargate.type.StargateType;
 import dev.tauri.jsg.api.stargate.type.StargateTypes;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateMilkyWayRendererState;
@@ -11,6 +10,7 @@ import dev.tauri.jsg.common.stargate.manager.dialing.StargateTollanDialingManage
 import dev.tauri.jsg.common.stargate.manager.state.StargateAbstractStateManager;
 import dev.tauri.jsg.common.stargate.manager.state.StargateTollanStateManager;
 import dev.tauri.jsgcore.common.symbol.pointoforigin.IPointOfOriginType;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 

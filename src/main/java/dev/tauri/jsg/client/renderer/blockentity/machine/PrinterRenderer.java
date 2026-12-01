@@ -8,9 +8,7 @@ import dev.tauri.jsg.common.blockentity.PrinterBE;
 import dev.tauri.jsg.common.raycaster.RaycasterPrinter;
 import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsg.common.registry.JSGRaycasters;
-import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
-import dev.tauri.jsgcore.client.renderer.IRaycasterButtonsRenderer;
-import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
+import dev.tauri.jsgcore.client.renderer.*;
 import dev.tauri.jsgcore.client.renderer.item.PageRenderer;
 import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.client.texture.ITexture;
@@ -21,7 +19,6 @@ import dev.tauri.jsgcore.common.util.I18n;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -54,7 +51,7 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
 
 
     private PoseStack stack;
-    private MultiBufferSource source;
+    private IBufferSource source;
     private int light;
     private PrinterBE tile;
     private Level level;
@@ -81,7 +78,7 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
     }
 
     @ParametersAreNonnullByDefault
-    public void render(PrinterBE printerTile, float partialTick, PoseStack stack, MultiBufferSource source, int light, int overlay) {
+    public void render(PrinterBE printerTile, float partialTick, PoseStack stack, IBufferSource source, int light, int overlay) {
         this.tile = printerTile;
         this.level = tile.getLevel();
         if (level == null) return;
@@ -95,14 +92,14 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
         stack.pushPose();
         var direction = level.getBlockState(tile.getBlockPos()).getValue(JSGProperties.FACING_HORIZONTAL_PROPERTY).getOpposite();
         stack.translate(0.5f, 0.5f, 0.5f);
-        stack.mulPose(Axis.YN.rotationDegrees(direction.toYRot()));
+        PoseUtil.rotate(stack, Axis.YN.rotationDegrees(direction.toYRot()));
 
         stack.pushPose();
         // arrows
         ITexture.bindTextureWithMc(JSGMapping.rl(JSG.MOD_ID, "textures/gui/arrow_button.png"));
 
         stack.translate(-0.35, -0.2, 0.15);
-        stack.mulPose(Axis.XP.rotationDegrees(-22));
+        PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-22));
         stack.scale(0.1f, 0.1f, 0.1f);
 
         stack.pushPose();
@@ -140,7 +137,7 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
 
         stack.pushPose();
         stack.translate(-0.35, -0.19, 0.8);
-        stack.mulPose(Axis.XP.rotationDegrees(-90));
+        PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-90));
         renderDisplay();
         stack.popPose();
 
@@ -222,7 +219,7 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
         var percent = getAnimation().first();
         stack.pushPose();
         stack.translate(-0.31, -0.625, -0.5);
-        stack.mulPose(Axis.XP.rotationDegrees(-22.5f));
+        PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-22.5f));
         stack.translate(0, 0.05, 0);
 
         if (percent < 1) {
@@ -254,7 +251,7 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
         if (percent > 0) {
             stack.pushPose();
             stack.translate(0, 0.005 * (tile.outputPages.size() - 1), ((0.24 + 0.16) * percent));
-            stack.mulPose(Axis.XP.rotationDegrees(-90));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-90));
             stack.scale(0.6f, 0.6f, 0.6f);
             PageRenderer.renderPercentages = Pair.of(percent, true);
             PageRenderer.renderByCompound(stack, source, light, ItemDisplayContext.FIXED, dev.tauri.jsgcore.common.util.ItemNBT.getTag(tile.outputPages.getLast()));
@@ -265,7 +262,7 @@ public class PrinterRenderer implements BlockEntityRenderer<PrinterBE, PrinterRe
         for (var i = 0; i < (tile.outputPages.size() - 1); i++) {
             stack.pushPose();
             stack.translate(0, 0.005 * i, 0.24 + 0.16);
-            stack.mulPose(Axis.XP.rotationDegrees(-90));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-90));
             stack.scale(0.6f, 0.6f, 0.6f);
             PageRenderer.renderByCompound(stack, source, light, ItemDisplayContext.FIXED, dev.tauri.jsgcore.common.util.ItemNBT.getTag(tile.outputPages.get(i)));
             stack.popPose();

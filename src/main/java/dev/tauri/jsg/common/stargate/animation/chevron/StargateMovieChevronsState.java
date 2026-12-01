@@ -1,6 +1,5 @@
 package dev.tauri.jsg.common.stargate.animation.chevron;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.registry.JSGScheduledTaskTypes;
 import dev.tauri.jsg.api.sound.StargateSoundEventEnum;
@@ -13,6 +12,7 @@ import dev.tauri.jsg.common.stargate.manager.state.StargateMovieStateManager;
 import dev.tauri.jsgcore.common.entity.ScheduledTask;
 import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.common.util.math.MathFunction;
 import dev.tauri.jsgcore.common.util.math.MathFunctionImpl;
 import dev.tauri.jsgcore.common.util.math.MathRange;

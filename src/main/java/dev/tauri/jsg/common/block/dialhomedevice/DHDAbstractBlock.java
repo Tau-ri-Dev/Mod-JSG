@@ -1,6 +1,5 @@
 package dev.tauri.jsg.common.block.dialhomedevice;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
 import dev.tauri.jsgcore.JSGCore;
 import dev.tauri.jsgcore.common.block.TickableBEBlock;
@@ -10,7 +9,9 @@ import dev.tauri.jsgcore.common.blockentity.ILinkable;
 import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.helper.BlockPosHelper;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -44,11 +44,10 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 public abstract class DHDAbstractBlock extends TickableBEBlock implements IHighlightBlock, IItemBlock {
-    protected static final Properties DHD_PROPS = Properties.of()
+    protected static final Properties DHD_PROPS = CommonMapping.notViewBlocking(Properties.of())
             .explosionResistance(30f)
             .destroyTime(3f)
             .isRedstoneConductor((BlockState state, BlockGetter getter, BlockPos pos) -> true)
-            .isViewBlocking((BlockState state, BlockGetter getter, BlockPos pos) -> false)
             .requiresCorrectToolForDrops()
             .sound(SoundType.METAL)
             .noOcclusion();
@@ -124,14 +123,12 @@ public abstract class DHDAbstractBlock extends TickableBEBlock implements IHighl
         return state.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
     }
 
-    public final static BlockMatchTest SNOW_MATCHER = new BlockMatchTest(Blocks.SNOW);
-
     public static boolean isSnowAroundBlock(Level world, BlockPos inPos) {
 
         // Check if 4 adjacent blocks are snow layers
         for (Direction facing : JSGProperties.FACING_HORIZONTAL_PROPERTY.getPossibleValues()) {
             BlockPos pos = inPos.offset(facing.getUnitVec3i());
-            if (!SNOW_MATCHER.test(world.getBlockState(pos), world.getRandom())) {
+            if (!world.getBlockState(pos).is(Blocks.SNOW)) {
                 return false;
             }
         }

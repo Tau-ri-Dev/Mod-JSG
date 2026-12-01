@@ -1,0 +1,30 @@
+{
+  "type": "jsg:ore_spire",
+  "filling_provider": {
+    "id": "minecraft:deepslate"
+  },
+  "ore_provider": {
+    "id": "jsg_core:deepslate_naquadah_ore"
+  },
+  "ore_spawn_chance": {
+    "type": "minecraft:constant",
+    "value": 0.05
+  },
+  "level_count_provider": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 15,
+    "max_inclusive": 25
+  },
+  "level_height_provider": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 6
+  },
+  "deformation_provider": {
+    "type": "minecraft:uniform",
+    "min_inclusive": -2,
+    "max_inclusive": 2
+  },
+  "can_protrude_through": "#jsg:worldgen/deepslate_naquadah_spire_can_protrude_through",
+  "can_grow_from": "#jsg:worldgen/deepslate_naquadah_spire_can_grow_from"
+}

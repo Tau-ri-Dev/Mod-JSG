@@ -3,11 +3,13 @@ package dev.tauri.jsg.datagen.loot;
 import com.mojang.serialization.JavaOps;
 import dev.tauri.jsg.api.JSGApi;
 import dev.tauri.jsg.common.registry.JSGBlocks;
+import dev.tauri.jsg.mapping.JSGLootMapping;
 import dev.tauri.jsgcore.common.blockstate.JSGProperties;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.common.registry.helper.RegistryObjectWrapper;
 import dev.tauri.jsgcore.datagen.loot.CoreBlockLootTables;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import dev.tauri.jsgcore.mapping.datagen.JSGLootContext;
+import dev.tauri.jsgcore.mapping.datagen.LootMapping;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -16,18 +18,15 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyCustomDataFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.jetbrains.annotations.NotNull;
 
 public class JSGBlockLootTables extends CoreBlockLootTables {
     private static final NbtProvider BLOCK_ENTITY = ContextNbtProvider.INLINE_CODEC.parse(JavaOps.INSTANCE, LootContext.BlockEntityTarget.BLOCK_ENTITY.getSerializedName()).getOrThrow();
 
-    public JSGBlockLootTables(net.minecraft.core.HolderLookup.Provider registries) {
-        super(registries);
+    public JSGBlockLootTables(JSGLootContext context) {
+        super(context);
     }
 
     @Override
@@ -65,54 +64,54 @@ public class JSGBlockLootTables extends CoreBlockLootTables {
 
         add(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), LootTable.lootTable()
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
                         .add(LootItem.lootTableItem(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get()).apply(CopyCustomDataFunction.copyData(BLOCK_ENTITY).copy("openCount", "openCount")))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, false)))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), JSGProperties.ORLIN_BROKEN, false))
                 ))
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
-                        .add(LootItem.lootTableItem(Items.COPPER_INGOT).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2))))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, true)))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
+                        .add(LootItem.lootTableItem(Items.COPPER_INGOT).apply(SetItemCountFunction.setCount(LootMapping.between(0, 2))))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), JSGProperties.ORLIN_BROKEN, true))
                 ))
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
-                        .add(LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 3))))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, true)))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
+                        .add(LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(LootMapping.between(0, 3))))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), JSGProperties.ORLIN_BROKEN, true))
                 ))
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
-                        .add(LootItem.lootTableItem(Items.PAPER).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, true)))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
+                        .add(LootItem.lootTableItem(Items.PAPER).apply(SetItemCountFunction.setCount(LootMapping.between(1, 2))))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_MEMBER_BLOCK.get(), JSGProperties.ORLIN_BROKEN, true))
                 ))
         );
         add(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), LootTable.lootTable()
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
                         .add(LootItem.lootTableItem(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get()).apply(CopyCustomDataFunction.copyData(BLOCK_ENTITY).copy("openCount", "openCount").copy("notebook_page", "notebook_page").copy("stargateEnergyManager", "stargateEnergyManager").copy("stargateId", "stargateId").copy("staticAddresses", "staticAddresses")))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, false)))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), JSGProperties.ORLIN_BROKEN, false))
                 ))
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
-                        .add(LootItem.lootTableItem(Items.COPPER_INGOT).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, true)))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
+                        .add(LootItem.lootTableItem(Items.COPPER_INGOT).apply(SetItemCountFunction.setCount(LootMapping.between(1, 3))))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), JSGProperties.ORLIN_BROKEN, true))
                 ))
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
-                        .add(LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2))))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, true)))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
+                        .add(LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(LootMapping.between(0, 2))))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), JSGProperties.ORLIN_BROKEN, true))
                 ))
                 .withPool(applyExplosionCondition(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1f))
-                        .setBonusRolls(ConstantValue.exactly(0))
-                        .add(LootItem.lootTableItem(CoreItems.NOTEBOOK_PAGE_EMPTY.get()).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 1))))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(JSGProperties.ORLIN_BROKEN, true)))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
+                        .add(LootItem.lootTableItem(CoreItems.NOTEBOOK_PAGE_EMPTY.get()).apply(SetItemCountFunction.setCount(LootMapping.between(0, 1))))
+                        .when(JSGLootMapping.hasState(JSGBlocks.STARGATE_ORLIN_BASE_BLOCK.get(), JSGProperties.ORLIN_BROKEN, true))
                 ))
         );
     }
@@ -124,6 +123,6 @@ public class JSGBlockLootTables extends CoreBlockLootTables {
     }
 
     protected void dropAndCopyNBT(Block block, CopyCustomDataFunction.Builder copyNbtFunctionBuilder) {
-        this.add(block, LootTable.lootTable().withPool((LootPool.Builder) this.applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).setBonusRolls(ConstantValue.exactly(0.0F)).add(LootItem.lootTableItem(block).apply(copyNbtFunctionBuilder)))));
+        this.add(block, LootTable.lootTable().withPool((LootPool.Builder) this.applyExplosionCondition(block, LootPool.lootPool().setRolls(LootMapping.exactly(1)).setBonusRolls(LootMapping.bonusRolls(0)).add(LootItem.lootTableItem(block).apply(copyNbtFunctionBuilder)))));
     }
 }

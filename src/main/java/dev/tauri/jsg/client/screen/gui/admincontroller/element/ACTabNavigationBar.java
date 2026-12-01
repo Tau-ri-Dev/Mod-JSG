@@ -1,7 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

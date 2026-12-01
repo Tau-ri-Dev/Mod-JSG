@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.network.StargatePos;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddress;
@@ -12,6 +11,7 @@ import dev.tauri.jsg.common.packet.packets.admincontroller.ACRenameGatePacketToS
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.screen.widget.*;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
@@ -31,6 +31,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.*;
@@ -257,8 +258,8 @@ public class NetworkTab extends AdminControllerTab {
                 } else if (!e1.getKey().getName().isEmpty() && e2.getKey().getName().isEmpty()) {
                     return -1;
                 }
-                var dist1 = baseGUI.player.position().distanceTo(e1.getKey().gatePos.getCenter());
-                var dist2 = baseGUI.player.position().distanceTo(e2.getKey().gatePos.getCenter());
+                var dist1 = baseGUI.player.position().distanceTo(Vec3.atCenterOf(e1.getKey().gatePos));
+                var dist2 = baseGUI.player.position().distanceTo(Vec3.atCenterOf(e2.getKey().gatePos));
                 return dist1 > dist2 ? 1 : -1;
             }).toList());
         }

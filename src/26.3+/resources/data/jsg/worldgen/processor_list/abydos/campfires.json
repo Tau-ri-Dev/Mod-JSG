@@ -1,0 +1,299 @@
+[
+  {
+    "processor_type": "minecraft:rule",
+    "rules": [
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "north",
+            "lit": "true",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "south",
+            "lit": "true",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "west",
+            "lit": "true",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "east",
+            "lit": "true",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "north",
+            "lit": "true",
+            "signal_fire": "true",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "south",
+            "lit": "true",
+            "signal_fire": "true",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "west",
+            "lit": "true",
+            "signal_fire": "true",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "east",
+            "lit": "true",
+            "signal_fire": "true",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "north",
+            "lit": "false",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "south",
+            "lit": "false",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:pink_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "west",
+            "lit": "false",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:pink_stained_glass"
+        },
+        "output_state": {
+          "id": "minecraft:campfire",
+          "properties": {
+            "facing": "east",
+            "lit": "false",
+            "signal_fire": "false",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:magenta_stained_glass",
+          "probability": 0.2
+        },
+        "output_state": {
+          "id": "minecraft:jungle_slab",
+          "properties": {
+            "type": "bottom",
+            "waterlogged": "false"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:magenta_stained_glass",
+          "probability": 0.1
+        },
+        "output_state": "minecraft:jungle_wood"
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:magenta_stained_glass",
+          "probability": 0.2
+        },
+        "output_state": "minecraft:stripped_jungle_wood"
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:random_block_match",
+          "block": "minecraft:magenta_stained_glass",
+          "probability": 0.15
+        },
+        "output_state": {
+          "id": "minecraft:hay_block",
+          "properties": {
+            "axis": "y"
+          }
+        }
+      },
+      {
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
+        },
+        "input_predicate": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:magenta_stained_glass"
+        },
+        "output_state": "minecraft:air"
+      }
+    ]
+  }
+]

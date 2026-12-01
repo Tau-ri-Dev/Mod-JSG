@@ -15,6 +15,7 @@ import dev.tauri.jsg.common.stargate.network.StargateNetwork;
 import dev.tauri.jsgcore.common.definition.material.MaterialOreVariant;
 import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.util.CreativeItemsChecker;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +33,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -157,7 +157,7 @@ public class CommonForgeListener {
             recipes.add(new RecipeHolder<>(PageAndUniverseDialerRecipe.ID, new PageAndUniverseDialerRecipe()));
             recipes.add(new RecipeHolder<>(StargateOrlinBaseBlockRecipe.ID, new StargateOrlinBaseBlockRecipe()));
 
-            ObfuscationReflectionHelper.setPrivateValue(RecipeManager.class, recipesManager, RecipeMap.create(recipes), "recipes");
+            ObfuscationReflectionHelper.setPrivateValue(RecipeManager.class, recipesManager, CommonMapping.createRecipeMap(recipes), "recipes");
             JSG.logger.info("Recipes successfully reloaded!");
         }, pGameExecutor));
     }

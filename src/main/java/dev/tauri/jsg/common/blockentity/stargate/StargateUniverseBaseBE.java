@@ -1,6 +1,5 @@
 package dev.tauri.jsg.common.blockentity.stargate;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.registry.JSGSymbolTypes;
@@ -31,6 +30,7 @@ import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
 import dev.tauri.jsgcore.common.sound.PositionedSound;
 import dev.tauri.jsgcore.common.sound.SoundEvent;
 import dev.tauri.jsgcore.common.symbol.SymbolType;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;

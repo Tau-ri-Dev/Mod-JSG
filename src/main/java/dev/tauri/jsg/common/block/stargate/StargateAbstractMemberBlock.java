@@ -7,6 +7,7 @@ import dev.tauri.jsgcore.common.blockentity.CamouflageBE;
 import dev.tauri.jsgcore.common.helper.BlockPosHelper;
 import dev.tauri.jsgcore.common.helper.ItemHelper;
 import dev.tauri.jsgcore.common.item.ITabbedItem;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -30,7 +31,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -47,13 +47,12 @@ import java.util.List;
 import static dev.tauri.jsg.common.block.stargate.StargateAbstractBaseBlock.getNextDirections;
 
 public abstract class StargateAbstractMemberBlock extends TickableBEBlock implements IStargateBlock, ITabbedItem, dev.tauri.jsgcore.common.block.util.IHighlightBlock, SimpleWaterloggedBlock, dev.tauri.jsgcore.common.block.util.WrenchRotatable {
-    protected static final Properties STARGATE_MEMBER_PROPS = Properties.of()
+    protected static final Properties STARGATE_MEMBER_PROPS = CommonMapping.notViewBlocking(Properties.of())
             .strength(2.5f, 12f)
             .isRedstoneConductor((BlockState state, BlockGetter getter, BlockPos pos) -> true)
-            .isViewBlocking((BlockState state, BlockGetter getter, BlockPos pos) -> false)
             .noOcclusion()
             .requiresCorrectToolForDrops()
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(CommonMapping.PUSH_BLOCK)
             .sound(SoundType.METAL);
 
     public StargateAbstractMemberBlock(Properties properties) {

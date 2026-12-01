@@ -11,11 +11,12 @@ import dev.tauri.jsg.common.stargate.animation.chevron.StargatePegasusChevronsSt
 import dev.tauri.jsg.common.stargate.animation.spinning.PegasusSpinHelper;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
 import dev.tauri.jsgcore.common.util.math.NumberUtils;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.LightCoordsUtil;
@@ -68,8 +69,8 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
         var chevronsState = (StargatePegasusChevronsState) tileEntity.getStateManager().getChevronsState();
 
         if (spinHelper.isSpinning()) {
-            tileEntity.getDialingManager().getSpinHelper().correctClientRingStartTime(level.getGameTime(), Minecraft.getInstance().gui.getGuiTicks());
-            double tick = (Minecraft.getInstance().gui.getGuiTicks() + partialTicks);
+            tileEntity.getDialingManager().getSpinHelper().correctClientRingStartTime(level.getGameTime(), ClientMapping.getGuiTicks());
+            double tick = (ClientMapping.getGuiTicks() + partialTicks);
             int slot = (int) Math.floor(spinHelper.apply(tick, true));
             if (!chevronsState.isSlotActive(slot)) {
                 renderGlyph(((PegasusSpinHelper) spinHelper).getTargetSymbol(), slot, false);
@@ -100,7 +101,7 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
     @Override
     protected void renderChevron(ChevronEnum chevron, StargateChevronsState.ChevronState state, float color, boolean onlyLight) {
         stack.pushPose();
-        stack.mulPose(Axis.ZP.rotationDegrees(chevron.rotation));
+        PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(chevron.rotation));
         float chevronOffset = state.getOffset(partialTicks, 1.5f);
         boolean renderEmissive = (onlyLight && state.isLocked());
 
@@ -157,9 +158,9 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
             // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
             // so that the texture just ceases to exist.
             stack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), translatePos ? -0.105 : 0.205);
-            stack.mulPose(Axis.XP.rotationDegrees(90));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(90));
 
-            stack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
+            PoseUtil.rotate(stack, Axis.YN.rotationDegrees((float) slotPos[2]));
             Matrix4f matrix = stack.last().pose();
             buffer.addVertex(matrix, -tileSize, 0, -tileSize).setColor(-1).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
             buffer.addVertex(matrix, -tileSize, 0, tileSize).setColor(-1).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
@@ -185,9 +186,9 @@ public class StargatePegasusRenderer extends StargateClassicRenderer<StargatePeg
         // Round is necessary here, since Minecraft doesn't handle many decimal places very well in this case,
         // so that the texture just ceases to exist.
         stack.translate(NumberUtils.round(slotPos[0], 3), NumberUtils.round(slotPos[1], 3), translatePos ? -0.105 : 0.205);
-        stack.mulPose(Axis.XP.rotationDegrees(90));
+        PoseUtil.rotate(stack, Axis.XP.rotationDegrees(90));
 
-        stack.mulPose(Axis.YN.rotationDegrees((float) slotPos[2]));
+        PoseUtil.rotate(stack, Axis.YN.rotationDegrees((float) slotPos[2]));
         Matrix4f matrix = stack.last().pose();
         var buffer = source.getBuffer(RenderTypes.TEXTURE.apply(EmissiveRenderer.getTexture(null)));
         buffer.addVertex(matrix, -tileSize, 0, -tileSize).setUv(0, 0).setColor(-1);

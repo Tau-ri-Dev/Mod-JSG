@@ -1,13 +1,10 @@
 package dev.tauri.jsg.common.worldgen.feature;
 
-import com.mojang.serialization.Codec;
 import dev.tauri.jsg.common.worldgen.feature.config.OreSpireConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -15,19 +12,11 @@ import java.util.Map;
 /**
  * @author Main part of this class is from the Stargate Jurney mod and its author Povstalec
  */
-public class OreSpireFeature extends Feature<OreSpireConfig> {
-    public OreSpireFeature(Codec<OreSpireConfig> codec) {
-        super(codec);
-    }
-
-    @Override
-    public boolean place(FeaturePlaceContext<OreSpireConfig> ctx) {
-        var config = ctx.config();
-
-        var blockpos = ctx.origin();
-        var randomsource = ctx.random();
-
-        WorldGenLevel worldgenlevel = ctx.level();
+/**
+ * Generates ore spires, independently of the feature API of the version.
+ */
+public class OreSpireGenerator {
+    public static boolean place(OreSpireConfig config, WorldGenLevel worldgenlevel, RandomSource randomsource, BlockPos blockpos) {
         while (!worldgenlevel.getBlockState(blockpos).is(config.canGrowFrom) && blockpos.getY() > worldgenlevel.getMinY() + 2) {
             blockpos = blockpos.below();
         }
@@ -79,26 +68,26 @@ public class OreSpireFeature extends Feature<OreSpireConfig> {
             totalHeight += ySize;
         }
         for (var entry : blocksToPlace.entrySet()) {
-            setBlock(worldgenlevel, entry.getKey(), entry.getValue());
+            worldgenlevel.setBlock(entry.getKey(), entry.getValue(), 3);
         }
         return true;
     }
 
-    protected boolean putOre(Map<BlockPos, BlockState> blocksToPlace, WorldGenLevel level, BlockPos blockpos, int x, int y, int z, int totalHeight, OreSpireConfig config, RandomSource randomsource) {
+    protected static boolean putOre(Map<BlockPos, BlockState> blocksToPlace, WorldGenLevel level, BlockPos blockpos, int x, int y, int z, int totalHeight, OreSpireConfig config, RandomSource randomsource) {
         var pos = blockpos.offset(x, y + totalHeight, z);
         if (!level.ensureCanWrite(pos)) return false;
         blocksToPlace.put(pos, config.oreProvider.getState(level, randomsource, blockpos));
         return true;
     }
 
-    protected boolean putFilling(Map<BlockPos, BlockState> blocksToPlace, WorldGenLevel level, BlockPos blockpos, int x, int y, int z, int totalHeight, OreSpireConfig config, RandomSource randomsource) {
+    protected static boolean putFilling(Map<BlockPos, BlockState> blocksToPlace, WorldGenLevel level, BlockPos blockpos, int x, int y, int z, int totalHeight, OreSpireConfig config, RandomSource randomsource) {
         var pos = blockpos.offset(x, y + totalHeight, z);
         if (!level.ensureCanWrite(pos)) return false;
         blocksToPlace.put(pos, config.fillingProvider.getState(level, randomsource, blockpos));
         return true;
     }
 
-    protected int adjustRadius(int radius, int ySize, int y) {
+    protected static int adjustRadius(int radius, int ySize, int y) {
         if (y == 0)
             return radius + 2;
         else if (y == ySize)

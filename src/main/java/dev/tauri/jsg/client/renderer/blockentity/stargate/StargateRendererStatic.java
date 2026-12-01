@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.api.config.JSGConfig;
+import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -29,7 +29,7 @@ import java.util.function.Function;
 public class StargateRendererStatic {
 
     public static PoseStack currentStack;
-    public static MultiBufferSource currentSource;
+    public static IBufferSource currentSource;
     public static int packedLight;
 
     public static final float EVENT_HORIZON_RADIUS = 3.790975f;
@@ -51,7 +51,7 @@ public class StargateRendererStatic {
      * Same as {@link RenderTypes#entityTranslucent}, but with culling - both sides of the event horizon are rendered separately
      */
     private static final Function<Identifier, RenderType> BACKGROUND = Util.memoize(texture -> RenderType.create("jsg_event_horizon",
-            RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_CULL).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+            JSGClientMapping.translucentCull().withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
 
     static InnerCircle innerCircle;
     static List<QuadStrip> quadStrips = new ArrayList<>();
@@ -543,7 +543,7 @@ public class StargateRendererStatic {
         currentStack.pushPose();
         for (int k = (backOnly ? 1 : 0); k < 2; k++) {
             if (k == 1)
-                currentStack.mulPose(Axis.YN.rotationDegrees(180));
+                PoseUtil.rotate(currentStack, Axis.YN.rotationDegrees(180));
 
             innerCircle.renderShield(alpha, color);
             for (StargateRendererStatic.QuadStrip strip : quadStrips)

@@ -7,9 +7,9 @@ import dev.tauri.jsg.client.renderer.item.dialer.IUniverseDialerScreen;
 import dev.tauri.jsg.client.renderer.item.dialer.UDModesRenderUtils;
 import dev.tauri.jsg.client.screen.gui.DialerVirtualGui;
 import dev.tauri.jsg.common.item.linkable.dialer.modes.UDNearbyMode;
+import dev.tauri.jsg.mapping.JSGClientMapping;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class UDEntriesScreen implements IUniverseDialerScreen {
     @Override
     @ParametersAreNonnullByDefault
-    public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(ItemStack itemStack, CompoundTag compound, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay) {
         int selectedEntry = compound.getByteOr(UDNearbyMode.C_SELECTED, (byte) 0);
         var entries = compound.getListOrEmpty(UDNearbyMode.C_ENTRIES);
 
@@ -38,7 +38,7 @@ public class UDEntriesScreen implements IUniverseDialerScreen {
             var toDialAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_TO_DIAL);
             var name = (entryCompound.contains(UDNearbyMode.C_E_NAME) && !entryCompound.getStringOr(UDNearbyMode.C_E_NAME, "").isEmpty()) ? entryCompound.getStringOr(UDNearbyMode.C_E_NAME, "") : null;
 
-            if (Minecraft.getInstance().screen instanceof DialerVirtualGui && active) {
+            if (JSGClientMapping.getScreen() instanceof DialerVirtualGui && active) {
                 if (name == null) name = "";
                 if (((int) (JSGMinecraftHelper.getPlayerTickClientSide() / 10)) % 2 == 0) {
                     name += "_";

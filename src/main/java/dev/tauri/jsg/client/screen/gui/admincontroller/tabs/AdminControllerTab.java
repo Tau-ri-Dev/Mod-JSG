@@ -1,10 +1,11 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.client.screen.gui.admincontroller.AdminControllerGUI;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 
@@ -51,5 +52,10 @@ public abstract class AdminControllerTab implements IAdminControllerTab {
     public void doLayout(ScreenRectangle screenRectangle) {
         layout.arrangeElements();
         FrameLayout.alignInRectangle(layout, screenRectangle, 0.5F, 0.16666667F);
+    }
+
+    // only in some versions
+    public Layout getLayout() {
+        return layout;
     }
 }

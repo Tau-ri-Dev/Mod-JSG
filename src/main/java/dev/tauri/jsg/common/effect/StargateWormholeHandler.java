@@ -3,6 +3,7 @@ package dev.tauri.jsg.common.effect;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.common.packet.JSGPacketHandler;
 import dev.tauri.jsg.common.packet.packets.effect.StargateWormholeEffectToClient;
+import dev.tauri.jsg.mapping.JSGCommonMapping;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -41,7 +42,7 @@ public class StargateWormholeHandler {
         PLAYER_PLACER_INTERFACES.put(sp.getUUID(), placer);
         JSGPacketHandler.sendTo(new StargateWormholeEffectToClient(false, type, length), sp);
         sp.setInvisible(true);
-        sp.setInvulnerable(true);
+        JSGCommonMapping.setInvulnerable(sp, true);
         sp.noPhysics = true;
         sp.getAbilities().invulnerable = true;
         sp.getAbilities().mayBuild = false;
@@ -94,7 +95,7 @@ public class StargateWormholeHandler {
         PLAYER_PLACER_INTERFACES.get(uuid).place((newSp) -> {
             JSGPacketHandler.sendTo(new StargateWormholeEffectToClient(true, StargateWormholeType.MILKYWAY, 0), newSp);
             newSp.setInvisible(false);
-            newSp.setInvulnerable(false);
+            JSGCommonMapping.setInvulnerable(newSp, false);
             newSp.noPhysics = false;
             newSp.getAbilities().invulnerable = false;
             newSp.getAbilities().mayBuild = true;

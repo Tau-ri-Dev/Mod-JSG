@@ -1,5 +1,6 @@
 package dev.tauri.jsg.common.stargate.rig;
 
+import dev.tauri.jsg.mapping.JSGCommonMapping;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.tauri.jsg.JSG;
@@ -9,7 +10,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
@@ -57,7 +57,7 @@ public class RIGEntity {
         try {
             CompoundTag compoundtag = nbt.copy();
             compoundtag.putString("id", replacer.apply(name));
-            entity = EntityType.loadEntityRecursive(compoundtag, level, EntitySpawnReason.EVENT, e -> e);
+            entity = JSGCommonMapping.loadEntity(compoundtag, level);
         } catch (Exception e) {
             JSG.logger.error("Error while parsing entity from RIG config! Entity in config: {}", replacer.apply(name));
             JSG.logger.error("Stacktrace:", e);

@@ -2,6 +2,8 @@ package dev.tauri.jsg.common.entity;
 
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.common.registry.JSGVillagers;
+import dev.tauri.jsg.mapping.TradeMapping;
+import dev.tauri.jsgcore.mapping.datagen.LootMapping;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.HolderSet;
@@ -14,7 +16,6 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.trading.TradeCost;
 import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.VillagerTrade;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,7 +96,7 @@ public class VillagerTradesBuilder {
             throw new NullPointerException("Tried to register villager trade with null input/output!");
         }
         var key = ResourceKey.create(Registries.VILLAGER_TRADE, JSG.rl(index + "_" + BuiltInRegistries.ITEM.getKey(output.item().value()).getPath()));
-        context.register(key, new VillagerTrade(toCost(input1), Optional.ofNullable(input2).map(VillagerTradesBuilder::toCost), output, maxUses, xpPerTrade, priceMultiplier, Optional.empty(), List.of()));
+        context.register(key, TradeMapping.createTrade(toCost(input1), input2 == null ? null : toCost(input2), output, maxUses, xpPerTrade, priceMultiplier));
         for (var profession : BuiltInRegistries.VILLAGER_PROFESSION) {
             if (priestOnly && !JSGVillagers.isPriest(profession)) continue;
             if (forProfessions != null && !forProfessions.isEmpty() && !forProfessions.contains(profession)) continue;
@@ -122,7 +123,7 @@ public class VillagerTradesBuilder {
      */
     public static void registerSets(BootstrapContext<TradeSet> context, Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets) {
         var trades = context.lookup(Registries.VILLAGER_TRADE);
-        sets.forEach((key, keys) -> context.register(key, new TradeSet(HolderSet.direct(trades::getOrThrow, keys), ConstantValue.exactly(2), false, Optional.empty())));
+        sets.forEach((key, keys) -> context.register(key, new TradeSet(HolderSet.direct(trades::getOrThrow, keys), LootMapping.exactly(2), false, Optional.empty())));
     }
 
     public static VillagerTradesBuilder create(@NotNull BootstrapContext<VillagerTrade> context, Map<ResourceKey<TradeSet>, List<ResourceKey<VillagerTrade>>> sets) {

@@ -8,7 +8,8 @@ import dev.tauri.jsgcore.common.definition.material.MaterialType;
 import dev.tauri.jsgcore.common.registry.CoreItems;
 import dev.tauri.jsgcore.datagen.loot.CoreChestLootTables;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.core.HolderLookup;
+import dev.tauri.jsgcore.mapping.datagen.JSGLootContext;
+import dev.tauri.jsgcore.mapping.datagen.LootMapping;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -22,15 +23,13 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.List;
 import java.util.function.BiConsumer;
 
 public class JSGChestLootTableProvider extends CoreChestLootTables {
-    public JSGChestLootTableProvider(HolderLookup.Provider registries) {
-        super(registries);
+    public JSGChestLootTableProvider(JSGLootContext context) {
+        super(context);
     }
 
     @Override
@@ -44,32 +43,32 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosCampfireChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(3.0F, 8.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(3, 8))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.RABBIT_STEW).setWeight(3))
 
                         .add(LootItem.lootTableItem(Items.LEATHER).setWeight(4))
 
                         .add(LootItem.lootTableItem(Items.BOWL).setWeight(10)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(10)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 7.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 7), false)))
 
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(10)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(Items.DEAD_BUSH).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.TITANIUM.getItem(MaterialItemType.INGOT).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(JSGItems.FOOD_CHOCOLATE_BAR.get()).setWeight(4))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.RAW).get()).setWeight(5)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
                 );
 
         writer.accept(abydosCampfireChest, builder);
@@ -82,34 +81,34 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosCartoucheChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(3.0F, 8.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(3, 8))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.SAND).setWeight(15)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(5.0F, 15.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(5, 15), false)))
 
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 7.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 7), false)))
 
                         .add(LootItem.lootTableItem(Items.FLOWER_POT).setWeight(5)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(Items.DEAD_BUSH).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
 
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(8)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(Items.DEAD_BUSH).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.TITANIUM.getItem(MaterialItemType.INGOT).get()).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.RAW).get()).setWeight(3))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(10)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 7.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(3, 7), false)))
                 );
 
         writer.accept(abydosCartoucheChest, builder);
@@ -122,42 +121,42 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosDungeonChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(1.0F, 4.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(1, 4))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.SAND).setWeight(1)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
                 )
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(4.0F, 7.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(4, 7))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.REDSTONE).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4))))
 
                         .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).setWeight(9)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3))))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.INGOT).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(6)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(2, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH_ALLOY.getItem(MaterialItemType.NUGGET).get()).setWeight(5)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.REFINED_NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(5))
 
                         .add(LootItem.lootTableItem(CoreItems.COPPER_INGOT_OXIDIZED.get()).setWeight(4)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(2, 4), false)))
 
                         .add(LootItem.lootTableItem(CoreItems.NOTEBOOK_PAGE_EMPTY.get()).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 5), false)))
                 );
 
         writer.accept(abydosDungeonChest, builder);
@@ -170,42 +169,42 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosCityChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(1.0F, 4.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(1, 4))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.SAND).setWeight(2))
 
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(5)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 7.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 7), false)))
 
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(5)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(Items.DEAD_BUSH).setWeight(1)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.TITANIUM.getItem(MaterialItemType.INGOT).get()).setWeight(1)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(10)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
                 )
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(1.0F, 5.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(1, 5))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.PAPER).setWeight(3)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F))))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(4, 9))))
 
                         .add(LootItem.lootTableItem(Items.CHARCOAL).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4))))
 
                         .add(LootItem.lootTableItem(Items.IRON_INGOT).setWeight(2)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(Items.REDSTONE).setWeight(3)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 5.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(3, 5), false)))
                 );
 
         writer.accept(abydosCityChest, builder);
@@ -218,35 +217,35 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosEyeChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(1.0F, 4.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(1, 4))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.SAND).setWeight(1)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3))))
                 )
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(4.0F, 7.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(4, 7))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.INGOT).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.INGOT).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH_ALLOY.getItem(MaterialItemType.NUGGET).get()).setWeight(6)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(2, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.REFINED_NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(5))
                 )
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.exactly(1))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
                         .add(LootItem.lootTableItem(Items.WRITTEN_BOOK)
                                 .apply(SetComponentsFunction.setComponent(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
                                         Filterable.passThrough("Legends of Egypt god Ra"),
@@ -277,25 +276,25 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosTreasureRoomsPublicChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(1.0F, 4.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(1, 4))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.SAND).setWeight(1)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
                 )
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(4.0F, 7.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(4, 7))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH.getItem(MaterialItemType.INGOT).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH_ALLOY.getItem(MaterialItemType.NUGGET).get()).setWeight(6)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(2, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.REFINED_NAQUADAH.getItem(MaterialItemType.NUGGET).get()).setWeight(5))
 
@@ -312,24 +311,24 @@ public class JSGChestLootTableProvider extends CoreChestLootTables {
                 .setRandomSequence(abydosTreasureRoomsSecretChest.identifier())
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(1.0F, 4.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(1, 4))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(Items.SAND).setWeight(1)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 3), false)))
                 )
 
                 .withPool(LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(4.0F, 7.0F))
-                        .setBonusRolls(ConstantValue.exactly(0.0F))
+                        .setRolls(LootMapping.between(4, 7))
+                        .setBonusRolls(LootMapping.bonusRolls(0))
 
                         .add(LootItem.lootTableItem(MaterialType.NAQUADAH_ALLOY.getItem(MaterialItemType.NUGGET).get()).setWeight(7)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 4), false)))
 
                         .add(LootItem.lootTableItem(MaterialType.REFINED_NAQUADAH.getItem(MaterialItemType.INGOT).get()).setWeight(5))
 
                         .add(LootItem.lootTableItem(CrystalType.YELLOW.getCrystalItem().get()).setWeight(3)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F), false)))
+                                .apply(SetItemCountFunction.setCount(LootMapping.between(1, 2), false)))
 
                         .add(LootItem.lootTableItem(CoreItems.MORTAR_AND_PESTLE.get()).setWeight(2))
 

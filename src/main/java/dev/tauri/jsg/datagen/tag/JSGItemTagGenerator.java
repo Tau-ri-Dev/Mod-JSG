@@ -30,24 +30,24 @@ public class JSGItemTagGenerator extends CoreItemTagGenerator {
         // from the jukebox_song data attached to the item).
 
         Util.make(tag(ItemTags.CREEPER_DROP_MUSIC_DISCS), (tag) ->
-                JSGItems.RECORDS.forEach((event, item) -> tag.add(item.get())));
+                JSGItems.RECORDS.forEach((event, item) -> tag.add(key(item.get()))));
 
-        tag(ItemTags.SMELTS_TO_GLASS).add(JSGBlocks.ABYDOS_SAND.get().asItem());
+        tag(ItemTags.SMELTS_TO_GLASS).add(key(JSGBlocks.ABYDOS_SAND.get().asItem()));
 
         //JSG Tags
         //Iris blades
         tag(JSGItemTags.IRIS_BLADES)
-                .add(JSGItems.IRIS_BLADE.get())
-                .add(JSGItems.IRIS_BLADE_TRINIUM.get());
+                .add(key(JSGItems.IRIS_BLADE.get()))
+                .add(key(JSGItems.IRIS_BLADE_TRINIUM.get()));
         getOrCreateRawBuilder(JSGItemTags.IRIS_BLADES)
                 .addOptionalElement(JSGMapping.rl(JSG.MOD_ID, "stone_iris_blade"));
 
         // Stargate energy extenders
         tag(JSGItemTags.STARGATE_ENERGY_CRYSTALS)
-                .add(CoreItems.CRYSTAL_ENERGY_BASIC.get())
-                .add(CoreItems.CRYSTAL_ENERGY_ADVANCED.get())
-                .add(CoreItems.CRYSTAL_ENERGY_ULTIMATE.get())
-                .add(CoreItems.CRYSTAL_ENERGY_CREATIVE.get());
+                .add(key(CoreItems.CRYSTAL_ENERGY_BASIC.get()))
+                .add(key(CoreItems.CRYSTAL_ENERGY_ADVANCED.get()))
+                .add(key(CoreItems.CRYSTAL_ENERGY_ULTIMATE.get()))
+                .add(key(CoreItems.CRYSTAL_ENERGY_CREATIVE.get()));
 
         //Tinkers Construct casts
 
@@ -79,6 +79,6 @@ public class JSGItemTagGenerator extends CoreItemTagGenerator {
 
         // Tools
         tag(JSGItemTags.DIALING_GLOVES)
-                .add(JSGItems.DIALING_GLOVES.get());
+                .add(key(JSGItems.DIALING_GLOVES.get()));
     }
 }

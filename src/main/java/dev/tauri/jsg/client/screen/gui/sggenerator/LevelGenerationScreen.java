@@ -7,7 +7,9 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -61,9 +63,10 @@ public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
         map.put(ChunkStatus.STRUCTURE_STARTS, 10066329);
         map.put(ChunkStatus.STRUCTURE_REFERENCES, 6250897);
         map.put(ChunkStatus.BIOMES, 8434258);
-        map.put(ChunkStatus.NOISE, 13750737);
-        map.put(ChunkStatus.SURFACE, 7497737);
-        map.put(ChunkStatus.CARVERS, 3159410);
+        putIfExists(map, "noise", 13750737);
+        putIfExists(map, "surface", 7497737);
+        putIfExists(map, "carvers", 3159410);
+        putIfExists(map, "terrain", 7497737);
         map.put(ChunkStatus.FEATURES, 2213376);
         map.put(ChunkStatus.INITIALIZE_LIGHT, 13421772);
         map.put(ChunkStatus.LIGHT, 16769184);
@@ -106,5 +109,10 @@ public class LevelGenerationScreen extends AbstractStargateGeneratorScreen {
                 }
             }
         }
+    }
+
+    /** Some statuses are only in some versions. */
+    private static void putIfExists(Object2IntMap<ChunkStatus> map, String status, int color) {
+        BuiltInRegistries.CHUNK_STATUS.getOptional(Identifier.withDefaultNamespace(status)).ifPresent(s -> map.put(s, color));
     }
 }

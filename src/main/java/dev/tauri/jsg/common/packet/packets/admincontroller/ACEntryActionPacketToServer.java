@@ -119,7 +119,7 @@ public class ACEntryActionPacketToServer extends ACPacketToServer {
                     response(sender, ACUtils.getSuccess(Component.translatable("gui.admincontroller.response.stargate.dial_address.success")));
                     break;
                 case TELEPORT:
-                    var traveler = new PlayerTraveler(sender, gatePos.gatePos.above(3).getCenter(), new Vec3(0, 0, 0), new Vec3(0, 0, 0), sender.getYRot(), gatePos.getStargate(), gatePos.getStargate(), true);
+                    var traveler = new PlayerTraveler(sender, Vec3.atCenterOf(gatePos.gatePos.above(3)), new Vec3(0, 0, 0), new Vec3(0, 0, 0), sender.getYRot(), gatePos.getStargate(), gatePos.getStargate(), true);
                     traveler.confirmSend();
                     break;
                 case ADDRESS_GIVE:

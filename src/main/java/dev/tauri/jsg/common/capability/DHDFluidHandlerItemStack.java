@@ -6,22 +6,23 @@ import dev.tauri.jsg.common.registry.tags.JSGFluidTags;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.ItemAccessFluidHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class DHDFluidHandlerItemStack extends FluidHandlerItemStack {
-    /**
-     * @param container The container itemStack, data is stored on it directly as NBT.
-     * @param capacity  The maximum capacity of this fluid tank.
-     */
+/**
+ * Fluid tank stored in an item.
+ */
+public class DHDFluidHandlerItemStack {
+    private final ItemStack container;
+    private int capacity;
+
     public DHDFluidHandlerItemStack(@NotNull ItemStack container, int capacity) {
-        super(JSGDataComponents.DHD_FLUID::get, container, capacity);
-        if (ItemNBT.getOrCreateTag(container).contains("savedCapacity"))
-            this.capacity = ItemNBT.getOrCreateTag(container).getIntOr("savedCapacity", 0);
+        this.container = container;
+        this.capacity = ItemNBT.getOrCreateTag(container).getIntOr("savedCapacity", capacity);
     }
 
     public static ResourceHandler<FluidResource> createResourceHandler(ItemAccess access) {
@@ -34,23 +35,51 @@ public class DHDFluidHandlerItemStack extends FluidHandlerItemStack {
         };
     }
 
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-        ItemNBT.update(container, tag -> tag.putInt("savedCapacity", capacity));
+    public ItemStack getContainer() {
+        return container;
     }
 
-    @Override
+    public FluidStack getFluid() {
+        return container.getOrDefault(JSGDataComponents.DHD_FLUID.get(), SimpleFluidContent.EMPTY).copy();
+    }
+
     public void setFluid(FluidStack fluid) {
-        super.setFluid(fluid);
+        if (fluid.isEmpty())
+            container.remove(JSGDataComponents.DHD_FLUID.get());
+        else
+            container.set(JSGDataComponents.DHD_FLUID.get(), SimpleFluidContent.copyOf(fluid));
     }
 
     public int getCapacity() {
         return capacity;
     }
 
-    @Override
+    public void setCapacity(int capacity) {
+        this.capacity = capacity;
+        ItemNBT.update(container, tag -> tag.putInt("savedCapacity", capacity));
+    }
+
     @SuppressWarnings("deprecation")
-    public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
+    public boolean isFluidValid(@NotNull FluidStack stack) {
         return stack.getFluid().is(JSGFluidTags.DHD_FUEL);
+    }
+
+    /**
+     * Drains the fluid.
+     *
+     * @param amount maximum amount to drain
+     * @param simulate true to not change anything
+     * @return the drained fluid
+     */
+    public FluidStack drain(int amount, boolean simulate) {
+        var fluid = getFluid();
+        if (container.getCount() != 1 || amount <= 0 || fluid.isEmpty()) return FluidStack.EMPTY;
+
+        var drained = fluid.copyWithAmount(Math.min(fluid.getAmount(), amount));
+        if (!simulate) {
+            fluid.shrink(drained.getAmount());
+            setFluid(fluid);
+        }
+        return drained;
     }
 }

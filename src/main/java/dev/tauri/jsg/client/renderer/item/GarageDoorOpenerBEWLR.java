@@ -4,14 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.common.loader.ElementEnum;
-import dev.tauri.jsgcore.client.renderer.AbstractItemBEWLR;
-import dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer;
-import dev.tauri.jsgcore.client.renderer.HandPosition;
+import dev.tauri.jsgcore.client.renderer.*;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.util.I18n;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,33 +17,33 @@ import static dev.tauri.jsgcore.client.renderer.HandHeldDeviceRenderer.drawModal
 public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
 
     @Override
-    public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
+    public void renderItem(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay, float partialTick) {
         stack.pushPose();
 
         if (itemDisplayContext == ItemDisplayContext.GUI) {
             stack.scale(0.2f, 0.2f, 0.2f);
-            stack.mulPose(Axis.XP.rotationDegrees(-90));
-            stack.mulPose(Axis.YP.rotationDegrees(180 + 45));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-90));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180 + 45));
             stack.translate(1.4, 0, -1.25);
-            stack.mulPose(Axis.YP.rotationDegrees(45));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(45));
         } else if (itemDisplayContext == ItemDisplayContext.GROUND) {
             stack.scale(0.15f, 0.15f, 0.15f);
 
         } else if (itemDisplayContext == ItemDisplayContext.FIXED) {
             stack.scale(0.2f, 0.2f, 0.2f);
-            stack.mulPose(Axis.XP.rotationDegrees(90));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(90));
             stack.translate(2.5, 2.8, -2.5);
         } else {
             if (itemDisplayContext.firstPerson()) {
                 stack.translate(0, -0.3, 0.6);
                 stack.scale(0.1f, 0.1f, 0.1f);
-                stack.mulPose(Axis.YP.rotationDegrees(180));
-                stack.mulPose(Axis.XP.rotationDegrees(50));
+                PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
+                PoseUtil.rotate(stack, Axis.XP.rotationDegrees(50));
             } else {
                 float f = (itemDisplayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND ? 1 : -1);
                 stack.translate(0, -0.8, 0.3);
                 stack.scale(0.1f, 0.1f, 0.1f);
-                stack.mulPose(Axis.YP.rotationDegrees(90 * f));
+                PoseUtil.rotate(stack, Axis.YP.rotationDegrees(90 * f));
             }
         }
 
@@ -55,9 +52,9 @@ public class GarageDoorOpenerBEWLR extends AbstractItemBEWLR {
         // render text
         stack.pushPose();
 
-        stack.mulPose(Axis.YP.rotationDegrees(180));
+        PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
         stack.scale(1, -1, 1);
-        stack.mulPose(Axis.XP.rotationDegrees(90));
+        PoseUtil.rotate(stack, Axis.XP.rotationDegrees(90));
 
         double signal = 0;
         double battery = 0;

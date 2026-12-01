@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.api.stargate.ChevronEnum;
 import dev.tauri.jsg.common.loader.ElementEnum;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -25,25 +26,25 @@ public class StargateOrlinRenderer extends StargateAbstractRenderer<StargateOrli
     public static final Map<Integer, TranslationInterface> LIGHT_BULBS_TRANSLATIONS = new HashMap<>() {{
         put(0, (stack) -> {
             stack.translate(0, 0, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(-51.8f));
+            PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-51.8f));
         });
         put(1, (stack) -> {
             stack.translate(0.003f, 0, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(-103.3f));
+            PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-103.3f));
         });
         put(2, (stack) -> {
             stack.translate(0, -0.004f, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(-154.4f));
+            PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-154.4f));
         });
         put(3, (stack) -> {
             stack.translate(0, -0.004f, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(-206f));
+            PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-206f));
         });
         put(4, (stack) -> {
             stack.translate(-0.002f, -0.004f, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(-257.5f));
+            PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-257.5f));
         });
-        put(5, (stack) -> stack.mulPose(Axis.ZP.rotationDegrees(51.3f)));
+        put(5, (stack) -> PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(51.3f)));
         put(6, (stack) -> {
         });
     }};
@@ -100,7 +101,7 @@ public class StargateOrlinRenderer extends StargateAbstractRenderer<StargateOrli
         for (int i = 0; i < 4; i++) {
             if (renderInsulator(i)) {
                 stack.pushPose();
-                stack.mulPose(Axis.ZP.rotationDegrees(-90 * i));
+                PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(-90 * i));
                 getModelsLoader().getModel(getModelsLoader().getModelResource("orlin/orlin_coil.obj")).render(stack, source, combinedLight);
                 stack.popPose();
             }

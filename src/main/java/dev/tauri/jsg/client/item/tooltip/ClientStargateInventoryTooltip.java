@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.item.tooltip;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.ingame.option.StargateConfigOptions;
 import dev.tauri.jsg.api.power.PowerUtils;
@@ -14,6 +13,7 @@ import dev.tauri.jsgcore.common.power.general.SmallEnergyStorage;
 import dev.tauri.jsgcore.common.util.CurrentRegistries;
 import dev.tauri.jsgcore.common.util.ItemNBT;
 import dev.tauri.jsgcore.common.util.JSGItemStackHandler;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

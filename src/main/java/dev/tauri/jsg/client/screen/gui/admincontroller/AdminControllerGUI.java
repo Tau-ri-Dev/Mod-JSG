@@ -1,6 +1,5 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.Stargate;
 import dev.tauri.jsg.client.screen.gui.admincontroller.element.ACResponseBar;
@@ -15,6 +14,7 @@ import dev.tauri.jsg.common.stargate.network.StargateNetwork;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.mapping.JSGMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.tabs.TabManager;

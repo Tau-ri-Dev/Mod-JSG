@@ -11,6 +11,7 @@ import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsg.common.stargate.animation.chevron.StargateChevronsState;
 import dev.tauri.jsg.common.stargate.manager.StargateIrisManager;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.common.util.math.MathFunctionImpl;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
@@ -125,7 +126,7 @@ public abstract class StargateClassicRenderer<S extends StargateClassicRendererS
 
                 stack.pushPose();
                 stack.translate(0, 0, 0.025);
-                stack.mulPose(Axis.ZP.rotationDegrees(rotateIndex));
+                PoseUtil.rotate(stack, Axis.ZP.rotationDegrees(rotateIndex));
                 translateIrisBlade();
                 var tiltCoef = (float) MathHelper.clampedLerp(0, 1f, (irisAnimationStage - 0.2f) / 0.8f);
                 rotateAround(stack, Axis.YP.rotationDegrees(-0.6f + ((irisImpactOffset / 3f) + getIrisBladeTilt()) * tiltCoef), irisPivot);
@@ -158,7 +159,7 @@ public abstract class StargateClassicRenderer<S extends StargateClassicRendererS
     protected static void rotateAround(PoseStack stack, Quaternionf rotation, Vec3 pivot) {
         var pivotN = pivot.multiply(-1, -1, -1);
         stack.translate(pivotN.x(), pivotN.y(), pivotN.z());
-        stack.mulPose(rotation);
+        PoseUtil.rotate(stack, rotation);
         stack.translate(pivot.x(), pivot.y(), pivot.z());
     }
 

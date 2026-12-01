@@ -10,6 +10,7 @@ import dev.tauri.jsg.client.screen.gui.mainmenu.background.GuiStargateBackground
 import dev.tauri.jsg.common.config.data.ProgressJSON;
 import dev.tauri.jsg.common.registry.JSGPositionedSounds;
 import dev.tauri.jsg.common.util.WebsiteUtils;
+import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.screen.widget.IconButton;
 import dev.tauri.jsgcore.client.screen.widget.base.JSGButtonClassic;
@@ -19,13 +20,13 @@ import dev.tauri.jsgcore.client.texture.ITexture;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
 import dev.tauri.jsgcore.common.util.TimeUtils;
 import dev.tauri.jsgcore.mapping.JSGMapping;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -33,7 +34,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.gui.ModListScreen;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2fStack;
 import org.joml.Vector2i;
@@ -424,13 +424,13 @@ public class GuiCustomMainMenu extends Screen {
             switch (button.id) {
                 // main menu screens
                 case 0:
-                    minecraft.setScreen(new SelectWorldScreen(this));
+                    ClientMapping.setScreen(new SelectWorldScreen(this));
                     break;
                 case 1:
-                    minecraft.setScreen(new JoinMultiplayerScreen(this));
+                    ClientMapping.setScreen(new JoinMultiplayerScreen(this));
                     break;
                 case 2:
-                    minecraft.setScreen(new OptionsScreen(this, minecraft.options, false));
+                    ClientMapping.setScreen(JSGClientMapping.createOptionsScreen(this));
                     break;
                 case 3:
                     minecraft.stop();
@@ -439,7 +439,7 @@ public class GuiCustomMainMenu extends Screen {
                     WebsiteUtils.openWebsiteToClient(WEBSITE);
                     break;
                 case 5:
-                    minecraft.setScreen(new ModListScreen(this));
+                    ClientMapping.setScreen(JSGClientMapping.createModListScreen(this));
                     break;
             }
         }

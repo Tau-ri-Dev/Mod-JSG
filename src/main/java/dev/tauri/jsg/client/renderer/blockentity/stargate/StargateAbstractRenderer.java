@@ -8,10 +8,9 @@ import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisState;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisType;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
+import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.model.IModelLoader;
-import dev.tauri.jsgcore.client.renderer.BlockRenderer;
-import dev.tauri.jsgcore.client.renderer.LinkableRenderer;
-import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
+import dev.tauri.jsgcore.client.renderer.*;
 import dev.tauri.jsgcore.client.texture.ITextureLoader;
 import dev.tauri.jsgcore.common.blockentity.CamouflageBE;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
@@ -25,8 +24,6 @@ import dev.tauri.jsgcore.mapping.JSGMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -62,7 +59,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     public StargateAbstractBaseBE<?, ?> tileEntity;
     public PoseStack stack;
-    public MultiBufferSource source;
+    public IBufferSource source;
     public int combinedLight;
     public Level level;
     public float partialTicks;
@@ -89,7 +86,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     @SuppressWarnings("unchecked")
     @ParametersAreNonnullByDefault
-    public void initForGui(StargateAbstractBaseBE<?, ?> tile, PoseStack stack, MultiBufferSource source, float partialTicks) {
+    public void initForGui(StargateAbstractBaseBE<?, ?> tile, PoseStack stack, IBufferSource source, float partialTicks) {
         tileEntity = tile;
         level = tile.getLevel();
         rendererState = (S) tile.getStateManager().getRendererStateClient();
@@ -109,7 +106,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         double skySum = 0;
         for (Map.Entry<BlockPos, BlockState> block : tileEntity.getMergeHelper().getBlocks().entrySet()) {
             for (var side : Direction.values()) {
-                int light = LevelRenderer.getLightCoords(level, block.getKey().offset(side.getUnitVec3i()));
+                int light = JSGClientMapping.getLightCoords(level, block.getKey().offset(side.getUnitVec3i()));
                 var blockLight = LightCoordsUtil.block(light);
                 var skyLight = LightCoordsUtil.sky(light);
                 var coef = (blockLight + skyLight + 1) / 32f;
@@ -132,7 +129,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             if (!(tile instanceof CamouflageBE camoBE)) continue;
             var camoState = camoBE.getCamoBlock();
             if (camoState.isAir()) continue;
-            int light = LevelRenderer.getLightCoords(level, block.getKey());
+            int light = JSGClientMapping.getLightCoords(level, block.getKey());
             BlockRenderer.renderBlockShaded(tileEntity.getLevel(), block.getKey(), camoState, block.getKey().subtract(tileEntity.getBlockPos()), this.stack, this.source, light, combinedOverlay);
         }
         this.stack.popPose();
@@ -161,7 +158,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
 
     @ParametersAreNonnullByDefault
     @SuppressWarnings("unchecked")
-    public void render(StargateAbstractBaseBE<?, ?> baseBE, float partialTicks, PoseStack stack, MultiBufferSource bufferSource, int ignoredLight, int combinedOverlay) {
+    public void render(StargateAbstractBaseBE<?, ?> baseBE, float partialTicks, PoseStack stack, IBufferSource bufferSource, int ignoredLight, int combinedOverlay) {
         renderLink(baseBE.getBlockPos(), baseBE, stack, bufferSource);
         tileEntity = baseBE;
         rendererState = (S) baseBE.getStateManager().getRendererStateClient();
@@ -203,7 +200,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             }
             this.stack.pushPose();
             this.stack.translate(0.5, 0.5, 0.5);
-            this.stack.mulPose(RotationUtil.getRotation(tileEntity.getFacingVertical(), tileEntity.getFacing()));
+            PoseUtil.rotate(this.stack, RotationUtil.getRotation(tileEntity.getFacingVertical(), tileEntity.getFacing()));
             applyTransformations();
             this.stack.pushPose();
             StargateRendererStatic.currentStack = this.stack;
@@ -506,7 +503,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
                 double arg2 = (((tickFromStart - VORTEX_START) / SPEED_FACTOR) - (3.65 + 0.75)) / 1.5;
                 if (!shouldRenderBackVortex() || arg2 <= 0) {
                     stack.pushPose();
-                    stack.mulPose(Axis.YN.rotationDegrees(180));
+                    PoseUtil.rotate(stack, Axis.YN.rotationDegrees(180));
 
                     // Bind non-kawoosh texture from back
                     ehTextureRes = getEventHorizonTextureResource(rendererState.vortexState, tickFromStart);
@@ -549,7 +546,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             for (int k = (backOnly ? 1 : 0); k < (shouldRenderBackVortex() ? 1 : 2); k++) {
                 stack.pushPose();
                 if (k == 1) {
-                    stack.mulPose(Axis.YN.rotationDegrees(180));
+                    PoseUtil.rotate(stack, Axis.YN.rotationDegrees(180));
                 }
 
                 if (alpha == null) alpha = 0.0f;
@@ -612,7 +609,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         for (int i = 0; i < (onlyBack ? 1 : 2); i++) {
             stack.pushPose();
             if (i == 1) {
-                stack.mulPose(Axis.YN.rotationDegrees(180));
+                PoseUtil.rotate(stack, Axis.YN.rotationDegrees(180));
             }
             float prevZ = 0;
             float prevRad = 0;

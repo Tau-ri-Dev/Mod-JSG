@@ -1,6 +1,5 @@
 package dev.tauri.jsg.common.stargate.manager;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.event.StargateReceiveTravelerEvent;
@@ -33,6 +32,7 @@ import dev.tauri.jsgcore.common.entity.ScheduledTaskType;
 import dev.tauri.jsgcore.common.packet.JSGCorePacketHandler;
 import dev.tauri.jsgcore.common.packet.packets.StateUpdatePacketToClient;
 import dev.tauri.jsgcore.common.util.JSGAxisAlignedBB;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsgcore.common.util.RotationUtil;
 import dev.tauri.jsgcore.common.util.TimeUtils;
 import net.minecraft.core.Direction;

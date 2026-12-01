@@ -1,6 +1,6 @@
 package dev.tauri.jsg.api.stargate.manager;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisMode;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisState;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisType;

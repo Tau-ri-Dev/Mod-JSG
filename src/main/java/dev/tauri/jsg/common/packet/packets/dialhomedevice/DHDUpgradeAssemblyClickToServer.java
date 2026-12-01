@@ -4,6 +4,7 @@ import dev.tauri.jsg.common.blockentity.dialhomedevice.DHDAbstractBE;
 import dev.tauri.jsgcore.common.packet.NetworkDirection;
 import dev.tauri.jsgcore.common.packet.PacketContext;
 import dev.tauri.jsgcore.common.packet.packets.PositionedPacket;
+import dev.tauri.jsgcore.mapping.CommonMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
@@ -64,11 +65,11 @@ public class DHDUpgradeAssemblyClickToServer extends PositionedPacket {
             if (disassemble) {
                 handler.setStackInSlot(slot, ItemStack.EMPTY);
                 player.addItem(stackIn);
-                player.swing(InteractionHand.MAIN_HAND);
+                CommonMapping.swing(player, InteractionHand.MAIN_HAND);
             } else if (handler.isValid(slot, ItemResource.of(itemStack))) {
                 handler.setStackInSlot(slot, itemStack.copyWithCount(1));
                 itemStack.shrink(1);
-                player.swing(InteractionHand.MAIN_HAND);
+                CommonMapping.swing(player, InteractionHand.MAIN_HAND);
             }
         });
     }

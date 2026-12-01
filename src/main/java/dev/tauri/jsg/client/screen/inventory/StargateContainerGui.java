@@ -417,7 +417,7 @@ public class StargateContainerGui extends TabbedContainerScreen<StargateContaine
                 toCloseFormatting = ChatFormatting.GREEN;
         }
 
-        if (isPointInRegion(10, 69, 156, 6, mouseX - getGuiLeft(), mouseY - getGuiTop())) {
+        if (isPointInRegion(10, 69, 156, 6, mouseX - leftPos, mouseY - topPos)) {
             List<String> power = new ArrayList<>();
             power.add(I18n.format("gui.energyBuffer"));
             power.add(ChatFormatting.GRAY + JSGEnergyStorage.energyToString(energyStored, maxEnergyStored));

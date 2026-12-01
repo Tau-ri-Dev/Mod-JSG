@@ -127,7 +127,7 @@ public class ExplosionHelper {
                         ++looked;
                         if (this.within(x, y, z)) {
                             pos.set(x, y, z);
-                            var power = radius * Math.max(1 - (centre.distanceTo(pos.getCenter()) / radius), 0.3f);
+                            var power = radius * Math.max(1 - (centre.distanceTo(Vec3.atCenterOf(pos)) / radius), 0.3f);
                             BlockState state = this.level.getBlockState(pos);
                             if (state.isAir()) {
                                 floor = y;

@@ -10,9 +10,10 @@ import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolPegasusEnum
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsg.common.registry.JSGBlocks;
 import dev.tauri.jsg.common.registry.JSGItems;
+import dev.tauri.jsgcore.client.renderer.IBufferSource;
+import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.common.registry.CoreBiomeOverlays;
 import dev.tauri.jsgcore.mapping.JSGMapping;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -23,11 +24,11 @@ public class DHDPegasusBEWLR extends DHDAbstractBEWLR {
     public static final Identifier BRB_TEX = JSGMapping.rl(JSG.MOD_ID, "textures/tesr/pegasus/dhd/dhd_bbb_0.jpg");
 
     @Override
-    public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, MultiBufferSource bufferSource, int light, int overlay, float partialTick) {
+    public void renderDHD(ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack stack, IBufferSource bufferSource, int light, int overlay, float partialTick) {
         if (itemDisplayContext == ItemDisplayContext.FIXED) {
             stack.translate(0.825, 1.65, -1.2);
-            stack.mulPose(Axis.YP.rotationDegrees(180));
-            stack.mulPose(Axis.XP.rotationDegrees(-40));
+            PoseUtil.rotate(stack, Axis.YP.rotationDegrees(180));
+            PoseUtil.rotate(stack, Axis.XP.rotationDegrees(-40));
         }
         if (Block.byItem(itemStack.getItem()) == JSGBlocks.DHD_PEGASUS.get()) {
             // render DHD

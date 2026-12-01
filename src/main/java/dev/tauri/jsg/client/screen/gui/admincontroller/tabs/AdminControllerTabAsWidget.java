@@ -1,9 +1,11 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import dev.tauri.jsg.client.screen.gui.admincontroller.AdminControllerGUI;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
+import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 
@@ -51,5 +53,12 @@ public abstract class AdminControllerTabAsWidget extends AbstractWidget implemen
         xy[0] += getX();
         xy[1] += getY();
         return xy;
+    }
+
+    // only in some versions
+    public Layout getLayout() {
+        var layout = new FrameLayout(getX(), getY(), getWidth(), getHeight());
+        layout.addChild(this);
+        return layout;
     }
 }
