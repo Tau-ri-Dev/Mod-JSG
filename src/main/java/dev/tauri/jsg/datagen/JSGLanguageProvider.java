@@ -487,7 +487,7 @@ public class JSGLanguageProvider extends CoreLanguageProvider {
         addAllSubtitles(JSGSoundEvents.class);
         add(JSG.MOD_ID + ".subtitle.misc.stargate.wormhole.travel", "Travelling trough wormhole...");
         add(JSG.MOD_ID + ".subtitle.misc.stargate.wormhole.loop", "Event horizon humming");
-        add(JSG.MOD_ID + ".subtitle.misc.stargate.movie.wormhole.loop", "Event horizon humming");
+        add(JSG.MOD_ID + ".subtitle.misc.stargate.wormhole.movie.loop", "Event horizon humming");
         add(JSG.MOD_ID + ".subtitle.misc.stargate.shield.humming", "Shield humming");
         add(JSG.MOD_ID + ".subtitle.misc.printer.printing", "Printer printing");
         add(JSG.MOD_ID + ".subtitle.block.stargate.milkyway.ring_roll.start", "Milky Way ring rolling begun");
