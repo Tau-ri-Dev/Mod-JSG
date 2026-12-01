@@ -1,0 +1,266 @@
+import java.lang.module.ModuleDescriptor.Version
+
+plugins {
+    id 'idea'
+    id 'net.neoforged.moddev'
+    id "com.vanniktech.maven.publish"
+}
+
+// This script is shared by all versions, see README.md
+
+// ---------------------------------------------------------------------------------------------------------------------
+// SOURCE FOLDERS
+//
+//   src/main          the base, used by all versions
+//   src/26.2          used only by that version
+//   src/26.1.2-26.2   used by all versions in the range (inclusive)
+//   src/26.2+         used by that version and all newer ones
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Checks if the name of a source folder (for example "26.1.2-26.2") includes the Minecraft version. */
+static boolean includesVersion(String folderName, String minecraftVersion) {
+    def version = Version.parse(minecraftVersion)
+
+    if (folderName.endsWith('+')) {
+        def oldest = Version.parse(folderName.replace('+', ''))
+        return version >= oldest
+    }
+
+    if (folderName.contains('-')) {
+        def (oldest, newest) = folderName.split('-').collect { Version.parse(it) }
+        return version >= oldest && version <= newest
+    }
+
+    return version == Version.parse(folderName)
+}
+
+def baseFolder = rootProject.file('src/main')
+
+def versionFolders = rootProject.file('src').listFiles()
+        .findAll { it.name.matches(/\d.*/) } // skips "main", "generated" and "test"
+        .findAll { includesVersion(it.name, minecraft_version) }
+
+// Datagen output is a build artifact (gitignored via src/generated/**); merged into the jar's resources.
+def generatedResources = rootProject.file("src/generated/${minecraft_version}")
+
+sourceSets.main {
+    java.srcDirs = [baseFolder, *versionFolders].collect { "$it/java" }
+    resources.srcDirs = [baseFolder, *versionFolders].collect { "$it/resources" } + generatedResources
+}
+
+sourceSets.test {
+    java.srcDirs = [rootProject.file('src/test/java')]
+    resources.srcDirs = [rootProject.file('src/test/resources')]
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+group = mod_group_id
+if (mod_version.contains("Dev"))
+    version = mod_version + (new Date().format(build_with_millis == "true" ? 'yyyyMMdd-HHmmss' : 'yyyyMMdd'))
+else
+    version = mod_version
+
+base {
+    libsDirectory = rootProject.layout.buildDirectory.dir('libs')
+    archivesName = build_extrapath + "-" + minecraft_version
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+idea {
+    module {
+        downloadJavadoc = true
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    addModdingDependenciesTo sourceSets.test
+
+    accessTransformers.from rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.disableGlValidation', 'true'
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            clientData()
+            systemProperty("jsg.is_datagen", "true")
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', generatedResources.absolutePath
+        }
+        gameTestServer {
+            client()
+            type = "gameTestServer"
+            gameDirectory = rootProject.file("run-tests/${minecraft_version}")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        [client, server, data].each { it.gameDirectory = rootProject.file(run_dir) }
+        configureEach {
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.test
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+    maven {
+        name = "Jared's maven"
+        url = "https://maven.blamejared.com/"
+    }
+    maven {
+        url "https://maven.squiddev.cc"
+        content {
+            includeGroup("cc.tweaked")
+        }
+    }
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
+    // OC
+    maven {
+        url "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+    }
+
+    // Metrics
+    maven {
+        name = "faststatsReleases"
+        url = uri("https://repo.faststats.dev/releases")
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly "org.jspecify:jspecify:1.0.0"
+
+    if (building_release == "true") {
+        implementation("com.github.Tau-ri-Dev:Mod-JSGCore-public:${minecraft_version}-${core_version}")
+    } else {
+        implementation("eu.tauridev:jsg-core-${minecraft_version}:${core_version}:") { transitive = false }
+    }
+
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // CC:Tweaked keeps the "-forge" artifact naming for its NeoForge builds on 1.21.1
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cct_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cct_version}"
+    localRuntime "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cct_version}"
+
+    // TODO: not available for 26.1.2+
+    //localRuntime "maven.modrinth:stellarview:${stellarview_version}"
+
+    // Iris (was Oculus on 1.20.1) - shader compatibility API
+    implementation "maven.modrinth:iris:${iris_version}"
+    runtimeOnly "maven.modrinth:sodium:${sodium_version}"
+
+    // OC: Rebooted
+    // TODO: not available for 26.1.2+
+    //implementation "curse.maven:opencomputers-rebooted-1634364:8858759"
+
+    // Metrics
+    implementation "dev.faststats.metrics:neoforge:${faststats_version}+mc${minecraft_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '5000'
+}
+
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            core_version_range     : core_version_range
+    ]
+
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+
+// PUBLISHING
+mavenPublishing {
+    coordinates("eu.tauridev", mod_id.replaceAll("_", "-") + "-" + minecraft_version, version)
+
+    pom {
+        name = mod_name
+        description = mod_description
+        inceptionYear = "2026"
+        url = "https://docs.tauridev.eu/jsg/"
+        licenses {
+            license {
+                name = "All Rights Reserved"
+            }
+        }
+        developers {
+            developer {
+                id = "tau-ri-dev"
+                name = "Tau'ri Dev"
+                url = "https://github.com/Tau-ri-Dev"
+            }
+        }
+        scm {
+            url = "https://github.com/Tau-ri-Dev/Mod-JSG"
+        }
+
+        /*withXml {
+            var root = asNode()
+            // Find the <dependencies> node if it exists
+            var dependenciesNode = root.get("dependencies") as NodeList
+            if (dependenciesNode != null && !dependenciesNode.isEmpty()) {
+                dependenciesNode.forEach {
+                    root.remove(it)
+                }
+            }
+        }*/
+    }
+}
