@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.tabs;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.stargate.network.StargatePos;
 import dev.tauri.jsg.api.stargate.network.address.StargateAddress;
@@ -138,7 +139,7 @@ public class NetworkTab extends AdminControllerTab {
     public void visitChildren(Consumer<AbstractWidget> widgetConsumer) {
         // the map has to be rendered first, because dropdowns of the left side overlap it
         widgetConsumer.accept(networkMap);
-        widgetConsumer.accept(leftSide);
+        leftSide.visitWidgets(widgetConsumer);
     }
 
     public void updateSearch(String query) {
@@ -269,9 +270,22 @@ public class NetworkTab extends AdminControllerTab {
             return super.isMouseInside(pMouseX, pMouseY) || entries.values().stream().anyMatch(p -> p.second().isHovered());
         }
 
+        /**
+         * The opened dropdown covers the scrollbar, so it has to be asked first
+         */
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            for (var entry : sortedEntries) {
+                var button = entry.getValue().second();
+                if (button.showScreen() && button.subScreen.isMouseInside(event.x(), event.y()))
+                    return button.mouseClicked(event, doubleClick);
+            }
+            return super.mouseClicked(event, doubleClick);
+        }
+
         @Override
         protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-            return buttonInfo.button() == 0 || buttonInfo.button() == 1 || buttonInfo.button() == 2;
+            return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_MIDDLE;
         }
 
         @Override

@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.element;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisMode;
@@ -124,19 +125,13 @@ public class TabIris extends Tab {
         }
     }
 
-    /*
-     * left = 0
-     * right = 1
-     * middle = 2
-     * */
-
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         inputField.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false);
         if (GuiHelper.isPointInRegion(buttonChangeMode.getX(), buttonChangeMode.getY(),
                 buttonChangeMode.getWidth(), buttonChangeMode.getHeight(), mouseX, mouseY)) {
             switch (mouseButton) {
-                case 0:
+                case InputConstants.MOUSE_BUTTON_LEFT:
                     buttonChangeMode.nextState();
                     if (!(Integrations.CCT.isLoaded() || Integrations.OCCE.isLoaded()) && buttonChangeMode.getCurrentState() == 3) {
                         buttonChangeMode.nextState();
@@ -145,7 +140,7 @@ public class TabIris extends Tab {
                         buttonChangeMode.nextState();
                     }
                     break;
-                case 1:
+                case InputConstants.MOUSE_BUTTON_RIGHT:
                     buttonChangeMode.previousState();
                     if (!isUniverse && buttonChangeMode.getCurrentState() == 4) {
                         buttonChangeMode.previousState();
@@ -154,7 +149,7 @@ public class TabIris extends Tab {
                         buttonChangeMode.previousState();
                     }
                     break;
-                case 2:
+                case InputConstants.MOUSE_BUTTON_MIDDLE:
                     buttonChangeMode.setCurrentState(0);
                     break;
 

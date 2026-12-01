@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.gui.mainmenu;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.screen.widget.base.JSGButtonClassic;
@@ -130,7 +131,7 @@ public class MainMenuNotifications {
 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (currentDisplayed == null) return false;
-        if (event.button() != 0) return false;
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (JSGButtonClassic guiButton : currentDisplayed.buttons) {
             if (guiButton.mouseClicked(event, doubleClick)) {
                 guiButton.playDownSound(mc.getSoundManager());

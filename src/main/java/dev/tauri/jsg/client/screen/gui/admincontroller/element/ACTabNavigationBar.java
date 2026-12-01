@@ -1,6 +1,7 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsgcore.common.util.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
@@ -226,10 +227,10 @@ public class ACTabNavigationBar extends AbstractContainerEventHandler implements
      * @return the index of the next tab, or -1 if no valid tab index is found.
      */
     private int getNextTabIndex(int pKeycode) {
-        if (pKeycode >= 49 && pKeycode <= 57) {
-            return pKeycode - 49;
+        if (pKeycode >= InputConstants.KEY_1 && pKeycode <= InputConstants.KEY_9) {
+            return pKeycode - InputConstants.KEY_1;
         } else {
-            if (pKeycode == 258) {
+            if (pKeycode == InputConstants.KEY_TAB) {
                 int i = this.currentTabIndex();
                 if (i != -1) {
                     int j = Minecraft.getInstance().hasShiftDown() ? i - 1 : i + 1;

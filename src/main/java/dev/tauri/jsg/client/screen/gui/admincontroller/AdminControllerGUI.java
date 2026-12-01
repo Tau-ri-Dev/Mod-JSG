@@ -171,7 +171,7 @@ public class AdminControllerGUI extends Screen {
         } else if (super.keyPressed(event)) {
             return true;
         }
-        return event.key() == 257 || event.key() == 335;
+        return event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER;
     }
 
     public void handleResponsePacket(ACResponsePacketToClient packet) {

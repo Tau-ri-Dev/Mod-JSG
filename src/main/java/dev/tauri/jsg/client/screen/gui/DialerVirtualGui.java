@@ -1,5 +1,6 @@
 package dev.tauri.jsg.client.screen.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.common.packet.JSGPacketHandler;
 import dev.tauri.jsg.common.packet.packets.linkable.UniverseDialerKeyPressedToServer;
 import net.minecraft.client.Minecraft;
@@ -29,11 +30,11 @@ public class DialerVirtualGui extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 256 && this.shouldCloseOnEsc()) {
+        if (event.key() == InputConstants.KEY_ESCAPE && this.shouldCloseOnEsc()) {
             this.onClose();
             return true;
         }
-        if (event.key() == 259) { // backspace
+        if (event.key() == InputConstants.KEY_BACKSPACE) {
            JSGPacketHandler.sendToServer(new UniverseDialerKeyPressedToServer(' ', true, Minecraft.getInstance().hasShiftDown(), Minecraft.getInstance().hasAltDown(), Minecraft.getInstance().hasControlDown()));
             return true;
         }
