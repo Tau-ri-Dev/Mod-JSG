@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout sourcecode
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the changelog needs the whole history and tags
 
       - name: Setup Java (JDK)
         uses: actions/setup-java@v5
@@ -26,40 +28,57 @@ jobs:
       - name: Setup permissions for Gradle wrapper
         run: chmod +x gradlew
 
-      - name: Remove minecraft version from the mod version
-        id: version
-        run: |
-          CLEAN_VERSION="${GITHUB_REF_NAME#26.1.2-}"
-          echo "clean_version=$CLEAN_VERSION" >> $GITHUB_OUTPUT
-
+      # The tag is the version of the mod without any Minecraft version (for example 26.2.0-Beta)
       - name: Run datagen
-        run: xvfb-run -a ./gradlew :runData -Pbuilding_release=true -Pmod_version=${{ steps.version.outputs.clean_version }}
+        run: xvfb-run -a ./gradlew runData -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
 
       #- name: Build server-jar
-      #  run: ./gradlew server:jar -Pbuilding_release=true -Pmod_version=${{ steps.version.outputs.clean_version }}
+      #  run: ./gradlew server:jar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
 
       - name: Build project & gen JavaDoc
-        run: ./gradlew :build :plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ steps.version.outputs.clean_version }}
-
-      - name: Package HTML JavDoc to zip
-        run: |
-          cd build/docs/javadoc
-          zip -r ../../.jsg_builds/jsg-${{ github.ref_name }}-javadoc-html.zip .
+        run: ./gradlew build plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
 
       - name: Verify generated files
         run: ls -la build/.jsg_builds/
 
-      - name: Create Release in target repository
-        uses: softprops/action-gh-release@v2
-        with:
-          # Target repository
-          repository: Tau-ri-Dev/Mod-JSG
-          tag_name: ${{ github.ref_name }}
-          name: jsg-${{ github.ref_name }}
-          generate_release_notes: true
-          files: |
-            build/.jsg_builds/jsg-${{ github.ref_name }}.jar
-            build/.jsg_builds/jsg-${{ github.ref_name }}-javadoc.jar
-            build/.jsg_builds/jsg-*-javadoc-html.zip
-            server/build/.jsg_builds/jsg-server-${{ github.ref_name }}.jar
-          #token: ${{ secrets.RELEASE_TOKEN }}
+      # Commits of this repository since the previous tag
+      - name: Generate changelog
+        run: |
+          # only the main line of history, so tags of other merged branches are not used
+          previous=$(git describe --tags --abbrev=0 --first-parent "$GITHUB_SHA^" 2> /dev/null || true)
+          echo "Changes since: ${previous:-the first commit}"
+
+          # names after @ are in a code block, because GitHub would notify users with those names
+          commits=$(git log --no-merges --format='- %s' "${previous:+$previous..}$GITHUB_SHA" | sed -E 's/@([A-Za-z0-9_-]+)/`@\1`/g')
+          printf '## Changes\n%s\n' "${commits:-- No changes}" | tee build/changelog.md
+
+      # Every Minecraft version has its own release with the tag <minecraft version>-<mod version>,
+      # because JitPack can find only one jar by the tag
+      - name: Create releases in target repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Tau-ri-Dev/Mod-JSG
+          MOD_VERSION: ${{ github.ref_name }}
+        run: |
+          set -e
+
+          # check everything before the first release is created
+          for dir in versions/*/; do
+            name="jsg-$(basename "$dir")-$MOD_VERSION"
+            (cd "$dir/build/docs/javadoc" && zip -qr "$GITHUB_WORKSPACE/build/.jsg_builds/$name-javadoc-html.zip" .)
+            ls "build/.jsg_builds/$name.jar" "build/.jsg_builds/$name-javadoc.jar"
+          done
+
+          for mc in $(ls -d versions/*/ | xargs -n 1 basename | sort -V); do
+            tag="$mc-$MOD_VERSION"
+            file="build/.jsg_builds/jsg-$tag"
+            files=("$file.jar" "$file-javadoc.jar" "$file-javadoc-html.zip")
+            if gh release view "$tag" > /dev/null 2>&1; then
+              # the workflow was started again
+              gh release upload "$tag" "${files[@]}" --clobber
+              gh release edit "$tag" --notes-file build/changelog.md
+            else
+              # the release is published after all files are uploaded, so JitPack can't see it without them
+              gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "jsg-$tag" --notes-file build/changelog.md
+            fi
+          done
