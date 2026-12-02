@@ -40,6 +40,7 @@ public class JSGSoundEvents {
     public static final SoundEvent DHD_PEGASUS_PRESS_BRB = new SoundEvent(JSGMapping.rl(JSGApi.MOD_ID, "block.dhd.pegasus.press.brb"), 1).register(JSGApi.REGISTRY_HELPER.sound());
     public static final SoundEvent GATE_PEGASUS_CHEVRON_OPEN = new SoundEvent(JSGMapping.rl(JSGApi.MOD_ID, "block.stargate.pegasus.chevron.open"), 1).register(JSGApi.REGISTRY_HELPER.sound());
     public static final SoundEvent GATE_PEGASUS_OPEN = new SoundEvent(JSGMapping.rl(JSGApi.MOD_ID, "block.stargate.pegasus.open"), 1).register(JSGApi.REGISTRY_HELPER.sound());
+    public static final SoundEvent GATE_PEGASUS_CLOSE = new SoundEvent(JSGMapping.rl(JSGApi.MOD_ID, "block.stargate.pegasus.close"), 1).register(JSGApi.REGISTRY_HELPER.sound());
     public static final SoundEvent GATE_PEGASUS_INCOMING = new SoundEvent(JSGMapping.rl(JSGApi.MOD_ID, "block.stargate.pegasus.chevron.incoming"), 1).register(JSGApi.REGISTRY_HELPER.sound());
     public static final SoundEvent GATE_PEGASUS_DIAL_FAILED = new SoundEvent(JSGMapping.rl(JSGApi.MOD_ID, "block.stargate.pegasus.fail"), 1).register(JSGApi.REGISTRY_HELPER.sound());
     // ----------------------------------------------------------

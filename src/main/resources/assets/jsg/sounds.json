@@ -317,6 +317,13 @@
       "jsg:gate/chevron/gate_pegasus_chevron_open_3"
     ]
   },
+  "block.stargate.pegasus.close": {
+    "category": "ambient",
+    "subtitle": "jsg.subtitle.block.stargate.pegasus.close",
+    "sounds": [
+      "jsg:gate/pegasus/gate_pegasus_close"
+    ]
+  },
   "block.stargate.orlin.dial": {
     "category": "ambient",
     "subtitle": "jsg.subtitle.block.stargate.orlin.dial",
