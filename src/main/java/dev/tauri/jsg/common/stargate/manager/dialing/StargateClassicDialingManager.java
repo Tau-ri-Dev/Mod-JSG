@@ -54,11 +54,24 @@ public abstract class StargateClassicDialingManager<SG extends StargateClassicBa
     }
 
     public StargateChevronEngageResult canAddSymbolToBuffer(SymbolInterface symbol, boolean ignoreMaxChevrons) {
-        if (isFinalActive && !symbol.brb()) return StargateChevronEngageResult.ADDRESS_FULL;
+        if (!getStargateState().dialing() && !getStargateState().idle()) return StargateChevronEngageResult.BUSY;
+        if ((isFinalActive && !symbol.brb()) || addressBuffer.first().contains(stargate.getSymbolType().getBRB()))
+            return StargateChevronEngageResult.ADDRESS_FULL;
         if (addressBuffer.first().contains(symbol))
             return StargateChevronEngageResult.ALREADY_ENGAGED;
-        if (symbol.brb()) return StargateChevronEngageResult.OK;
-        if ((dialedAddress.size() + addressBuffer.first().size() - (addressBuffer.first().contains(stargate.getSymbolType().getBRB()) || symbol.brb() ? 1 : 0)) >= (ignoreMaxChevrons ? 9 : stargate.getMaxChevrons())) {
+        if (symbol.brb())
+            return StargateChevronEngageResult.OK;
+
+        // get the symbols count in buffer + already dialed
+        var symbolsEngagedOrDialing = dialedAddress.size() + addressBuffer.first().size();
+        // if gate is dialing, then it probably has one extra symbol spinning that is not in buffer and not yet dialed
+        if (getStargateState().dialing())
+            symbolsEngagedOrDialing++;
+        // buffer can hold BRB to perform future activation, so if it contains BRB remove 1 from the count
+        if (addressBuffer.first().contains(stargate.getSymbolType().getBRB()))
+            symbolsEngagedOrDialing--;
+
+        if (symbolsEngagedOrDialing >= (ignoreMaxChevrons ? 9 : stargate.getMaxChevrons())) {
             return StargateChevronEngageResult.ADDRESS_FULL;
         }
         return StargateChevronEngageResult.OK;
