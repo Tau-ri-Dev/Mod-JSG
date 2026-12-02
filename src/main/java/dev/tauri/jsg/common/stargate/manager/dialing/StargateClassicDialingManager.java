@@ -54,6 +54,7 @@ public abstract class StargateClassicDialingManager<SG extends StargateClassicBa
     }
 
     public StargateChevronEngageResult canAddSymbolToBuffer(SymbolInterface symbol, boolean ignoreMaxChevrons) {
+        if (!getStargateState().dialing() && !getStargateState().idle()) return StargateChevronEngageResult.BUSY;
         if (isFinalActive && !symbol.brb()) return StargateChevronEngageResult.ADDRESS_FULL;
         if (addressBuffer.first().contains(symbol))
             return StargateChevronEngageResult.ALREADY_ENGAGED;
