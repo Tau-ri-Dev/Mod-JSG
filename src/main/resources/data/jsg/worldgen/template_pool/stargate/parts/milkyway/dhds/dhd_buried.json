@@ -3,12 +3,6 @@
   "fallback": "minecraft:empty",
   "elements": [
     {
-      "weight": 2,
-      "element": {
-        "element_type": "minecraft:empty_pool_element"
-      }
-    },
-    {
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -87,6 +81,12 @@
         "projection": "rigid",
         "location": "jsg:stargate/common/dhds/milkyway/working/no_glyph_9",
         "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:empty_pool_element"
       }
     }
   ]
