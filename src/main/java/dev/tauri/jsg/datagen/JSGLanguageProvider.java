@@ -322,10 +322,15 @@ public class JSGLanguageProvider extends CoreLanguageProvider {
         // CONFIG
         add(JSG.MOD_ID + ".configuration.title", "Just Stargate Mod Configuration");
         add(JSG.MOD_ID + ".configuration.section.general", "General");
+        add(JSG.MOD_ID + ".configuration.section.general.title", "General");
         add(JSG.MOD_ID + ".configuration.section.debug", "Debug");
+        add(JSG.MOD_ID + ".configuration.section.debug.title", "Debug");
         add(JSG.MOD_ID + ".configuration.section.dialhomedevice", "DHD");
+        add(JSG.MOD_ID + ".configuration.section.dialhomedevice.title", "DHD");
         add(JSG.MOD_ID + ".configuration.section.stargate", "Stargates");
+        add(JSG.MOD_ID + ".configuration.section.stargate.title", "Stargates");
         add(JSG.MOD_ID + ".configuration.section.zpm", "ZPM");
+        add(JSG.MOD_ID + ".configuration.section.zpm.title", "ZPM");
 
         add("gui." + JSG.MOD_ID + ".config_child.general", "General");
         add("gui." + JSG.MOD_ID + ".config_child.debug", "Debug");
@@ -350,11 +355,13 @@ public class JSGLanguageProvider extends CoreLanguageProvider {
         add("gui.stargate.iris.closed", "Closed");
         add("gui.stargate.iris.auto", "Automatic");
         add("gui.stargate.iris.oc", "CC / OC");
+        add("gui.stargate.iris.dialer", "Universe Dialer");
         add("gui.stargate.iris.opened_help", "Iris is permanently open");
         add("gui.stargate.iris.closed_help", "Iris is permanently closed");
         add("gui.stargate.iris.auto_help", "Iris automatically closes on incoming wormhole,");
         add("gui.stargate.iris.auto1_help", "it can be opened with GDO by sending code set in field");
         add("gui.stargate.iris.oc_help", "Iris can be controlled by CC or OC computers");
+        add("gui.stargate.iris.dialer_help", "Iris can be controlled by Universe Dialer");
 
         add("gui.stargate.info", "Stargate information");
         add("gui.stargate.state_closed", "Stargate closed!");
