@@ -1,0 +1,53 @@
+name: Missing Translation String report
+description: "A translation string is missing and showing as the raw translation key (such as jsg.configuration.general.title)"
+labels: ["missing translation"]
+body:
+  - type: textarea
+    attributes:
+      label: What translation keys are shown
+      description: >
+        Please describe the issue in as much detail as posible.
+        Explain what happened.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Where are the raw translation keys shown
+      description: >
+        please describe where you saw the raw translation key(s) such as in teh stargate gui
+    validations:
+      required: true
+
+  - type: dropdown
+    attributes:
+      label: Minecraft Version
+      options:
+        - 1.20.1
+        - 1.21.1
+        - 26.1.2
+        - 26.2
+        - 26.3
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: JSG Version
+      description: >
+        Please provide the version of JSG you are using as the full name of the mod jar file located in your \"`mods`\" folder
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: JSGCore Version
+      description: >
+        Please provide the version of JSGCore you are using as the full name of the mod jar file located in your \"`mods`\" folder
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: "Thank you for taking the time to report this missing translation string to help improve JSG"
+
