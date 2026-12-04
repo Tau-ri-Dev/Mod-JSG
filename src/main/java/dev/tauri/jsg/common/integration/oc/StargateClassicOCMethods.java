@@ -15,6 +15,7 @@ import dev.tauri.jsg.api.stargate.network.address.StargateAddressDynamic;
 import dev.tauri.jsg.api.stargate.result.StargateOpenResult;
 import dev.tauri.jsg.api.stargate.type.StargateType;
 import dev.tauri.jsg.common.blockentity.stargate.StargateClassicBaseBE;
+import dev.tauri.jsg.common.stargate.animation.spinning.PegasusSpinHelper;
 import dev.tauri.jsgcore.common.integration.ComputerDeviceProvider;
 import dev.tauri.jsgcore.common.integration.cctweaked.CCTweakedHelper;
 import dev.tauri.jsgcore.common.symbol.SymbolInterface;
@@ -251,7 +252,10 @@ public class StargateClassicOCMethods extends StargateAbstractOCMethods<Stargate
             return new Object[]{false, "stargate_locked", "Some chevrons are opened, so you cannot spin gate!"};
         }
         var direction = (args.optBoolean(0, false) ? EnumSpinDirection.COUNTER_CLOCKWISE : EnumSpinDirection.CLOCKWISE);
-        var result = deviceTile.getDialingManager().getSpinHelper().rotateFreely(direction);
+        var spinHelper = deviceTile.getDialingManager().getSpinHelper();
+        if (spinHelper instanceof PegasusSpinHelper pegasusSpinHelper)
+            return new Object[]{true, "stargate_cannot_spin", "Ring of this stargate can not spin freely!"};
+        var result = spinHelper.rotateFreely(direction);
         if (!result)
             return new Object[]{false, "stargate_ring_already_spinning", "Stargate ring is already spinning!"};
         return new Object[]{true, "stargate_ring_spin", "Ring is now spinning..."};

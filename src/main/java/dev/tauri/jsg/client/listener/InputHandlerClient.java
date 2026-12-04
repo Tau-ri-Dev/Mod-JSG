@@ -110,13 +110,14 @@ public class InputHandlerClient {
                 JSGPacketHandler.sendToServer(new UniverseDialerActionPacketToServer(action, hand, next));
             }
         } else if (checkForItem(JSGItems.GDO.get()) && Minecraft.getInstance().screen instanceof GDOVirtualGui) {
+            // TODO: Move to client.screen.gui.GDOVirtualGui
             var hand = getHand(JSGItems.GDO.get());
             var key = InputConstants.getKey(event.getKey(), event.getScanCode());
             var numeric = key.getNumericKeyValue();
             if (numeric.isPresent()) {
                 var number = numeric.getAsInt();
                 JSGPacketHandler.sendToServer(new GDOCodeKeyPressedToServer(hand, number));
-            } else if (key.getValue() == KEY_RETURN) {
+            } else if (key.getValue() == KEY_RETURN || key.getValue() == KEY_NUMPADENTER) {
                 Minecraft.getInstance().setScreen(null);
                 JSGPacketHandler.sendToServer(new GDOCodeKeyPressedToServer(hand, -1));
             } else if (key.getValue() == KEY_BACKSPACE) {
