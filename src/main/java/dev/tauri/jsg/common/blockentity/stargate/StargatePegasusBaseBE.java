@@ -87,7 +87,7 @@ public class StargatePegasusBaseBE extends StargateClassicBaseBE<StargatePegasus
         return switch (soundEnum) {
             case OPEN -> JSGSoundEvents.GATE_PEGASUS_OPEN;
             case OPEN_NOX -> JSGSoundEvents.GATE_NOX_OPEN;
-            case CLOSE -> JSGSoundEvents.GATE_MILKYWAY_CLOSE;
+            case CLOSE -> JSGSoundEvents.GATE_PEGASUS_CLOSE;
             case DIAL_FAILED -> JSGSoundEvents.GATE_PEGASUS_DIAL_FAILED;
             case INCOMING -> JSGSoundEvents.GATE_PEGASUS_INCOMING;
             case RING_STOP, CHEVRON_OPEN, CHEVRON_SHUT -> JSGSoundEvents.GATE_PEGASUS_CHEVRON_OPEN;
