@@ -229,7 +229,7 @@ public class PrinterBE extends BlockEntity implements ITickable, ComputerDeviceP
             nbt.put("customText", customText);
             printCustomText = null;
             if (titleOverride != null) {
-                PageNotebookItemFilled.setName(nbt, titleOverride);
+                PageNotebookItemFilled.setName(outputPage, Component.literal(titleOverride));
                 titleOverride = null;
             }
         }

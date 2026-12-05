@@ -12,13 +12,13 @@ import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolMilkyWayEnu
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolPegasusEnum;
 import dev.tauri.jsg.api.stargate.network.address.symbol.types.SymbolUniverseEnum;
 import dev.tauri.jsg.api.stargate.type.StargateTypes;
-import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.ChevronTextureList;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateMilkyWayRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargatePegasusRenderer;
 import dev.tauri.jsg.common.loader.ElementEnum;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
+import dev.tauri.jsgcore.client.renderer.GuiModelRenderer;
 import dev.tauri.jsgcore.client.renderer.IBufferSource;
 import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.renderer.shader.RenderTypes;

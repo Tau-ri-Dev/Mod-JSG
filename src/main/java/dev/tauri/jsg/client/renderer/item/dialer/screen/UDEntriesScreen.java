@@ -7,9 +7,9 @@ import dev.tauri.jsg.client.renderer.item.dialer.IUniverseDialerScreen;
 import dev.tauri.jsg.client.renderer.item.dialer.UDModesRenderUtils;
 import dev.tauri.jsg.client.screen.gui.DialerVirtualGui;
 import dev.tauri.jsg.common.item.linkable.dialer.modes.UDNearbyMode;
-import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.renderer.IBufferSource;
 import dev.tauri.jsgcore.common.helper.JSGMinecraftHelper;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +38,7 @@ public class UDEntriesScreen implements IUniverseDialerScreen {
             var toDialAddress = IUniverseDialerScreen.addrFromBytes(compound, UDNearbyMode.C_TO_DIAL);
             var name = (entryCompound.contains(UDNearbyMode.C_E_NAME) && !entryCompound.getStringOr(UDNearbyMode.C_E_NAME, "").isEmpty()) ? entryCompound.getStringOr(UDNearbyMode.C_E_NAME, "") : null;
 
-            if (JSGClientMapping.getScreen() instanceof DialerVirtualGui && active) {
+            if (ClientMapping.getScreen() instanceof DialerVirtualGui && active) {
                 if (name == null) name = "";
                 if (((int) (JSGMinecraftHelper.getPlayerTickClientSide() / 10)) % 2 == 0) {
                     name += "_";

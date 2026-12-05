@@ -7,7 +7,6 @@ import dev.tauri.jsg.datagen.loot.JSGBlockLootTables;
 import dev.tauri.jsg.datagen.loot.JSGChestLootTableProvider;
 import dev.tauri.jsg.datagen.loot.JSGEntityLootTableProvider;
 import dev.tauri.jsg.datagen.tag.*;
-import dev.tauri.jsg.mapping.JSGDatagenMapping;
 import dev.tauri.jsgcore.mapping.datagen.DatagenMapping;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,7 +44,7 @@ public class JSGDataGenerators {
         event.addProvider(new JSGRIGWavesProvider(output));
         event.addProvider(new JSGReservedAddressesProvider(output));
 
-        var trades = JSGDatagenMapping.addEntries(event, "Villager trades", JSG.MOD_ID, JSGVillagerTradeProvider.createBuilder());
+        var trades = DatagenMapping.addEntries(event, "Villager trades", JSG.MOD_ID, JSGVillagerTradeProvider.createBuilder());
         event.addProvider(new JSGVillagerTradeTagGenerator(output, trades));
         event.addProvider(new JSGLanguageProvider(output, "en_us"));
     }

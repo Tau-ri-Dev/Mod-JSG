@@ -41,7 +41,7 @@ A class can't be in the base and in a version folder at the same time. Small dif
 
 ### Adding a new version
 1. Copy `versions/<newest>` to `versions/<new>` and change versions in its `gradle.properties`
-2. Run `gradlew :<new>:compileJava`. For every class that doesn't compile, rename the range it is in (for example move it from `src/26.3+` to `src/26.3`) and create the new variant in `src/<new>+`
+2. Run `gradlew :<new>:compileJava`. For every class that doesn't compile, rename the range it is in (for example move it from `src/26.3` to `src/26.3`) and create the new variant in `src/<new>+`
 
 The version of JSG Core is `core_version` in `gradle.properties`, every module uses the Core for its own Minecraft version. Development builds take it from the local Maven repository, builds with `-Pbuilding_release=true` from JitPack
 ***

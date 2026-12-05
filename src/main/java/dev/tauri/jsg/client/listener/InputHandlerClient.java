@@ -1,7 +1,5 @@
 package dev.tauri.jsg.client.listener;
 
-import dev.tauri.jsg.mapping.JSGClientMapping;
-import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.client.screen.gui.DialerVirtualGui;
@@ -12,6 +10,7 @@ import dev.tauri.jsg.common.packet.packets.linkable.GDOCodeKeyPressedToServer;
 import dev.tauri.jsg.common.packet.packets.linkable.UniverseDialerActionPacketToServer;
 import dev.tauri.jsg.common.packet.packets.linkable.UniverseDialerKeyPressedToServer;
 import dev.tauri.jsg.common.registry.JSGItems;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -89,7 +88,7 @@ public class InputHandlerClient {
             var hand = getHand(JSGItems.UNIVERSE_DIALER.get());
             UniverseDialerClientActionEnum action = null;
             boolean next = false;
-            if (JSGClientMapping.getScreen() instanceof DialerVirtualGui) {
+            if (ClientMapping.getScreen() instanceof DialerVirtualGui) {
                 return;
             }
 
@@ -114,7 +113,7 @@ public class InputHandlerClient {
             if (action != null) {
                 JSGPacketHandler.sendToServer(new UniverseDialerActionPacketToServer(action, hand, next));
             }
-        } else if (checkForItem(JSGItems.GDO.get()) && JSGClientMapping.getScreen() instanceof GDOVirtualGui) {
+        } else if (checkForItem(JSGItems.GDO.get()) && ClientMapping.getScreen() instanceof GDOVirtualGui) {
             // TODO: Move to client.screen.gui.GDOVirtualGui
             var hand = getHand(JSGItems.GDO.get());
             var key = InputConstants.getKey(event.getKeyEvent());

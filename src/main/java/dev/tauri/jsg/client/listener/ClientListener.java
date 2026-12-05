@@ -8,7 +8,7 @@ import dev.tauri.jsg.client.screen.gui.GDOVirtualGui;
 import dev.tauri.jsg.client.screen.gui.mainmenu.GuiCustomMainMenu;
 import dev.tauri.jsg.client.screen.gui.sggenerator.LevelGenerationScreen;
 import dev.tauri.jsg.common.registry.JSGItems;
-import dev.tauri.jsg.mapping.JSGClientMapping;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -84,9 +84,9 @@ public class ClientListener {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        if (JSGClientMapping.getScreen() instanceof DialerVirtualGui && player.getInventory().contains(stack -> stack.is(JSGItems.UNIVERSE_DIALER.get())))
+        if (ClientMapping.getScreen() instanceof DialerVirtualGui && player.getInventory().contains(stack -> stack.is(JSGItems.UNIVERSE_DIALER.get())))
             player.sendOverlayMessage(Component.translatable("item.jsg.universe_dialer.in_menu.alert"));
-        if (JSGClientMapping.getScreen() instanceof GDOVirtualGui && player.getInventory().contains(stack -> stack.is(JSGItems.GDO.get())))
+        if (ClientMapping.getScreen() instanceof GDOVirtualGui && player.getInventory().contains(stack -> stack.is(JSGItems.GDO.get())))
             player.sendOverlayMessage(Component.translatable("item.jsg.gdo.in_menu.alert"));
     }
 }

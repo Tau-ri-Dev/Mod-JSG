@@ -2,7 +2,6 @@ package dev.tauri.jsg.client.listener;
 
 import dev.tauri.jsg.JSG;
 import dev.tauri.jsg.client.item.tooltip.ClientStargateInventoryTooltip;
-import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.StargateWormholeEffect;
 import dev.tauri.jsg.client.renderer.item.AdminControllerBEWLR;
 import dev.tauri.jsg.client.renderer.item.GarageDoorOpenerBEWLR;
@@ -18,6 +17,7 @@ import dev.tauri.jsg.common.registry.JSGDimensionEffects;
 import dev.tauri.jsg.common.registry.JSGItems;
 import dev.tauri.jsgcore.client.model.JSGBakedModelWrapper;
 import dev.tauri.jsgcore.client.renderer.AbstractItemBEWLR;
+import dev.tauri.jsgcore.client.renderer.GuiModelRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;

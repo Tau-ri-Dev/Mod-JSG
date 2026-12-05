@@ -8,7 +8,6 @@ import dev.tauri.jsg.api.config.JSGConfig;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisState;
 import dev.tauri.jsg.api.stargate.iris.EnumIrisType;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
-import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.model.IModelLoader;
 import dev.tauri.jsgcore.client.renderer.*;
 import dev.tauri.jsgcore.client.texture.ITextureLoader;
@@ -21,6 +20,7 @@ import dev.tauri.jsgcore.common.util.RotationUtil;
 import dev.tauri.jsgcore.common.util.math.MathHelper;
 import dev.tauri.jsgcore.common.util.vectors.Vector3f;
 import dev.tauri.jsgcore.mapping.JSGMapping;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -54,6 +54,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
     public net.minecraft.world.phys.AABB getRenderBoundingBox(StargateAbstractBaseBE<?, ?> blockEntity) {
         return blockEntity.getRenderBoundingBox();
     }
+
     public StargateAbstractRenderer(BlockEntityRendererProvider.Context ignored) {
     }
 
@@ -106,7 +107,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
         double skySum = 0;
         for (Map.Entry<BlockPos, BlockState> block : tileEntity.getMergeHelper().getBlocks().entrySet()) {
             for (var side : Direction.values()) {
-                int light = JSGClientMapping.getLightCoords(level, block.getKey().offset(side.getUnitVec3i()));
+                int light = ClientMapping.getLightCoords(level, block.getKey().offset(side.getUnitVec3i()));
                 var blockLight = LightCoordsUtil.block(light);
                 var skyLight = LightCoordsUtil.sky(light);
                 var coef = (blockLight + skyLight + 1) / 32f;
@@ -129,7 +130,7 @@ public abstract class StargateAbstractRenderer<S extends StargateAbstractRendere
             if (!(tile instanceof CamouflageBE camoBE)) continue;
             var camoState = camoBE.getCamoBlock();
             if (camoState.isAir()) continue;
-            int light = JSGClientMapping.getLightCoords(level, block.getKey());
+            int light = ClientMapping.getLightCoords(level, block.getKey());
             BlockRenderer.renderBlockShaded(tileEntity.getLevel(), block.getKey(), camoState, block.getKey().subtract(tileEntity.getBlockPos()), this.stack, this.source, light, combinedOverlay);
         }
         this.stack.popPose();

@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.tauri.jsg.api.config.JSGConfig;
-import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.renderer.EmissiveRenderer;
 import dev.tauri.jsgcore.client.renderer.IBufferSource;
 import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.renderer.SubmitBufferSource;
+import dev.tauri.jsgcore.mapping.client.ClientMapping;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -51,7 +51,7 @@ public class StargateRendererStatic {
      * Same as {@link RenderTypes#entityTranslucent}, but with culling - both sides of the event horizon are rendered separately
      */
     private static final Function<Identifier, RenderType> BACKGROUND = Util.memoize(texture -> RenderType.create("jsg_event_horizon",
-            JSGClientMapping.translucentCull().withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+            ClientMapping.translucentCull().withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
 
     static InnerCircle innerCircle;
     static List<QuadStrip> quadStrips = new ArrayList<>();

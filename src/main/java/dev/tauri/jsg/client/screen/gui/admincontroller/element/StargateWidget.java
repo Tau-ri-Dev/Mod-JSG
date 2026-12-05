@@ -1,10 +1,10 @@
 package dev.tauri.jsg.client.screen.gui.admincontroller.element;
 
 import com.mojang.math.Axis;
-import dev.tauri.jsg.client.renderer.GuiModelRenderer;
 import dev.tauri.jsg.client.renderer.blockentity.stargate.StargateAbstractRenderer;
 import dev.tauri.jsg.common.blockentity.stargate.StargateAbstractBaseBE;
 import dev.tauri.jsgcore.client.model.AbstractOBJModel;
+import dev.tauri.jsgcore.client.renderer.GuiModelRenderer;
 import dev.tauri.jsgcore.client.renderer.PoseUtil;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.mapping.client.ClientMapping;

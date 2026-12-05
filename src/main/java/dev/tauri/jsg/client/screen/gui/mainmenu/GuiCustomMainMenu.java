@@ -10,7 +10,6 @@ import dev.tauri.jsg.client.screen.gui.mainmenu.background.GuiStargateBackground
 import dev.tauri.jsg.common.config.data.ProgressJSON;
 import dev.tauri.jsg.common.registry.JSGPositionedSounds;
 import dev.tauri.jsg.common.util.WebsiteUtils;
-import dev.tauri.jsg.mapping.JSGClientMapping;
 import dev.tauri.jsgcore.client.screen.util.GuiHelper;
 import dev.tauri.jsgcore.client.screen.widget.IconButton;
 import dev.tauri.jsgcore.client.screen.widget.base.JSGButtonClassic;
@@ -430,7 +429,7 @@ public class GuiCustomMainMenu extends Screen {
                     ClientMapping.setScreen(new JoinMultiplayerScreen(this));
                     break;
                 case 2:
-                    ClientMapping.setScreen(JSGClientMapping.createOptionsScreen(this));
+                    ClientMapping.setScreen(ClientMapping.createOptionsScreen(this));
                     break;
                 case 3:
                     minecraft.stop();
@@ -439,7 +438,7 @@ public class GuiCustomMainMenu extends Screen {
                     WebsiteUtils.openWebsiteToClient(WEBSITE);
                     break;
                 case 5:
-                    ClientMapping.setScreen(JSGClientMapping.createModListScreen(this));
+                    ClientMapping.setScreen(ClientMapping.createModListScreen(this));
                     break;
             }
         }
