@@ -253,7 +253,7 @@ public abstract class DHDAbstractRenderer<S extends DHDAbstractRendererState> im
         stack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
         stack.translate(0, 0, -0.1);
         var scale = 0.2f;
-        stack.scale(-0.025f * scale, -0.025f * scale, 0.025f * scale);
+        stack.scale(0.025f * scale, -0.025f * scale, 0.025f * scale);
         Matrix4f matrix4f = stack.last().pose();
         float backgroundOpacityConfig = Minecraft.getInstance().options.getBackgroundOpacity(0.25f);
         int backgroundOpacity = (int) (backgroundOpacityConfig * 255.0f) << 24;
