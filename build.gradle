@@ -167,7 +167,7 @@ allprojects {
 
         // Create
         maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-        maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
+        //maven { url = "https://maven.ithundxr.dev/mirror" } // - HTTP 503 gg Create, we will use Registrate from tterrag.com  // Registrate
         maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
     }
 
