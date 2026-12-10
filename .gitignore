@@ -126,4 +126,3 @@ run-tests/
 # Generated data
 **/src/generated/**
 **/.jsg_builds/**
-/src/main/resources/META-INF/faststats/**

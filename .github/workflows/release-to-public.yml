@@ -36,7 +36,7 @@ jobs:
       #  run: ./gradlew server:jar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
 
       - name: Build project & gen JavaDoc
-        run: ./gradlew build plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
+        run: ./gradlew build plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }} -Pfaststats_token=${{ secrets.FASTSTATS_TOKEN }}
 
       - name: Verify generated files
         run: ls -la build/.jsg_builds/
