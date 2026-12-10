@@ -169,12 +169,13 @@ tasks.named('processResources', ProcessResources).configure {
             mod_version            : version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
-            core_version_range     : core_version_range
+            core_version_range     : core_version_range,
+            faststats_token        : faststats_token
     ]
 
     inputs.properties replaceProperties
 
-    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta', 'META-INF/faststats/*.token']) {
         expand replaceProperties + [project: project]
     }
 }
