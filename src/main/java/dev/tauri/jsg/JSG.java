@@ -112,6 +112,7 @@ public class JSG implements JSGAddon {
         JSGConfig.register();
 
         Constants.init();
+        JSGCommands.init();
         JSGRegistries.init();
         JSGRegistries.register(eventBus);
         JSGRegistriesInit.init();
@@ -179,11 +180,6 @@ public class JSG implements JSGAddon {
     @SubscribeEvent
     public void serverStarted(ServerStartedEvent event) {
         JSG.logger.info("Server started!");
-    }
-
-    @SubscribeEvent
-    public void onCommandsRegister(RegisterCommandsEvent event) {
-        JSGCommands.registerCommands(event);
     }
 
     @Override
