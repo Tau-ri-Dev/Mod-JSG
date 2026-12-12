@@ -31,7 +31,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -112,6 +111,7 @@ public class JSG implements JSGAddon {
         IEventBus eventBus = ctx.getModEventBus();
 
         Constants.init();
+        JSGCommands.init();
         JSGRegistries.init();
         JSGRegistries.register(eventBus);
         JSGRegistriesInit.init();
@@ -164,11 +164,6 @@ public class JSG implements JSGAddon {
     @SubscribeEvent
     public void serverStarted(ServerStartedEvent event) {
         JSG.logger.info("Server started!");
-    }
-
-    @SubscribeEvent
-    public void onCommandsRegister(RegisterCommandsEvent event) {
-        JSGCommands.registerCommands(event);
     }
 
     @SubscribeEvent
