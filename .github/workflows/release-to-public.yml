@@ -11,6 +11,8 @@ permissions:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    outputs:
+      minecraft-versions: ${{ steps.versions.outputs.list }}
 
     steps:
       - name: Checkout sourcecode
@@ -28,6 +30,11 @@ jobs:
       - name: Setup permissions for Gradle wrapper
         run: chmod +x gradlew
 
+      # The publish job runs once for each of them
+      - name: List Minecraft versions
+        id: versions
+        run: echo "list=$(ls -d versions/*/ | xargs -n 1 basename | sort -V | jq --raw-input . | jq --slurp --compact-output .)" | tee -a "$GITHUB_OUTPUT"
+
       # The tag is the version of the mod without any Minecraft version (for example 26.2.0-Beta)
       - name: Run datagen
         run: xvfb-run -a ./gradlew runData -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
@@ -36,7 +43,10 @@ jobs:
       #  run: ./gradlew server:jar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }}
 
       - name: Build project & gen JavaDoc
-        run: ./gradlew build plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }} -Pfaststats_token=${{ secrets.FASTSTATS_TOKEN }}
+        env:
+          # through a variable, so the token is never pasted into the script itself
+          FASTSTATS_TOKEN: ${{ secrets.FASTSTATS_TOKEN }}
+        run: ./gradlew build plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ github.ref_name }} -Pfaststats_token="$FASTSTATS_TOKEN"
 
       - name: Verify generated files
         run: ls -la build/.jsg_builds/
@@ -82,3 +92,132 @@ jobs:
               gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "jsg-$tag" --notes-file build/changelog.md
             fi
           done
+
+  # Publishes the jars of the releases made above to the mod platforms, one Minecraft version at a time
+  publish-to-mod-platforms:
+    needs: build-and-release
+    # Dev versions are only released on GitHub (contains() ignores letter case, so also -dev and -DEV)
+    if: ${{ !contains(github.ref_name, '-Dev') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # a failed version doesn't stop the others
+      matrix:
+        minecraft: ${{ fromJSON(needs.build-and-release.outputs.minecraft-versions) }}
+    env:
+      MINECRAFT_VERSION: ${{ matrix.minecraft }}
+      TAG: ${{ matrix.minecraft }}-${{ github.ref_name }} # the tag of the release of this Minecraft version
+      JAVA_VERSION: 25
+
+    steps:
+      - name: Download the jars and the changelog from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --repo Tau-ri-Dev/Mod-JSG --dir dist \
+            --pattern "jsg-$TAG.jar" \
+            --pattern "jsg-$TAG-javadoc.jar"
+          gh release view "$TAG" --repo Tau-ri-Dev/Mod-JSG --json body --jq .body > dist/changelog.md
+          ls -la dist
+          cat dist/changelog.md
+
+      - name: Pick the release type from the tag
+        id: type
+        run: |
+          case "${GITHUB_REF_NAME,,}" in
+            *alpha*|*dev*) echo "type=alpha" ;;
+            *beta*) echo "type=beta" ;;
+            *) echo "type=release" ;;
+          esac >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ZIPxM9eR
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          # the first file is the main one, the javadoc jar is added to it
+          files: |
+            dist/jsg-${{ env.TAG }}.jar
+            dist/jsg-${{ env.TAG }}-javadoc.jar
+          name: jsg-${{ env.TAG }}
+          version: ${{ env.TAG }}
+          version-type: ${{ steps.type.outputs.type }}
+          changelog-file: dist/changelog.md
+
+          loaders: neoforge
+          game-versions: ${{ env.MINECRAFT_VERSION }}
+          java: ${{ env.JAVA_VERSION }}
+
+          # replaces the dependencies from mods.toml, where the mod id of Core (jsg_core) is not its Modrinth slug
+          dependencies: |
+            jsg_core(required){modrinth:4SRPclJp}
+
+      # Not with mc-publish: it can't set the Client/Server environment, which CurseForge asks for
+      - name: Publish to CurseForge
+        shell: bash # also stops the step when curl fails inside a pipe
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PROJECT_ID: 537047
+          NAME: jsg-${{ env.TAG }}
+          RELEASE_TYPE: ${{ steps.type.outputs.type }}
+          CHANGELOG: dist/changelog.md
+          MOD_JAR: dist/jsg-${{ env.TAG }}.jar
+          JAVADOC_JAR: dist/jsg-${{ env.TAG }}-javadoc.jar
+          LOADER: NeoForge
+          # Slugs of the projects this mod needs, the API takes slugs, not ids (JSG: Core is project 1755900)
+          REQUIRED_PROJECTS: jsg-core
+        run: |
+          API=https://minecraft.curseforge.com/api
+
+          # Downloads from the CurseForge API to a file
+          download() { # <path> <file>
+            curl --silent --show-error --fail --header "X-Api-Token: $CURSEFORGE_TOKEN" "$API/$1" > "$2"
+          }
+
+          # Uploads a file and prints its id
+          upload() { # <metadata json> <file>
+            echo "$1" > metadata.json
+            curl --silent --show-error --fail-with-body --header "X-Api-Token: $CURSEFORGE_TOKEN" \
+              --form "metadata=<metadata.json;type=application/json" \
+              --form "file=@$2" \
+              "$API/projects/$PROJECT_ID/upload-file" | jq --raw-output .id
+          }
+
+          # CurseForge sets the Minecraft version, loader, Java version and environment all as "game versions",
+          # each has an id and a type (for example "modloader")
+          download game/version-types types.json
+          download game/versions versions.json
+
+          game_version_ids=()
+          add_game_version() { # <type slug prefix> <name>
+            local id
+            id=$(jq --exit-status --arg prefix "$1" --arg name "$2" --slurpfile types types.json '
+              [$types[0][] | select(.slug | startswith($prefix)) | .id] as $type_ids
+              | first(.[] | select(.name == $name and (.gameVersionTypeID | IN($type_ids[])))) | .id
+            ' versions.json) || { echo "::error::CurseForge has no game version '$2' of type '$1'"; exit 1; }
+            game_version_ids+=("$id")
+          }
+          add_game_version minecraft- "$MINECRAFT_VERSION"
+          add_game_version modloader "$LOADER"
+          add_game_version java "Java $JAVA_VERSION"
+          add_game_version environment Client
+          add_game_version environment Server
+          echo "Game version ids: ${game_version_ids[*]}"
+
+          # The main file, with the changelog, game versions and dependencies
+          main_metadata=$(jq --null-input \
+            --arg name "$NAME" --arg type "$RELEASE_TYPE" --rawfile changelog "$CHANGELOG" \
+            --argjson game_versions "$(jq --null-input --compact-output '$ARGS.positional | map(tonumber)' --args "${game_version_ids[@]}")" \
+            --argjson required "$(jq --null-input --compact-output '$ARGS.positional' --args $REQUIRED_PROJECTS)" \
+            '{displayName: $name, releaseType: $type, changelog: $changelog, changelogType: "markdown", gameVersions: $game_versions,
+              relations: {projects: [$required[] | {slug: ., type: "requiredDependency"}]}}')
+          main_id=$(upload "$main_metadata" "$MOD_JAR")
+          echo "Uploaded $MOD_JAR as file $main_id"
+
+          # The javadoc jar is an additional file of the main one and takes its game versions
+          javadoc_metadata=$(jq --null-input \
+            --arg name "$NAME-javadoc" --arg type "$RELEASE_TYPE" --argjson parent "$main_id" \
+            '{displayName: $name, releaseType: $type, changelog: "", changelogType: "markdown", parentFileID: $parent}')
+          javadoc_id=$(upload "$javadoc_metadata" "$JAVADOC_JAR")
+          echo "Uploaded $JAVADOC_JAR as file $javadoc_id"
