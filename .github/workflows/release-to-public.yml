@@ -15,11 +15,13 @@ jobs:
     steps:
       - name: Checkout sourcecode
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the changelog needs the whole history and tags
 
       - name: Setup Java (JDK)
         uses: actions/setup-java@v5
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
           cache: 'gradle'
 
@@ -39,7 +41,10 @@ jobs:
       #  run: ./gradlew server:jar -Pbuilding_release=true -Pmod_version=${{ steps.version.outputs.clean_version }}
 
       - name: Build project & gen JavaDoc
-        run: ./gradlew :build :plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ steps.version.outputs.clean_version }} -Pfaststats_token=${{ secrets.FASTSTATS_TOKEN }}
+        env:
+          # through a variable, so the token is never pasted into the script itself
+          FASTSTATS_TOKEN: ${{ secrets.FASTSTATS_TOKEN }}
+        run: ./gradlew :build :plainJavadocJar -Pbuilding_release=true -Pmod_version=${{ steps.version.outputs.clean_version }} -Pfaststats_token="$FASTSTATS_TOKEN"
 
       - name: Package HTML JavDoc to zip
         run: |
@@ -49,6 +54,17 @@ jobs:
       - name: Verify generated files
         run: ls -la build/.jsg_builds/
 
+      # Commits of this repository since the previous tag, the public one doesn't have any sources
+      - name: Generate changelog
+        run: |
+          # only the main line of history, so tags of other merged branches are not used
+          previous=$(git describe --tags --abbrev=0 --first-parent "$GITHUB_SHA^" 2> /dev/null || true)
+          echo "Changes since: ${previous:-the first commit}"
+
+          # names after @ are in a code block, because GitHub would notify users with those names
+          commits=$(git log --no-merges --format='- %s' "${previous:+$previous..}$GITHUB_SHA" | sed -E 's/@([A-Za-z0-9_-]+)/`@\1`/g')
+          printf '## Changes\n%s\n' "${commits:-- No changes}" | tee build/changelog.md
+
       - name: Create Release in target repository
         uses: softprops/action-gh-release@v2
         with:
@@ -56,10 +72,129 @@ jobs:
           repository: Tau-ri-Dev/Mod-JSG
           tag_name: ${{ github.ref_name }}
           name: jsg-${{ github.ref_name }}
-          generate_release_notes: true
+          body_path: build/changelog.md
           files: |
             build/.jsg_builds/jsg-${{ github.ref_name }}.jar
             build/.jsg_builds/jsg-${{ github.ref_name }}-javadoc.jar
             build/.jsg_builds/jsg-*-javadoc-html.zip
-            server/build/.jsg_builds/jsg-server-${{ github.ref_name }}.jar
-          #token: ${{ secrets.RELEASE_TOKEN }}
+
+  # Publishes the jars of the release made above to the mod platforms
+  publish-to-mod-platforms:
+    needs: build-and-release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download the jars and the changelog from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh release download "$GITHUB_REF_NAME" --repo Tau-ri-Dev/Mod-JSG --dir dist \
+            --pattern "jsg-$GITHUB_REF_NAME.jar" \
+            --pattern "jsg-$GITHUB_REF_NAME-javadoc.jar"
+          gh release view "$GITHUB_REF_NAME" --repo Tau-ri-Dev/Mod-JSG --json body --jq .body > dist/changelog.md
+          ls -la dist
+          cat dist/changelog.md
+
+      - name: Pick the release type from the tag
+        id: type
+        run: |
+          case "${GITHUB_REF_NAME,,}" in
+            *alpha*|*dev*) echo "type=alpha" ;;
+            *beta*) echo "type=beta" ;;
+            *) echo "type=release" ;;
+          esac >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ZIPxM9eR
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          # the first file is the main one, the javadoc jar is added to it
+          files: |
+            dist/jsg-${{ github.ref_name }}.jar
+            dist/jsg-${{ github.ref_name }}-javadoc.jar
+          name: jsg-${{ github.ref_name }}
+          version: ${{ github.ref_name }}
+          version-type: ${{ steps.type.outputs.type }}
+          changelog-file: dist/changelog.md
+
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+
+          # replaces the dependencies from mods.toml, where the mod id of Core (jsg_core) is not its Modrinth slug
+          dependencies: |
+            jsg_core(required){modrinth:4SRPclJp}
+
+      # Not with mc-publish: it can't set the Client/Server environment, which CurseForge asks for
+      - name: Publish to CurseForge
+        shell: bash # also stops the step when curl fails inside a pipe
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PROJECT_ID: 537047
+          NAME: jsg-${{ github.ref_name }}
+          RELEASE_TYPE: ${{ steps.type.outputs.type }}
+          CHANGELOG: dist/changelog.md
+          MOD_JAR: dist/jsg-${{ github.ref_name }}.jar
+          JAVADOC_JAR: dist/jsg-${{ github.ref_name }}-javadoc.jar
+          MINECRAFT_VERSION: 1.21.1
+          LOADER: NeoForge
+          JAVA_VERSION: 21
+          # Slugs of the projects this mod needs, the API takes slugs, not ids (JSG: Core is project 1755900)
+          REQUIRED_PROJECTS: jsg-core
+        run: |
+          API=https://minecraft.curseforge.com/api
+
+          # Downloads from the CurseForge API to a file
+          download() { # <path> <file>
+            curl --silent --show-error --fail --header "X-Api-Token: $CURSEFORGE_TOKEN" "$API/$1" > "$2"
+          }
+
+          # Uploads a file and prints its id
+          upload() { # <metadata json> <file>
+            echo "$1" > metadata.json
+            curl --silent --show-error --fail-with-body --header "X-Api-Token: $CURSEFORGE_TOKEN" \
+              --form "metadata=<metadata.json;type=application/json" \
+              --form "file=@$2" \
+              "$API/projects/$PROJECT_ID/upload-file" | jq --raw-output .id
+          }
+
+          # CurseForge sets the Minecraft version, loader, Java version and environment all as "game versions",
+          # each has an id and a type (for example "modloader")
+          download game/version-types types.json
+          download game/versions versions.json
+
+          game_version_ids=()
+          add_game_version() { # <type slug prefix> <name>
+            local id
+            id=$(jq --exit-status --arg prefix "$1" --arg name "$2" --slurpfile types types.json '
+              [$types[0][] | select(.slug | startswith($prefix)) | .id] as $type_ids
+              | first(.[] | select(.name == $name and (.gameVersionTypeID | IN($type_ids[])))) | .id
+            ' versions.json) || { echo "::error::CurseForge has no game version '$2' of type '$1'"; exit 1; }
+            game_version_ids+=("$id")
+          }
+          add_game_version minecraft- "$MINECRAFT_VERSION"
+          add_game_version modloader "$LOADER"
+          add_game_version java "Java $JAVA_VERSION"
+          add_game_version environment Client
+          add_game_version environment Server
+          echo "Game version ids: ${game_version_ids[*]}"
+
+          # The main file, with the changelog, game versions and dependencies
+          main_metadata=$(jq --null-input \
+            --arg name "$NAME" --arg type "$RELEASE_TYPE" --rawfile changelog "$CHANGELOG" \
+            --argjson game_versions "$(jq --null-input --compact-output '$ARGS.positional | map(tonumber)' --args "${game_version_ids[@]}")" \
+            --argjson required "$(jq --null-input --compact-output '$ARGS.positional' --args $REQUIRED_PROJECTS)" \
+            '{displayName: $name, releaseType: $type, changelog: $changelog, changelogType: "markdown", gameVersions: $game_versions,
+              relations: {projects: [$required[] | {slug: ., type: "requiredDependency"}]}}')
+          main_id=$(upload "$main_metadata" "$MOD_JAR")
+          echo "Uploaded $MOD_JAR as file $main_id"
+
+          # The javadoc jar is an additional file of the main one and takes its game versions
+          javadoc_metadata=$(jq --null-input \
+            --arg name "$NAME-javadoc" --arg type "$RELEASE_TYPE" --argjson parent "$main_id" \
+            '{displayName: $name, releaseType: $type, changelog: "", changelogType: "markdown", parentFileID: $parent}')
+          javadoc_id=$(upload "$javadoc_metadata" "$JAVADOC_JAR")
+          echo "Uploaded $JAVADOC_JAR as file $javadoc_id"
