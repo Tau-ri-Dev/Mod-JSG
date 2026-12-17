@@ -104,6 +104,7 @@ jobs:
           esac >> "$GITHUB_OUTPUT"
 
       - name: Publish to Modrinth
+        id: modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ZIPxM9eR
@@ -125,6 +126,26 @@ jobs:
           # replaces the dependencies from mods.toml, where the mod id of Core (jsg_core) is not its Modrinth slug
           dependencies: |
             jsg_core(required){modrinth:4SRPclJp}
+
+      # mc-publish uploads the javadoc jar with the type "Unknown"
+      - name: Mark the javadoc jar on Modrinth
+        shell: bash
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          VERSION_ID: ${{ steps.modrinth.outputs.modrinth-version }}
+          JAVADOC_JAR: dist/jsg-${{ github.ref_name }}-javadoc.jar
+        run: |
+          # Modrinth finds the file by its hash
+          hash=$(sha1sum "$JAVADOC_JAR" | cut -d ' ' -f 1)
+          body=$(jq --null-input --arg hash "$hash" '{file_types: [{algorithm: "sha1", hash: $hash, file_type: "javadoc-jar"}]}')
+
+          curl --silent --show-error --fail-with-body --request PATCH \
+            --user-agent "$GITHUB_REPOSITORY release workflow" \
+            --header "Authorization: $MODRINTH_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$body" \
+            "https://api.modrinth.com/v2/version/$VERSION_ID"
+          echo "Marked $JAVADOC_JAR as a javadoc jar in version $VERSION_ID"
 
       # Not with mc-publish: it can't set the Client/Server environment, which CurseForge asks for
       - name: Publish to CurseForge
